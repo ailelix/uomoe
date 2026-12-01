@@ -182,15 +182,14 @@ class NewBooking {
     };
   }
 
+  /// UTC ISO-8601 at minute precision (`yyyy-MM-ddTHH:mm:00Z`), matching the
+  /// web client's `moment().startOf('minute').toISOString()`. Always UTC so
+  /// the instant is unambiguous whatever the device time zone.
   static String _minuteIso(DateTime dt) {
-    final d = dt.toIso8601String();
-    // Keep up to minute precision, preserving offset if present or clean yyyy-MM-ddTHH:mm:00.
-    return '${dt.year.toString().padLeft(4, '0')}-'
-        '${dt.month.toString().padLeft(2, '0')}-'
-        '${dt.day.toString().padLeft(2, '0')}T'
-        '${dt.hour.toString().padLeft(2, '0')}:'
-        '${dt.minute.toString().padLeft(2, '0')}:00'
-        '${d.endsWith('Z') ? 'Z' : ''}';
+    final u = dt.toUtc();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${u.year.toString().padLeft(4, '0')}-${two(u.month)}-${two(u.day)}'
+        'T${two(u.hour)}:${two(u.minute)}:00Z';
   }
 }
 
