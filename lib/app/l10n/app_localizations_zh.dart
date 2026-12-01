@@ -756,4 +756,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get discussionCreated => '讨论已发布';
+
+  @override
+  String get gradesCurrentTotal => '当前总成绩';
+
+  @override
+  String get gradesHiddenByTeacher => '教师已隐藏';
+
+  @override
+  String get gradesNotAvailable => '暂无成绩';
+
+  @override
+  String get gradesStatusNotGraded => '未评分';
 }

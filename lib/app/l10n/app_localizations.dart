@@ -1490,6 +1490,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discussion created'**
   String get discussionCreated;
+
+  /// No description provided for @gradesCurrentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Current grade'**
+  String get gradesCurrentTotal;
+
+  /// No description provided for @gradesHiddenByTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden by teacher'**
+  String get gradesHiddenByTeacher;
+
+  /// No description provided for @gradesNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No grade yet'**
+  String get gradesNotAvailable;
+
+  /// No description provided for @gradesStatusNotGraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not graded'**
+  String get gradesStatusNotGraded;
 }
 
 class _AppLocalizationsDelegate

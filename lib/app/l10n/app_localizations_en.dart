@@ -785,4 +785,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discussionCreated => 'Discussion created';
+
+  @override
+  String get gradesCurrentTotal => 'Current grade';
+
+  @override
+  String get gradesHiddenByTeacher => 'Hidden by teacher';
+
+  @override
+  String get gradesNotAvailable => 'No grade yet';
+
+  @override
+  String get gradesStatusNotGraded => 'Not graded';
 }

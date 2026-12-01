@@ -13,6 +13,7 @@ import 'package:uomoe/features/assignments/submit_page.dart';
 import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_list_page.dart';
 import 'package:uomoe/features/courses/tabs/announcements_tab_page.dart';
+import 'package:uomoe/features/courses/tabs/grades_page.dart';
 import 'package:uomoe/features/courses/tabs/modules_page.dart';
 import 'package:uomoe/features/courses/tabs/page_detail_page.dart';
 import 'package:uomoe/features/courses/tabs/pages_page.dart';
@@ -299,9 +300,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                           ),
                           GoRoute(
                             path: 'grades',
-                            builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(context)!.routeGrades,
-                              hideBackInTwoPane: true,
+                            builder: (context, state) => GradesPage(
+                              courseId: _parseCourseId(state) ?? 0,
                             ),
                           ),
                           GoRoute(

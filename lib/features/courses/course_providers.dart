@@ -462,6 +462,16 @@ class CourseDetailActionsNotifier extends Notifier<void> {
     ]);
   }
 
+  Future<void> refreshCourseDetail(int courseId) async {
+    ref.read(_courseDetailForceNetworkProvider).add(courseId);
+    ref.invalidate(courseDetailProvider(courseId));
+    try {
+      await ref.read(courseDetailProvider(courseId).future);
+    } catch (_) {
+      // Failure is surfaced through AsyncValueView.
+    }
+  }
+
   Future<void> refreshModules(int courseId) async {
     ref.read(_courseModulesForceNetworkProvider).add(courseId);
     ref.invalidate(courseModulesProvider(courseId));

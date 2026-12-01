@@ -231,5 +231,9 @@
   "discussionNewBodyHint": "输入讨论内容…",
   "discussionPostAction": "发布",
   "discussionPosting": "正在发布…",
-  "discussionCreated": "讨论已发布"
+  "discussionCreated": "讨论已发布",
+  "gradesCurrentTotal": "当前总成绩",
+  "gradesHiddenByTeacher": "教师已隐藏",
+  "gradesNotAvailable": "暂无成绩",
+  "gradesStatusNotGraded": "未评分"
 }

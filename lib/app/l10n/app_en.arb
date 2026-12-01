@@ -381,5 +381,9 @@
   "discussionNewBodyHint": "Write your discussion post...",
   "discussionPostAction": "Post",
   "discussionPosting": "Posting...",
-  "discussionCreated": "Discussion created"
+  "discussionCreated": "Discussion created",
+  "gradesCurrentTotal": "Current grade",
+  "gradesHiddenByTeacher": "Hidden by teacher",
+  "gradesNotAvailable": "No grade yet",
+  "gradesStatusNotGraded": "Not graded"
 }
