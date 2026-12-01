@@ -6,6 +6,7 @@ import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/app_settings.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
+import 'package:uomoe/app/theme.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
 
@@ -19,6 +20,7 @@ class SettingsPage extends ConsumerStatefulWidget {
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _signingOut = false;
+  double? _pendingUiScale;
 
   Future<void> _confirmAndSignOut() async {
     if (_signingOut) return;
@@ -89,6 +91,33 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
+  Future<void> _pickFont(FontPref current) async {
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await showDialog<FontPref>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(l10n.settingsFontTitle),
+        children: [
+          for (final pref in FontPref.values)
+            ListTile(
+              leading: Icon(
+                pref == current ? Icons.check : Icons.circle_outlined,
+                color: pref == current
+                    ? Theme.of(dialogContext).colorScheme.primary
+                    : Colors.transparent,
+              ),
+              title: Text(_fontLabel(l10n, pref)),
+              selected: pref == current,
+              onTap: () => Navigator.of(dialogContext).pop(pref),
+            ),
+        ],
+      ),
+    );
+    if (selected != null && selected != current) {
+      await ref.read(appSettingsProvider.notifier).setFont(selected);
+    }
+  }
+
   Future<void> _pickLanguage(LocalePref current) async {
     final l10n = AppLocalizations.of(context)!;
     final selected = await showDialog<LocalePref>(
@@ -130,19 +159,50 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     ThemePref.dark => l10n.settingsThemeDark,
   };
 
+  String _fontLabel(AppLocalizations l10n, FontPref pref) => switch (pref) {
+    FontPref.notoSans => l10n.settingsFontNotoSans,
+    FontPref.system => l10n.settingsFontSystem,
+  };
+
+  String _seedColorLabel(AppLocalizations l10n, SeedColorPref pref) =>
+      switch (pref) {
+        SeedColorPref.uomPurple => l10n.settingsSeedColorUomPurple,
+        SeedColorPref.blue => l10n.settingsSeedColorBlue,
+        SeedColorPref.teal => l10n.settingsSeedColorTeal,
+        SeedColorPref.green => l10n.settingsSeedColorGreen,
+        SeedColorPref.orange => l10n.settingsSeedColorOrange,
+        SeedColorPref.red => l10n.settingsSeedColorRed,
+        SeedColorPref.pink => l10n.settingsSeedColorPink,
+        SeedColorPref.dynamic => l10n.settingsSeedColorDynamic,
+      };
+
   String _localeLabel(AppLocalizations l10n, LocalePref pref) => switch (pref) {
     LocalePref.system => l10n.settingsLanguageSystem,
     LocalePref.en => l10n.settingsLanguageEn,
     LocalePref.zh => l10n.settingsLanguageZh,
   };
 
+  String _percentLabel(double scale) => '${(scale * 100).round()}%';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final settings = ref.watch(appSettingsProvider);
+    final dynamicColors = ref.watch(dynamicColorSchemesProvider);
     final sessionAsync = ref.watch(canvasSessionProvider);
     final sessionState =
         sessionAsync.whenOrNull(data: (s) => s) ?? SessionState.signedOut;
+
+    final displayedUiScale = clampUiScale(_pendingUiScale ?? settings.uiScale);
+    final availableSeedColors = [
+      for (final pref in SeedColorPref.values)
+        if (pref != SeedColorPref.dynamic || dynamicColors != null) pref,
+    ];
+    final effectiveSeedColor =
+        settings.seedColor == SeedColorPref.dynamic && dynamicColors == null
+        ? SeedColorPref.uomPurple
+        : settings.seedColor;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navSettings)),
@@ -206,10 +266,130 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   const Divider(),
                   _SectionHeader(l10n.settingsSectionAppearance),
                   ListTile(
-                    leading: const Icon(Icons.palette_outlined),
+                    leading: const Icon(Icons.brightness_6_outlined),
                     title: Text(l10n.settingsThemeTitle),
                     subtitle: Text(_themeLabel(l10n, settings.theme)),
                     onTap: () => _pickTheme(settings.theme),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.font_download_outlined),
+                    title: Text(l10n.settingsFontTitle),
+                    subtitle: Text(_fontLabel(l10n, settings.font)),
+                    onTap: () => _pickFont(settings.font),
+                  ),
+                  _ScaleSliderTile(
+                    icon: Icons.format_size,
+                    title: l10n.settingsTextSizeTitle,
+                    valueLabel: _percentLabel(settings.textScale),
+                    value: clampTextScale(settings.textScale),
+                    min: minTextScale,
+                    max: maxTextScale,
+                    divisions: ((maxTextScale - minTextScale) / scaleStep)
+                        .round(),
+                    onChanged: (value) {
+                      final snapped = clampTextScale(value);
+                      if (snapped != settings.textScale) {
+                        ref
+                            .read(appSettingsProvider.notifier)
+                            .setTextScale(snapped);
+                      }
+                    },
+                    footer: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
+                      ),
+                      child: Text(
+                        l10n.settingsTextSizeSample,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ),
+                  _ScaleSliderTile(
+                    icon: Icons.aspect_ratio,
+                    title: l10n.settingsUiScaleTitle,
+                    subtitle: l10n.settingsUiScaleSubtitle,
+                    valueLabel: _percentLabel(displayedUiScale),
+                    value: displayedUiScale,
+                    min: minUiScale,
+                    max: maxUiScale,
+                    divisions: ((maxUiScale - minUiScale) / scaleStep).round(),
+                    onChanged: (value) {
+                      setState(() => _pendingUiScale = clampUiScale(value));
+                    },
+                    onChangeEnd: (value) {
+                      final snapped = clampUiScale(value);
+                      setState(() => _pendingUiScale = null);
+                      if (snapped != settings.uiScale) {
+                        ref
+                            .read(appSettingsProvider.notifier)
+                            .setUiScale(snapped);
+                      }
+                    },
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.palette_outlined),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.settingsSeedColorTitle,
+                                    style: theme.textTheme.bodyLarge,
+                                  ),
+                                  Text(
+                                    _seedColorLabel(l10n, effectiveSeedColor),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 40),
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              for (final pref in availableSeedColors)
+                                _ColorSwatchButton(
+                                  color: pref == SeedColorPref.dynamic
+                                      ? (theme.brightness == Brightness.dark
+                                            ? dynamicColors!.dark.primary
+                                            : dynamicColors!.light.primary)
+                                      : seedColorOf(pref)!,
+                                  label: _seedColorLabel(l10n, pref),
+                                  selected: pref == effectiveSeedColor,
+                                  isDynamic: pref == SeedColorPref.dynamic,
+                                  onTap: () {
+                                    if (pref != settings.seedColor) {
+                                      ref
+                                          .read(appSettingsProvider.notifier)
+                                          .setSeedColor(pref);
+                                    }
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   ListTile(
                     leading: const Icon(Icons.language),
@@ -255,6 +435,149 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ScaleSliderTile extends StatelessWidget {
+  const _ScaleSliderTile({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.valueLabel,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.divisions,
+    required this.onChanged,
+    this.onChangeEnd,
+    this.footer,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final String valueLabel;
+  final double value;
+  final double min;
+  final double max;
+  final int divisions;
+  final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChangeEnd;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.bodyLarge),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                valueLabel,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 28),
+            child: Slider(
+              value: value,
+              min: min,
+              max: max,
+              divisions: divisions,
+              label: valueLabel,
+              onChanged: onChanged,
+              onChangeEnd: onChangeEnd,
+            ),
+          ),
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(40, 4, 0, 4),
+              child: footer,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ColorSwatchButton extends StatelessWidget {
+  const _ColorSwatchButton({
+    required this.color,
+    required this.label,
+    required this.selected,
+    required this.isDynamic,
+    required this.onTap,
+  });
+
+  final Color color;
+  final String label;
+  final bool selected;
+  final bool isDynamic;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final iconColor = ThemeData.estimateBrightnessForColor(color) ==
+            Brightness.dark
+        ? Colors.white
+        : Colors.black;
+
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color,
+              border: Border.all(
+                color: selected
+                    ? theme.colorScheme.onSurface
+                    : theme.colorScheme.outlineVariant,
+                width: selected ? 2.5 : 1,
+              ),
+            ),
+            child: selected
+                ? Icon(Icons.check, size: 20, color: iconColor)
+                : (isDynamic
+                      ? Icon(Icons.wallpaper, size: 18, color: iconColor)
+                      : null),
+          ),
+        ),
       ),
     );
   }

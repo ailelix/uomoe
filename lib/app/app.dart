@@ -14,6 +14,115 @@ Locale? localeFor(LocalePref pref) => switch (pref) {
   LocalePref.zh => const Locale('zh'),
 };
 
+/// Composes a platform [TextScaler] with a user-selected multiplier [factor],
+/// preserving nonlinear platform scaling (such as Android 14+ font scaling).
+@immutable
+class ScaledTextScaler extends TextScaler {
+  const ScaledTextScaler(this.base, this.factor) : assert(factor > 0);
+
+  final TextScaler base;
+  final double factor;
+
+  @override
+  double scale(double fontSize) => base.scale(fontSize) * factor;
+
+  @override
+  @Deprecated('Use scale instead.')
+  double get textScaleFactor => base.scale(1.0) * factor;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScaledTextScaler &&
+          base == other.base &&
+          factor == other.factor;
+
+  @override
+  int get hashCode => Object.hash(base, factor);
+}
+
+/// Computes the [MediaQueryData] seen by the scaled app subtree.
+///
+/// - When both [textScale] and [uiScale] are `1.0`, returns [data] unchanged.
+/// - When [textScale] != `1.0`, wraps `data.textScaler` in [ScaledTextScaler].
+/// - When [uiScale] != `1.0`, divides `size`, `padding`, `viewInsets`,
+///   `viewPadding`, and `systemGestureInsets` by `uiScale`, and multiplies
+///   `devicePixelRatio` by `uiScale`.
+MediaQueryData scaledMediaQueryData(
+  MediaQueryData data, {
+  required double textScale,
+  required double uiScale,
+}) {
+  final effectiveTextScale = clampTextScale(textScale);
+  final effectiveUiScale = clampUiScale(uiScale);
+
+  if (effectiveTextScale == 1.0 && effectiveUiScale == 1.0) {
+    return data;
+  }
+
+  final textScaler = effectiveTextScale == 1.0
+      ? data.textScaler
+      : ScaledTextScaler(data.textScaler, effectiveTextScale);
+
+  if (effectiveUiScale == 1.0) {
+    return data.copyWith(textScaler: textScaler);
+  }
+
+  return data.copyWith(
+    size: data.size / effectiveUiScale,
+    devicePixelRatio: data.devicePixelRatio * effectiveUiScale,
+    padding: data.padding / effectiveUiScale,
+    viewInsets: data.viewInsets / effectiveUiScale,
+    viewPadding: data.viewPadding / effectiveUiScale,
+    systemGestureInsets: data.systemGestureInsets / effectiveUiScale,
+    textScaler: textScaler,
+  );
+}
+
+/// Wraps [child] for `MaterialApp.builder` using [textScale] and [uiScale].
+///
+/// At `uiScale == 1.0`, no scaling layout or transform wrapper is inserted
+/// (returning [child] unchanged when `textScale == 1.0`, or only wrapping in
+/// [MediaQuery] when `textScale != 1.0`).
+Widget buildScaledApp(
+  BuildContext context, {
+  required Widget child,
+  required double textScale,
+  required double uiScale,
+}) {
+  final effectiveTextScale = clampTextScale(textScale);
+  final effectiveUiScale = clampUiScale(uiScale);
+
+  if (effectiveUiScale == 1.0 && effectiveTextScale == 1.0) {
+    return child;
+  }
+
+  final mediaQuery = MediaQuery.of(context);
+  final scaledData = scaledMediaQueryData(
+    mediaQuery,
+    textScale: effectiveTextScale,
+    uiScale: effectiveUiScale,
+  );
+
+  if (effectiveUiScale == 1.0) {
+    return MediaQuery(data: scaledData, child: child);
+  }
+
+  final scaledSize = scaledData.size;
+  return OverflowBox(
+    alignment: Alignment.topLeft,
+    minWidth: scaledSize.width,
+    maxWidth: scaledSize.width,
+    minHeight: scaledSize.height,
+    maxHeight: scaledSize.height,
+    child: Transform.scale(
+      scale: effectiveUiScale,
+      alignment: Alignment.topLeft,
+      child: MediaQuery(data: scaledData, child: child),
+    ),
+  );
+}
+
 /// Root application widget configuring routing, Material 3 theme, and l10n.
 class UomoeApp extends ConsumerWidget {
   const UomoeApp({super.key});
@@ -21,14 +130,23 @@ class UomoeApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appSettingsProvider);
+    final dynamicColors = ref.watch(dynamicColorSchemesProvider);
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
       routerConfig: router,
       onGenerateTitle: (context) =>
           AppLocalizations.of(context)?.appTitle ?? 'uomoe',
-      theme: buildLightTheme(),
-      darkTheme: buildDarkTheme(),
+      theme: buildLightTheme(
+        font: settings.font,
+        seedColor: settings.seedColor,
+        dynamicColorScheme: dynamicColors?.light,
+      ),
+      darkTheme: buildDarkTheme(
+        font: settings.font,
+        seedColor: settings.seedColor,
+        dynamicColorScheme: dynamicColors?.dark,
+      ),
       themeMode: themeModeFor(settings.theme),
       locale: localeFor(settings.locale),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -42,6 +160,15 @@ class UomoeApp extends ConsumerWidget {
           }
         }
         return const Locale('en');
+      },
+      builder: (context, child) {
+        if (child == null) return const SizedBox.shrink();
+        return buildScaledApp(
+          context,
+          child: child,
+          textScale: settings.textScale,
+          uiScale: settings.uiScale,
+        );
       },
     );
   }

@@ -248,6 +248,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsThemeDark => '深色';
 
   @override
+  String get settingsFontTitle => '字体';
+
+  @override
+  String get settingsFontNotoSans => 'Noto Sans';
+
+  @override
+  String get settingsFontSystem => '系统默认';
+
+  @override
+  String get settingsTextSizeTitle => '字号';
+
+  @override
+  String get settingsTextSizeSample => '曼彻斯特大学 Canvas 课程与待办示例文字。12345';
+
+  @override
+  String get settingsUiScaleTitle => 'UI 缩放';
+
+  @override
+  String get settingsUiScaleSubtitle => '整体等比缩放按钮、间距、图标和文字，松手后生效。';
+
+  @override
+  String get settingsSeedColorTitle => '主题色';
+
+  @override
+  String get settingsSeedColorUomPurple => '曼大紫';
+
+  @override
+  String get settingsSeedColorBlue => '蓝';
+
+  @override
+  String get settingsSeedColorTeal => '青';
+
+  @override
+  String get settingsSeedColorGreen => '绿';
+
+  @override
+  String get settingsSeedColorOrange => '橙';
+
+  @override
+  String get settingsSeedColorRed => '红';
+
+  @override
+  String get settingsSeedColorPink => '粉';
+
+  @override
+  String get settingsSeedColorDynamic => '跟随壁纸';
+
+  @override
   String get settingsLanguageTitle => '语言';
 
   @override

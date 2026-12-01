@@ -24,6 +24,10 @@ class AppSettingsState {
     required this.messagesTimeline,
     required this.theme,
     required this.locale,
+    required this.font,
+    required this.textScale,
+    required this.uiScale,
+    required this.seedColor,
     required this.enabledFeatures,
     required this.showCompletedTodos,
   });
@@ -37,6 +41,10 @@ class AppSettingsState {
       messagesTimeline: settings.messagesTimeline,
       theme: settings.theme,
       locale: settings.locale,
+      font: settings.font,
+      textScale: settings.textScale,
+      uiScale: settings.uiScale,
+      seedColor: settings.seedColor,
       enabledFeatures: settings.enabledFeatures,
       showCompletedTodos: settings.showCompletedTodos,
     );
@@ -49,6 +57,10 @@ class AppSettingsState {
   final bool messagesTimeline;
   final ThemePref theme;
   final LocalePref locale;
+  final FontPref font;
+  final double textScale;
+  final double uiScale;
+  final SeedColorPref seedColor;
   final List<String> enabledFeatures;
   final bool showCompletedTodos;
 
@@ -60,6 +72,10 @@ class AppSettingsState {
     bool? messagesTimeline,
     ThemePref? theme,
     LocalePref? locale,
+    FontPref? font,
+    double? textScale,
+    double? uiScale,
+    SeedColorPref? seedColor,
     List<String>? enabledFeatures,
     bool? showCompletedTodos,
   }) {
@@ -73,6 +89,10 @@ class AppSettingsState {
       messagesTimeline: messagesTimeline ?? this.messagesTimeline,
       theme: theme ?? this.theme,
       locale: locale ?? this.locale,
+      font: font ?? this.font,
+      textScale: textScale ?? this.textScale,
+      uiScale: uiScale ?? this.uiScale,
+      seedColor: seedColor ?? this.seedColor,
       enabledFeatures: enabledFeatures ?? this.enabledFeatures,
       showCompletedTodos: showCompletedTodos ?? this.showCompletedTodos,
     );
@@ -89,6 +109,10 @@ class AppSettingsState {
           messagesTimeline == other.messagesTimeline &&
           theme == other.theme &&
           locale == other.locale &&
+          font == other.font &&
+          textScale == other.textScale &&
+          uiScale == other.uiScale &&
+          seedColor == other.seedColor &&
           listEquals(enabledFeatures, other.enabledFeatures) &&
           showCompletedTodos == other.showCompletedTodos;
 
@@ -101,6 +125,10 @@ class AppSettingsState {
     messagesTimeline,
     theme,
     locale,
+    font,
+    textScale,
+    uiScale,
+    seedColor,
     Object.hashAll(enabledFeatures),
     showCompletedTodos,
   );
@@ -154,6 +182,28 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   Future<void> setLocale(LocalePref value) async {
     await _settings.setLocale(value);
     state = state.copyWith(locale: value);
+  }
+
+  Future<void> setFont(FontPref value) async {
+    await _settings.setFont(value);
+    state = state.copyWith(font: value);
+  }
+
+  Future<void> setTextScale(double value) async {
+    final clamped = clampTextScale(value);
+    await _settings.setTextScale(clamped);
+    state = state.copyWith(textScale: clamped);
+  }
+
+  Future<void> setUiScale(double value) async {
+    final clamped = clampUiScale(value);
+    await _settings.setUiScale(clamped);
+    state = state.copyWith(uiScale: clamped);
+  }
+
+  Future<void> setSeedColor(SeedColorPref value) async {
+    await _settings.setSeedColor(value);
+    state = state.copyWith(seedColor: value);
   }
 
   Future<void> setEnabledFeatures(List<String> featureIds) async {

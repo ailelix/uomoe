@@ -549,6 +549,102 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get settingsThemeDark;
 
+  /// No description provided for @settingsFontTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get settingsFontTitle;
+
+  /// No description provided for @settingsFontNotoSans.
+  ///
+  /// In en, this message translates to:
+  /// **'Noto Sans'**
+  String get settingsFontNotoSans;
+
+  /// No description provided for @settingsFontSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsFontSystem;
+
+  /// No description provided for @settingsTextSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingsTextSizeTitle;
+
+  /// No description provided for @settingsTextSizeSample.
+  ///
+  /// In en, this message translates to:
+  /// **'The quick brown fox jumps over the lazy dog. 12345'**
+  String get settingsTextSizeSample;
+
+  /// No description provided for @settingsUiScaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'UI scale'**
+  String get settingsUiScaleTitle;
+
+  /// No description provided for @settingsUiScaleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales buttons, spacing, icons, and text. Applied when released.'**
+  String get settingsUiScaleSubtitle;
+
+  /// No description provided for @settingsSeedColorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme colour'**
+  String get settingsSeedColorTitle;
+
+  /// No description provided for @settingsSeedColorUomPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Manchester Purple'**
+  String get settingsSeedColorUomPurple;
+
+  /// No description provided for @settingsSeedColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get settingsSeedColorBlue;
+
+  /// No description provided for @settingsSeedColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get settingsSeedColorTeal;
+
+  /// No description provided for @settingsSeedColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get settingsSeedColorGreen;
+
+  /// No description provided for @settingsSeedColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get settingsSeedColorOrange;
+
+  /// No description provided for @settingsSeedColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get settingsSeedColorRed;
+
+  /// No description provided for @settingsSeedColorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get settingsSeedColorPink;
+
+  /// No description provided for @settingsSeedColorDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow wallpaper'**
+  String get settingsSeedColorDynamic;
+
   /// No description provided for @settingsLanguageTitle.
   ///
   /// In en, this message translates to:

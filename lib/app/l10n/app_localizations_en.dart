@@ -272,6 +272,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeDark => 'Dark';
 
   @override
+  String get settingsFontTitle => 'Font';
+
+  @override
+  String get settingsFontNotoSans => 'Noto Sans';
+
+  @override
+  String get settingsFontSystem => 'System default';
+
+  @override
+  String get settingsTextSizeTitle => 'Text size';
+
+  @override
+  String get settingsTextSizeSample =>
+      'The quick brown fox jumps over the lazy dog. 12345';
+
+  @override
+  String get settingsUiScaleTitle => 'UI scale';
+
+  @override
+  String get settingsUiScaleSubtitle =>
+      'Scales buttons, spacing, icons, and text. Applied when released.';
+
+  @override
+  String get settingsSeedColorTitle => 'Theme colour';
+
+  @override
+  String get settingsSeedColorUomPurple => 'Manchester Purple';
+
+  @override
+  String get settingsSeedColorBlue => 'Blue';
+
+  @override
+  String get settingsSeedColorTeal => 'Teal';
+
+  @override
+  String get settingsSeedColorGreen => 'Green';
+
+  @override
+  String get settingsSeedColorOrange => 'Orange';
+
+  @override
+  String get settingsSeedColorRed => 'Red';
+
+  @override
+  String get settingsSeedColorPink => 'Pink';
+
+  @override
+  String get settingsSeedColorDynamic => 'Follow wallpaper';
+
+  @override
   String get settingsLanguageTitle => 'Language';
 
   @override

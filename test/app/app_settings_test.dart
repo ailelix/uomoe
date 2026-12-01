@@ -16,6 +16,10 @@ void main() {
       expect(settings.messagesTimeline, isFalse);
       expect(settings.theme, ThemePref.system);
       expect(settings.locale, LocalePref.system);
+      expect(settings.font, FontPref.notoSans);
+      expect(settings.textScale, 1.0);
+      expect(settings.uiScale, 1.0);
+      expect(settings.seedColor, SeedColorPref.uomPurple);
       expect(settings.enabledFeatures, isEmpty);
       expect(settings.showCompletedTodos, isFalse);
     });
@@ -35,6 +39,10 @@ void main() {
       await settings.setMessagesTimeline(true);
       await settings.setTheme(ThemePref.dark);
       await settings.setLocale(LocalePref.zh);
+      await settings.setFont(FontPref.system);
+      await settings.setTextScale(1.25);
+      await settings.setUiScale(0.85);
+      await settings.setSeedColor(SeedColorPref.blue);
       await settings.setEnabledFeatures(const ['resource_booker']);
       await settings.setShowCompletedTodos(true);
 
@@ -50,6 +58,10 @@ void main() {
       expect(reloaded.messagesTimeline, isTrue);
       expect(reloaded.theme, ThemePref.dark);
       expect(reloaded.locale, LocalePref.zh);
+      expect(reloaded.font, FontPref.system);
+      expect(reloaded.textScale, 1.25);
+      expect(reloaded.uiScale, 0.85);
+      expect(reloaded.seedColor, SeedColorPref.blue);
       expect(reloaded.enabledFeatures, const ['resource_booker']);
       expect(reloaded.showCompletedTodos, isTrue);
 
@@ -61,6 +73,10 @@ void main() {
       expect(prefs.getBool('messages.timeline'), isTrue);
       expect(prefs.getString('appearance.theme'), 'dark');
       expect(prefs.getString('appearance.locale'), 'zh');
+      expect(prefs.getString('appearance.font'), 'system');
+      expect(prefs.getDouble('appearance.textScale'), 1.25);
+      expect(prefs.getDouble('appearance.uiScale'), 0.85);
+      expect(prefs.getString('appearance.seedColor'), 'blue');
       expect(prefs.getStringList('features.enabled'), const ['resource_booker']);
       expect(prefs.getBool('todo.showCompleted'), isTrue);
     });
@@ -71,6 +87,10 @@ void main() {
         'courses.overrides': 'not-valid-json',
         'appearance.theme': 'neon',
         'appearance.locale': 'fr',
+        'appearance.font': 'papyrus',
+        'appearance.textScale': 'big',
+        'appearance.uiScale': 'tiny',
+        'appearance.seedColor': 'gold',
       });
       final prefs = await SharedPreferences.getInstance();
       final settings = AppSettings(prefs);
@@ -79,6 +99,10 @@ void main() {
       expect(settings.courseOverrides, isEmpty);
       expect(settings.theme, ThemePref.system);
       expect(settings.locale, LocalePref.system);
+      expect(settings.font, FontPref.notoSans);
+      expect(settings.textScale, 1.0);
+      expect(settings.uiScale, 1.0);
+      expect(settings.seedColor, SeedColorPref.uomPurple);
     });
 
     test('clears acceptedDisclaimerVersion when set to null', () async {

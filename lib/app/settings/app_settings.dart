@@ -8,6 +8,38 @@ enum ThemePref { system, light, dark }
 /// User-selected app locale preference (`appearance.locale`).
 enum LocalePref { system, en, zh }
 
+/// User-selected app font preference (`appearance.font`).
+enum FontPref { notoSans, system }
+
+/// User-selected theme seed colour preference (`appearance.seedColor`).
+enum SeedColorPref { uomPurple, blue, teal, green, orange, red, pink, dynamic }
+
+/// Minimum and maximum allowed values for text and UI scaling (spec §6.8).
+const double minTextScale = 0.5;
+const double maxTextScale = 1.5;
+const double minUiScale = 0.75;
+const double maxUiScale = 1.5;
+const double scaleStep = 0.05;
+
+double _clampAndSnapScale(
+  double value, {
+  required double min,
+  required double max,
+}) {
+  if (value.isNaN) return 1.0;
+  final clamped = value.clamp(min, max).toDouble();
+  final steps = (clamped * 20).round();
+  return (steps / 20).clamp(min, max).toDouble();
+}
+
+/// Clamps [value] to `[0.5, 1.5]` and snaps it to the nearest `0.05` step.
+double clampTextScale(double value) =>
+    _clampAndSnapScale(value, min: minTextScale, max: maxTextScale);
+
+/// Clamps [value] to `[0.75, 1.5]` and snaps it to the nearest `0.05` step.
+double clampUiScale(double value) =>
+    _clampAndSnapScale(value, min: minUiScale, max: maxUiScale);
+
 /// Course list display layout (`courses.layout`).
 enum CourseLayout { list, card }
 
@@ -73,6 +105,10 @@ class AppSettings {
   static const String keyMessagesTimeline = 'messages.timeline';
   static const String keyAppearanceTheme = 'appearance.theme';
   static const String keyAppearanceLocale = 'appearance.locale';
+  static const String keyAppearanceFont = 'appearance.font';
+  static const String keyAppearanceTextScale = 'appearance.textScale';
+  static const String keyAppearanceUiScale = 'appearance.uiScale';
+  static const String keyAppearanceSeedColor = 'appearance.seedColor';
   static const String keyFeaturesEnabled = 'features.enabled';
   static const String keyTodoShowCompleted = 'todo.showCompleted';
 
@@ -156,6 +192,49 @@ class AppSettings {
 
   Future<void> setLocale(LocalePref value) async {
     await _prefs.setString(keyAppearanceLocale, value.name);
+  }
+
+  FontPref get font => _enumByName(
+    FontPref.values,
+    _prefs.getString(keyAppearanceFont),
+    FontPref.notoSans,
+  );
+
+  Future<void> setFont(FontPref value) async {
+    await _prefs.setString(keyAppearanceFont, value.name);
+  }
+
+  double get textScale => _readScale(keyAppearanceTextScale, clampTextScale);
+
+  Future<void> setTextScale(double value) async {
+    await _prefs.setDouble(keyAppearanceTextScale, clampTextScale(value));
+  }
+
+  double get uiScale => _readScale(keyAppearanceUiScale, clampUiScale);
+
+  Future<void> setUiScale(double value) async {
+    await _prefs.setDouble(keyAppearanceUiScale, clampUiScale(value));
+  }
+
+  SeedColorPref get seedColor => _enumByName(
+    SeedColorPref.values,
+    _prefs.getString(keyAppearanceSeedColor),
+    SeedColorPref.uomPurple,
+  );
+
+  Future<void> setSeedColor(SeedColorPref value) async {
+    await _prefs.setString(keyAppearanceSeedColor, value.name);
+  }
+
+  double _readScale(String key, double Function(double) clamp) {
+    final raw = _prefs.get(key);
+    if (raw is num) {
+      final value = raw.toDouble();
+      if (value.isFinite) {
+        return clamp(value);
+      }
+    }
+    return 1.0;
   }
 
   List<String> get enabledFeatures =>
