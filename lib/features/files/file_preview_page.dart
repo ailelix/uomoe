@@ -38,10 +38,10 @@ enum _PreviewPhase {
 ///   back to downloading and opening with the system on `null` or error.
 /// - `other`: downloads if needed and opens with the system via `url_launcher`.
 ///
-/// Because `core`'s `FilesApi` does not expose a `getFile(int fileId)` endpoint,
-/// opening `/files/:fileId` without `extra` first checks [DownloadStore.find]
-/// and otherwise falls back to opening the Canvas file URL via
-/// `openLinkTarget(CanvasWeb(...))`.
+/// When opened without `extra` and no local download exists, fetches the file's
+/// metadata via `FilesApi.watchFile(fileId)` and continues with the normal
+/// kind-based preview, falling back to the Canvas website only when metadata
+/// retrieval fails with a server/unexpected error (e.g. 403/404).
 class FilePreviewPage extends ConsumerStatefulWidget {
   const FilePreviewPage({
     super.key,
@@ -60,6 +60,7 @@ class FilePreviewPage extends ConsumerStatefulWidget {
 
 class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
   _PreviewPhase _phase = _PreviewPhase.initializing;
+  CanvasFile? _resolvedFile;
   DownloadedFile? _localFile;
   int _receivedBytes = 0;
   int _totalBytes = 0;
@@ -71,31 +72,47 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
       Uri.https(defaultCanvasHost, '/files/${widget.fileId}');
 
   FileKind get _kind {
-    final mime = widget.canvasFile?.contentType ?? '';
+    final mime = _resolvedFile?.contentType ?? '';
     final primaryName =
-        widget.canvasFile?.displayName ?? _localFile?.displayName ?? '';
+        _resolvedFile?.displayName ?? _localFile?.displayName ?? '';
     final primary = fileKindOf(mime, primaryName);
-    if (primary == FileKind.other && widget.canvasFile?.filename != null) {
-      return fileKindOf(mime, widget.canvasFile!.filename!);
+    if (primary == FileKind.other && _resolvedFile?.filename != null) {
+      return fileKindOf(mime, _resolvedFile!.filename!);
     }
     return primary;
   }
 
   String _title(AppLocalizations l10n) {
-    final name =
-        widget.canvasFile?.displayName ?? _localFile?.displayName ?? '';
+    final name = _resolvedFile?.displayName ?? _localFile?.displayName ?? '';
     return name.trim().isNotEmpty ? name.trim() : l10n.routeFilePreview;
   }
 
   @override
   void initState() {
     super.initState();
+    _resolvedFile = widget.canvasFile;
     _localFile = widget.downloadedFile;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         unawaited(_startPreviewFlow());
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant FilePreviewPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.fileId != widget.fileId ||
+        oldWidget.canvasFile != widget.canvasFile ||
+        oldWidget.downloadedFile != widget.downloadedFile) {
+      _resolvedFile = widget.canvasFile;
+      _localFile = widget.downloadedFile;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_startPreviewFlow());
+        }
+      });
+    }
   }
 
   Future<void> _startPreviewFlow() async {
@@ -106,21 +123,46 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
       _totalBytes = 0;
     });
 
-    final existing =
+    var existing =
         _localFile ??
         await ref.read(downloadStoreProvider).find(widget.fileId);
+    if (existing != null && !await existing.file.exists()) {
+      existing = null;
+    }
     if (!mounted) return;
-    if (existing != null) {
+    if (existing != _localFile) {
       setState(() => _localFile = existing);
     }
 
-    // Core has no getFile(fileId) method: if neither CanvasFile metadata nor a
-    // local copy is available, fall back to opening the Canvas file page in
-    // `/web` via openLinkTarget(CanvasWeb(...)).
-    if (widget.canvasFile == null && _localFile == null) {
-      setState(() => _phase = _PreviewPhase.fallbackCanvasWeb);
-      await _openOnCanvasFallback();
-      return;
+    if (_resolvedFile == null && _localFile == null) {
+      try {
+        final fetched = await ref
+            .read(canvasClientProvider)
+            .files
+            .watchFile(widget.fileId)
+            .last;
+        if (!mounted) return;
+        setState(() => _resolvedFile = fetched);
+      } on NeedsLoginException catch (error) {
+        if (!mounted) return;
+        setState(() {
+          _error = error;
+          _phase = _PreviewPhase.error;
+        });
+        return;
+      } on OfflineException catch (error) {
+        if (!mounted) return;
+        setState(() {
+          _error = error;
+          _phase = _PreviewPhase.error;
+        });
+        return;
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _phase = _PreviewPhase.fallbackCanvasWeb);
+        await _openOnCanvasFallback();
+        return;
+      }
     }
 
     switch (_kind) {
@@ -150,7 +192,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
   }
 
   Future<DownloadedFile?> _ensureDownloaded() async {
-    final canvasFile = widget.canvasFile;
+    final canvasFile = _resolvedFile;
     final existing = _localFile;
 
     if (existing != null) {
@@ -270,7 +312,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
   Future<void> _handleOpenWithAction() async {
     if (_openingExternalAction) return;
 
-    if (widget.canvasFile == null && _localFile == null) {
+    if (_resolvedFile == null && _localFile == null) {
       await _openOnCanvasFallback();
       return;
     }
@@ -279,7 +321,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
     try {
       DownloadedFile? local = _localFile;
       if (local == null || !await local.file.exists()) {
-        final canvasFile = widget.canvasFile;
+        final canvasFile = _resolvedFile;
         if (canvasFile == null) {
           if (mounted) {
             await _openOnCanvasFallback();
@@ -370,7 +412,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canOpenWith =
-        (widget.canvasFile != null || _localFile != null) &&
+        (_resolvedFile != null || _localFile != null) &&
         !_openingExternalAction &&
         _phase != _PreviewPhase.downloading;
     final hasLocalCopy = _localFile != null;
@@ -394,7 +436,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
                 ),
               ),
             )
-          else if (widget.canvasFile != null || _localFile != null)
+          else if (_resolvedFile != null || _localFile != null)
             IconButton(
               icon: const Icon(Icons.open_in_new),
               tooltip: l10n.filePreviewOpenWith,

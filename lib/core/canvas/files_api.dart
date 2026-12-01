@@ -13,6 +13,17 @@ class FilesApi {
   final CanvasHttp _http;
   final DownloadStore _downloads;
 
+  Stream<CanvasFile> watchFile(
+    int fileId, {
+    bool forceNetwork = false,
+  }) {
+    return _http.watch(
+      'files/$fileId',
+      (json) => CanvasFile.fromJson(asJsonMap(json)),
+      forceNetwork: forceNetwork,
+    );
+  }
+
   Stream<CanvasFolder> watchRootFolder(
     int courseId, {
     bool forceNetwork = false,
