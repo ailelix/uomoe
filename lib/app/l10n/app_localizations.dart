@@ -836,6 +836,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag to reorder'**
   String get manageCoursesDragHint;
+
+  /// No description provided for @courseTabsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No course sections available'**
+  String get courseTabsEmpty;
+
+  /// No description provided for @courseTabExternalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This section opens in a web view.'**
+  String get courseTabExternalHint;
+
+  /// No description provided for @modulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No modules yet'**
+  String get modulesEmpty;
+
+  /// No description provided for @modulesUnlocksAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks {date}'**
+  String modulesUnlocksAt(String date);
+
+  /// No description provided for @modulesRequires.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires: {modules}'**
+  String modulesRequires(String modules);
+
+  /// No description provided for @modulesItemCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get modulesItemCompleted;
+
+  /// No description provided for @modulesItemRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get modulesItemRequired;
+
+  /// No description provided for @modulesItemLockedSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete previous items first'**
+  String get modulesItemLockedSequence;
+
+  /// No description provided for @modulesItemLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get modulesItemLocked;
+
+  /// No description provided for @modulesItemPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts'**
+  String modulesItemPoints(String points);
+
+  /// No description provided for @modulesItemDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String modulesItemDue(String date);
+
+  /// No description provided for @pagesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages yet'**
+  String get pagesEmpty;
+
+  /// No description provided for @pagesFrontPageBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Front page'**
+  String get pagesFrontPageBadge;
+
+  /// No description provided for @pageFrontPageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This course does not have a front page.'**
+  String get pageFrontPageEmpty;
+
+  /// No description provided for @pageEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This page has no content.'**
+  String get pageEmptyBody;
+
+  /// No description provided for @pageUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {date}'**
+  String pageUpdatedAt(String date);
+
+  /// No description provided for @syllabusEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No syllabus available'**
+  String get syllabusEmpty;
+
+  /// No description provided for @announcementsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements yet'**
+  String get announcementsEmpty;
+
+  /// No description provided for @announcementEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This announcement has no content.'**
+  String get announcementEmptyBody;
 }
 
 class _AppLocalizationsDelegate

@@ -6,7 +6,13 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/shell/app_shell.dart';
 import 'package:uomoe/app/startup_redirect.dart';
+import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_list_page.dart';
+import 'package:uomoe/features/courses/tabs/announcements_tab_page.dart';
+import 'package:uomoe/features/courses/tabs/modules_page.dart';
+import 'package:uomoe/features/courses/tabs/page_detail_page.dart';
+import 'package:uomoe/features/courses/tabs/pages_page.dart';
+import 'package:uomoe/features/courses/tabs/syllabus_page.dart';
 import 'package:uomoe/features/onboarding/canvas_login_page.dart';
 import 'package:uomoe/features/onboarding/disclaimer_page.dart';
 import 'package:uomoe/features/onboarding/features_page.dart';
@@ -27,18 +33,41 @@ final rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
 
 /// Temporary screen used for routes implemented in Tasks 3+.
 class PlaceholderPage extends StatelessWidget {
-  const PlaceholderPage(this.title, {super.key});
+  const PlaceholderPage(
+    this.title, {
+    super.key,
+    this.hideBackInTwoPane = false,
+  });
 
   final String title;
+  final bool hideBackInTwoPane;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final hideLeading =
+        hideBackInTwoPane && CourseDetailPaneScope.isTwoPaneOf(context);
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        automaticallyImplyLeading: !hideLeading,
+        title: Text(title),
+      ),
       body: Center(child: Text(l10n.placeholderComingSoon)),
     );
   }
+}
+
+int? _parseCourseId(GoRouterState state) {
+  final rawParam = state.pathParameters['cid'];
+  if (rawParam != null) {
+    final parsed = int.tryParse(rawParam);
+    if (parsed != null) return parsed;
+  }
+  final segments = state.uri.pathSegments;
+  if (segments.length >= 2 && segments[0] == 'courses') {
+    return int.tryParse(segments[1]);
+  }
+  return null;
 }
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -104,121 +133,159 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/courses',
                 builder: (context, state) => const CourseListPage(),
                 routes: [
-                  GoRoute(
-                    path: ':cid',
-                    builder: (context, state) => PlaceholderPage(
-                      AppLocalizations.of(context)!.routeCourseDetail,
-                    ),
+                  ShellRoute(
+                    builder: (context, state, child) {
+                      final cid = _parseCourseId(state);
+                      if (cid == null) return child;
+                      return CourseDetailShell(
+                        courseId: cid,
+                        location: state.uri.path,
+                        child: child,
+                      );
+                    },
                     routes: [
                       GoRoute(
-                        path: 'modules',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeModules,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'assignments',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeAssignments,
+                        path: ':cid',
+                        builder: (context, state) => CourseDetailRootPane(
+                          courseId: _parseCourseId(state) ?? 0,
                         ),
                         routes: [
                           GoRoute(
-                            path: ':aid',
+                            path: 'modules',
+                            builder: (context, state) => ModulesPage(
+                              courseId: _parseCourseId(state) ?? 0,
+                            ),
+                          ),
+                          GoRoute(
+                            path: 'assignments',
                             builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(
-                                context,
-                              )!.routeAssignmentDetail,
+                              AppLocalizations.of(context)!.routeAssignments,
+                              hideBackInTwoPane: true,
                             ),
                             routes: [
                               GoRoute(
-                                path: 'submissions',
+                                path: ':aid',
                                 builder: (context, state) => PlaceholderPage(
                                   AppLocalizations.of(
                                     context,
-                                  )!.routeSubmissions,
+                                  )!.routeAssignmentDetail,
                                 ),
+                                routes: [
+                                  GoRoute(
+                                    path: 'submissions',
+                                    builder: (context, state) =>
+                                        PlaceholderPage(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.routeSubmissions,
+                                        ),
+                                  ),
+                                  GoRoute(
+                                    path: 'submit',
+                                    builder: (context, state) =>
+                                        PlaceholderPage(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.routeSubmitAssignment,
+                                        ),
+                                  ),
+                                ],
                               ),
+                            ],
+                          ),
+                          GoRoute(
+                            path: 'discussions',
+                            builder: (context, state) => PlaceholderPage(
+                              AppLocalizations.of(context)!.routeDiscussions,
+                              hideBackInTwoPane: true,
+                            ),
+                            routes: [
                               GoRoute(
-                                path: 'submit',
+                                path: ':tid',
                                 builder: (context, state) => PlaceholderPage(
                                   AppLocalizations.of(
                                     context,
-                                  )!.routeSubmitAssignment,
+                                  )!.routeDiscussionDetail,
                                 ),
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                      GoRoute(
-                        path: 'discussions',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeDiscussions,
-                        ),
-                        routes: [
                           GoRoute(
-                            path: ':tid',
+                            path: 'announcements',
+                            builder: (context, state) => AnnouncementsTabPage(
+                              courseId: _parseCourseId(state) ?? 0,
+                            ),
+                            routes: [
+                              GoRoute(
+                                path: ':tid',
+                                builder: (context, state) {
+                                  final cid = _parseCourseId(state) ?? 0;
+                                  final tid =
+                                      int.tryParse(
+                                        state.pathParameters['tid'] ?? '',
+                                      ) ??
+                                      0;
+                                  return AnnouncementDetailPage(
+                                    courseId: cid,
+                                    topicId: tid,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                          GoRoute(
+                            path: 'pages',
+                            builder: (context, state) => PagesPage(
+                              courseId: _parseCourseId(state) ?? 0,
+                            ),
+                            routes: [
+                              GoRoute(
+                                path: ':pageUrl',
+                                builder: (context, state) {
+                                  final cid = _parseCourseId(state) ?? 0;
+                                  final pageUrl =
+                                      state.pathParameters['pageUrl'] ?? '';
+                                  return PageDetailPage(
+                                    courseId: cid,
+                                    pageUrl: pageUrl,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                          GoRoute(
+                            path: 'files',
                             builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(
-                                context,
-                              )!.routeDiscussionDetail,
+                              AppLocalizations.of(context)!.routeFiles,
+                              hideBackInTwoPane: true,
                             ),
                           ),
-                        ],
-                      ),
-                      GoRoute(
-                        path: 'announcements',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeAnnouncements,
-                        ),
-                        routes: [
                           GoRoute(
-                            path: ':tid',
+                            path: 'grades',
                             builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(
-                                context,
-                              )!.routeAnnouncementDetail,
+                              AppLocalizations.of(context)!.routeGrades,
+                              hideBackInTwoPane: true,
                             ),
                           ),
-                        ],
-                      ),
-                      GoRoute(
-                        path: 'pages',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routePages,
-                        ),
-                        routes: [
                           GoRoute(
-                            path: ':pageUrl',
-                            builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(context)!.routePageDetail,
+                            path: 'syllabus',
+                            builder: (context, state) => SyllabusPage(
+                              courseId: _parseCourseId(state) ?? 0,
                             ),
                           ),
+                          GoRoute(
+                            path: 'tabs/:tabId',
+                            builder: (context, state) {
+                              final cid = _parseCourseId(state) ?? 0;
+                              final tabId =
+                                  state.pathParameters['tabId'] ?? '';
+                              return CourseTabLaunchPage(
+                                courseId: cid,
+                                tabId: tabId,
+                              );
+                            },
+                          ),
                         ],
-                      ),
-                      GoRoute(
-                        path: 'files',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeFiles,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'grades',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeGrades,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'syllabus',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeSyllabus,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'tabs/:tabId',
-                        builder: (context, state) => PlaceholderPage(
-                          AppLocalizations.of(context)!.routeCourseTab,
-                        ),
                       ),
                     ],
                   ),

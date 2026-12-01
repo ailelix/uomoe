@@ -391,4 +391,71 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get manageCoursesDragHint => '拖动以排序';
+
+  @override
+  String get courseTabsEmpty => '暂无可用课程栏目';
+
+  @override
+  String get courseTabExternalHint => '该栏目将在网页视图中打开。';
+
+  @override
+  String get modulesEmpty => '暂无模块';
+
+  @override
+  String modulesUnlocksAt(String date) {
+    return '$date 解锁';
+  }
+
+  @override
+  String modulesRequires(String modules) {
+    return '需先完成：$modules';
+  }
+
+  @override
+  String get modulesItemCompleted => '已完成';
+
+  @override
+  String get modulesItemRequired => '需完成';
+
+  @override
+  String get modulesItemLockedSequence => '需先完成前置条目';
+
+  @override
+  String get modulesItemLocked => '已锁定';
+
+  @override
+  String modulesItemPoints(String points) {
+    return '$points 分';
+  }
+
+  @override
+  String modulesItemDue(String date) {
+    return '截止 $date';
+  }
+
+  @override
+  String get pagesEmpty => '暂无页面';
+
+  @override
+  String get pagesFrontPageBadge => '首页';
+
+  @override
+  String get pageFrontPageEmpty => '该课程未设置首页。';
+
+  @override
+  String get pageEmptyBody => '该页面暂无内容。';
+
+  @override
+  String pageUpdatedAt(String date) {
+    return '更新于 $date';
+  }
+
+  @override
+  String get syllabusEmpty => '暂无教学大纲';
+
+  @override
+  String get announcementsEmpty => '暂无公告';
+
+  @override
+  String get announcementEmptyBody => '该公告暂无内容。';
 }

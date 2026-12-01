@@ -419,4 +419,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manageCoursesDragHint => 'Drag to reorder';
+
+  @override
+  String get courseTabsEmpty => 'No course sections available';
+
+  @override
+  String get courseTabExternalHint => 'This section opens in a web view.';
+
+  @override
+  String get modulesEmpty => 'No modules yet';
+
+  @override
+  String modulesUnlocksAt(String date) {
+    return 'Unlocks $date';
+  }
+
+  @override
+  String modulesRequires(String modules) {
+    return 'Requires: $modules';
+  }
+
+  @override
+  String get modulesItemCompleted => 'Completed';
+
+  @override
+  String get modulesItemRequired => 'Required';
+
+  @override
+  String get modulesItemLockedSequence => 'Complete previous items first';
+
+  @override
+  String get modulesItemLocked => 'Locked';
+
+  @override
+  String modulesItemPoints(String points) {
+    return '$points pts';
+  }
+
+  @override
+  String modulesItemDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get pagesEmpty => 'No pages yet';
+
+  @override
+  String get pagesFrontPageBadge => 'Front page';
+
+  @override
+  String get pageFrontPageEmpty => 'This course does not have a front page.';
+
+  @override
+  String get pageEmptyBody => 'This page has no content.';
+
+  @override
+  String pageUpdatedAt(String date) {
+    return 'Updated $date';
+  }
+
+  @override
+  String get syllabusEmpty => 'No syllabus available';
+
+  @override
+  String get announcementsEmpty => 'No announcements yet';
+
+  @override
+  String get announcementEmptyBody => 'This announcement has no content.';
 }

@@ -157,5 +157,59 @@
   "manageCoursesRestoreDefaults": "Restore defaults",
   "manageCoursesRestoreConfirmTitle": "Restore default courses?",
   "manageCoursesRestoreConfirmBody": "This will clear your custom course visibility and order and follow your Canvas favourites again.",
-  "manageCoursesDragHint": "Drag to reorder"
+  "manageCoursesDragHint": "Drag to reorder",
+  "courseTabsEmpty": "No course sections available",
+  "courseTabExternalHint": "This section opens in a web view.",
+  "modulesEmpty": "No modules yet",
+  "modulesUnlocksAt": "Unlocks {date}",
+  "@modulesUnlocksAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "modulesRequires": "Requires: {modules}",
+  "@modulesRequires": {
+    "placeholders": {
+      "modules": {
+        "type": "String"
+      }
+    }
+  },
+  "modulesItemCompleted": "Completed",
+  "modulesItemRequired": "Required",
+  "modulesItemLockedSequence": "Complete previous items first",
+  "modulesItemLocked": "Locked",
+  "modulesItemPoints": "{points} pts",
+  "@modulesItemPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "modulesItemDue": "Due {date}",
+  "@modulesItemDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesEmpty": "No pages yet",
+  "pagesFrontPageBadge": "Front page",
+  "pageFrontPageEmpty": "This course does not have a front page.",
+  "pageEmptyBody": "This page has no content.",
+  "pageUpdatedAt": "Updated {date}",
+  "@pageUpdatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "syllabusEmpty": "No syllabus available",
+  "announcementsEmpty": "No announcements yet",
+  "announcementEmptyBody": "This announcement has no content."
 }
