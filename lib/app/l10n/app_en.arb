@@ -118,5 +118,10 @@
   "settingsSectionAbout": "About",
   "settingsVersion": "Version",
   "settingsLicenses": "Open-source licenses",
-  "aboutDescription": "An unofficial, student-made Canvas companion app for The University of Manchester."
+  "aboutDescription": "An unofficial, student-made Canvas companion app for The University of Manchester.",
+  "close": "Close",
+  "openInBrowser": "Open in browser",
+  "webRefresh": "Refresh",
+  "webOpenedInSeparateWindow": "Opened in a separate window",
+  "errorOpenLink": "Could not open link."
 }

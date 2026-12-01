@@ -1,0 +1,260 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uomoe/features/html/canvas_link.dart';
+
+void main() {
+  group('linkTargetFor', () {
+    group('Canvas native routes (spec §5.6)', () {
+      test('maps course root URL', () {
+        expect(
+          linkTargetFor(Uri.parse('https://canvas.manchester.ac.uk/courses/42')),
+          const AppRoute('/courses/42'),
+        );
+        expect(
+          linkTargetFor(Uri.parse('https://canvas.manchester.ac.uk/courses/42/')),
+          const AppRoute('/courses/42'),
+        );
+      });
+
+      test('maps course page URLs', () {
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/42/pages/week-1'),
+          ),
+          const AppRoute('/courses/42/pages/week-1'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/42/pages'),
+          ),
+          const AppRoute('/courses/42/pages'),
+        );
+      });
+
+      test('maps assignment URLs', () {
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/42/assignments/101'),
+          ),
+          const AppRoute('/courses/42/assignments/101'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/42/assignments'),
+          ),
+          const AppRoute('/courses/42/assignments'),
+        );
+      });
+
+      test('maps discussion topic URLs', () {
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://canvas.manchester.ac.uk/courses/42/discussion_topics/77',
+            ),
+          ),
+          const AppRoute('/courses/42/discussions/77'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://canvas.manchester.ac.uk/courses/42/discussion_topics',
+            ),
+          ),
+          const AppRoute('/courses/42/discussions'),
+        );
+      });
+
+      test('maps course announcements URL', () {
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://canvas.manchester.ac.uk/courses/42/announcements',
+            ),
+          ),
+          const AppRoute('/courses/42/announcements'),
+        );
+      });
+
+      test('maps file URLs with optional download/preview and query params', () {
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/5/files/9'),
+          ),
+          const AppRoute('/files/9'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://canvas.manchester.ac.uk/courses/5/files/9/download?verifier=x',
+            ),
+          ),
+          const AppRoute('/files/9'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://canvas.manchester.ac.uk/courses/5/files/9/preview?wrap=1',
+            ),
+          ),
+          const AppRoute('/files/9'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://canvas.manchester.ac.uk/files/9/download?verifier=x',
+            ),
+          ),
+          const AppRoute('/files/9'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/5/files'),
+          ),
+          const AppRoute('/courses/5/files'),
+        );
+      });
+
+      test('maps modules, grades, and syllabus URLs', () {
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/42/modules'),
+          ),
+          const AppRoute('/courses/42/modules'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/42/grades'),
+          ),
+          const AppRoute('/courses/42/grades'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://canvas.manchester.ac.uk/courses/42/assignments/syllabus',
+            ),
+          ),
+          const AppRoute('/courses/42/syllabus'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/42/syllabus'),
+          ),
+          const AppRoute('/courses/42/syllabus'),
+        );
+      });
+
+      test('resolves relative URLs against https://canvas.manchester.ac.uk/', () {
+        expect(
+          linkTargetFor(Uri.parse('/courses/1/pages/intro')),
+          const AppRoute('/courses/1/pages/intro'),
+        );
+        expect(
+          linkTargetFor(Uri.parse('/courses/5/files/9/download?verifier=x')),
+          const AppRoute('/files/9'),
+        );
+        expect(
+          linkTargetFor(Uri.parse('/courses/1/quizzes/3')),
+          CanvasWeb(
+            Uri.parse('https://canvas.manchester.ac.uk/courses/1/quizzes/3'),
+          ),
+        );
+      });
+
+      test('maps other Canvas URLs to CanvasWeb', () {
+        final quizUrl = Uri.parse(
+          'https://canvas.manchester.ac.uk/courses/42/quizzes/10',
+        );
+        expect(linkTargetFor(quizUrl), CanvasWeb(quizUrl));
+
+        final calendarUrl = Uri.parse(
+          'https://canvas.manchester.ac.uk/calendar',
+        );
+        expect(linkTargetFor(calendarUrl), CanvasWeb(calendarUrl));
+
+        final folderUrl = Uri.parse(
+          'https://canvas.manchester.ac.uk/courses/42/files/folder/Lectures',
+        );
+        expect(linkTargetFor(folderUrl), CanvasWeb(folderUrl));
+      });
+
+      test('matches Canvas host case-insensitively and supports custom host', () {
+        expect(
+          linkTargetFor(
+            Uri.parse('https://CANVAS.MANCHESTER.AC.UK/courses/7/modules'),
+          ),
+          const AppRoute('/courses/7/modules'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse('https://canvas.example.edu/courses/7/grades'),
+            canvasHost: 'canvas.example.edu',
+          ),
+          const AppRoute('/courses/7/grades'),
+        );
+      });
+    });
+
+    group('External links', () {
+      test('opens external http and https URLs in ExternalBrowser', () {
+        final httpsUrl = Uri.parse('https://example.com');
+        expect(linkTargetFor(httpsUrl), ExternalBrowser(httpsUrl));
+
+        final httpUrl = Uri.parse('http://example.org/doc?a=1');
+        expect(linkTargetFor(httpUrl), ExternalBrowser(httpUrl));
+      });
+
+      test('opens mailto links in ExternalBrowser', () {
+        final mailtoUrl = Uri.parse('mailto:student@manchester.ac.uk');
+        expect(linkTargetFor(mailtoUrl), ExternalBrowser(mailtoUrl));
+      });
+    });
+
+    group('Ignored / unsafe schemes (Review Focus 3)', () {
+      test('ignores javascript: URLs', () {
+        expect(
+          linkTargetFor(Uri.parse('javascript:alert(1)')),
+          const Ignored(),
+        );
+        expect(
+          linkTargetFor(Uri.parse('JAVASCRIPT:void(0)')),
+          const Ignored(),
+        );
+      });
+
+      test('ignores data: URLs', () {
+        expect(
+          linkTargetFor(Uri.parse('data:text/html,x')),
+          const Ignored(),
+        );
+        expect(
+          linkTargetFor(Uri.parse('data:text/html,<script>alert(1)</script>')),
+          const Ignored(),
+        );
+      });
+
+      test('ignores file: and unknown schemes', () {
+        expect(
+          linkTargetFor(Uri.parse('file:///etc/passwd')),
+          const Ignored(),
+        );
+        expect(
+          linkTargetFor(Uri.parse('ftp://example.com/resource')),
+          const Ignored(),
+        );
+        expect(
+          linkTargetFor(Uri.parse('intent://scan/#Intent;end')),
+          const Ignored(),
+        );
+        expect(
+          linkTargetFor(Uri.parse('tel:+441612750000')),
+          const Ignored(),
+        );
+      });
+
+      test('ignores empty and pure fragment URIs', () {
+        expect(linkTargetFor(Uri()), const Ignored());
+        expect(linkTargetFor(Uri.parse('#section-1')), const Ignored());
+      });
+    });
+  });
+}

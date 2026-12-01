@@ -298,4 +298,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutDescription =>
       'An unofficial, student-made Canvas companion app for The University of Manchester.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get webRefresh => 'Refresh';
+
+  @override
+  String get webOpenedInSeparateWindow => 'Opened in a separate window';
+
+  @override
+  String get errorOpenLink => 'Could not open link.';
 }

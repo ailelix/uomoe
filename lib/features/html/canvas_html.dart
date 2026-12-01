@@ -1,0 +1,396 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
+import 'package:html/dom.dart' as dom;
+import 'package:material_ui/material_ui.dart';
+import 'package:uomoe/app/core_providers.dart';
+import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/html/canvas_link.dart';
+import 'package:uomoe/features/html/open_link.dart';
+import 'package:uomoe/features/html/style_filter.dart';
+
+/// Provides the current Canvas OAuth access token for authenticated Canvas
+/// resources embedded in HTML (such as inline images), or `null` when signed
+/// out. Never log this value.
+final canvasAccessTokenProvider = FutureProvider<String?>((ref) async {
+  final sessionAsync = ref.watch(canvasSessionProvider);
+  final sessionState =
+      sessionAsync.whenOrNull(data: (s) => s) ??
+      ref.read(canvasAuthProvider).state;
+  if (sessionState == SessionState.signedOut) {
+    return null;
+  }
+  try {
+    return await ref.read(canvasAuthProvider).accessToken();
+  } on CoreException {
+    return null;
+  }
+});
+
+const Set<String> _embeddedMediaTags = {
+  'iframe',
+  'video',
+  'audio',
+  'object',
+  'embed',
+};
+
+/// Renders Canvas HTML content using the app's Material 3 theme, stripping
+/// inline colors/backgrounds/fonts, routing links via [linkTargetFor] +
+/// [openLinkTarget], authenticating Canvas-hosted images with a Bearer token,
+/// and replacing embedded media with "Open in browser" placeholder cards
+/// (spec §6.10).
+class CanvasHtml extends ConsumerStatefulWidget {
+  const CanvasHtml({
+    super.key,
+    required this.html,
+    this.courseId,
+  });
+
+  final String html;
+  final int? courseId;
+
+  @override
+  ConsumerState<CanvasHtml> createState() => _CanvasHtmlState();
+}
+
+class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
+  String? _accessToken;
+  bool _isTokenLoading = true;
+  int _tokenVersion = 0;
+
+  Uri get _baseUrl => widget.courseId == null
+      ? Uri.https(defaultCanvasHost, '/')
+      : Uri.https(defaultCanvasHost, '/courses/${widget.courseId}/');
+
+  void _syncTokenState(AsyncValue<String?> tokenAsync) {
+    final nextLoading = tokenAsync.isLoading;
+    final nextToken = tokenAsync.whenOrNull(data: (t) => t);
+    if (nextToken != _accessToken || nextLoading != _isTokenLoading) {
+      _accessToken = nextToken;
+      _isTokenLoading = nextLoading;
+      _tokenVersion++;
+    }
+  }
+
+  Future<bool> _handleTapUrl(String rawUrl) async {
+    final anchorPrefix = '$_baseUrl#';
+    if (rawUrl.startsWith('#') || rawUrl.startsWith(anchorPrefix)) {
+      return false;
+    }
+
+    final parsed = Uri.tryParse(rawUrl);
+    if (parsed == null) return true;
+
+    final resolved = parsed.hasScheme ? parsed : _baseUrl.resolveUri(parsed);
+    final target = linkTargetFor(resolved);
+    await openLinkTarget(context, ref, target);
+    return true;
+  }
+
+  Map<String, String>? _customStylesBuilder(
+    dom.Element element,
+    ThemeData theme,
+  ) {
+    final rawStyle = element.attributes.remove('style');
+    final filtered = rawStyle != null
+        ? filteredInlineStyles(parseInlineStyleAttribute(rawStyle))
+        : const <String, String>{};
+
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final tagStyles = <String, String>{};
+
+    switch (element.localName) {
+      case 'h1':
+        _applyHeadingStyle(tagStyles, textTheme.headlineMedium, colorScheme);
+      case 'h2':
+        _applyHeadingStyle(tagStyles, textTheme.headlineSmall, colorScheme);
+      case 'h3':
+        _applyHeadingStyle(tagStyles, textTheme.titleLarge, colorScheme);
+      case 'h4':
+        _applyHeadingStyle(tagStyles, textTheme.titleMedium, colorScheme);
+      case 'h5':
+        _applyHeadingStyle(tagStyles, textTheme.titleSmall, colorScheme);
+      case 'h6':
+        _applyHeadingStyle(tagStyles, textTheme.labelLarge, colorScheme);
+      case 'a':
+        tagStyles['color'] = _cssColor(colorScheme.primary);
+        tagStyles['text-decoration'] = 'underline';
+      case 'blockquote':
+        tagStyles['border-left'] =
+            '3px solid ${_cssColor(colorScheme.outlineVariant)}';
+        tagStyles['padding-left'] = '12px';
+        tagStyles['margin'] = '8px 0';
+        tagStyles['color'] = _cssColor(colorScheme.onSurfaceVariant);
+      case 'pre':
+        tagStyles['background-color'] =
+            _cssColor(colorScheme.surfaceContainerHighest);
+        tagStyles['color'] = _cssColor(colorScheme.onSurface);
+        tagStyles['padding'] = '12px';
+        tagStyles['border-radius'] = '8px';
+      case 'code':
+        tagStyles['background-color'] =
+            _cssColor(colorScheme.surfaceContainerHighest);
+        tagStyles['color'] = _cssColor(colorScheme.onSurface);
+      case 'mark':
+        tagStyles['background-color'] =
+            _cssColor(colorScheme.tertiaryContainer);
+        tagStyles['color'] = _cssColor(colorScheme.onTertiaryContainer);
+      case 'hr':
+        tagStyles['border-top'] =
+            '1px solid ${_cssColor(colorScheme.outlineVariant)}';
+    }
+
+    final merged = <String, String>{
+      ...tagStyles,
+      ...filtered,
+    };
+
+    if (element.localName == 'img') {
+      merged['max-width'] = '100%';
+    }
+
+    return merged.isEmpty ? null : merged;
+  }
+
+  Widget? _customWidgetBuilder(dom.Element element) {
+    final tag = element.localName;
+    if (tag == null || !_embeddedMediaTags.contains(tag)) {
+      return null;
+    }
+
+    final rawSrc = _extractEmbeddedUrl(element);
+    Uri? resolvedUri;
+    LinkTarget target = const Ignored();
+    if (rawSrc != null) {
+      final parsed = Uri.tryParse(rawSrc);
+      if (parsed != null) {
+        resolvedUri = parsed.hasScheme ? parsed : _baseUrl.resolveUri(parsed);
+        target = linkTargetFor(resolvedUri);
+      }
+    }
+
+    final icon = switch (tag) {
+      'video' => Icons.play_circle_outline,
+      'audio' => Icons.audiotrack_outlined,
+      _ => Icons.open_in_browser,
+    };
+
+    final displayHost = resolvedUri != null &&
+            (resolvedUri.scheme == 'http' || resolvedUri.scheme == 'https') &&
+            resolvedUri.host.isNotEmpty
+        ? resolvedUri.host
+        : null;
+
+    return _EmbeddedMediaCard(
+      icon: icon,
+      host: displayHost,
+      onTap: target is Ignored
+          ? null
+          : () => unawaited(openLinkTarget(context, ref, target)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final tokenAsync = ref.watch(canvasAccessTokenProvider);
+    _syncTokenState(tokenAsync);
+
+    final baseTextStyle =
+        (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+      color: colorScheme.onSurface,
+    );
+
+    return HtmlWidget(
+      widget.html,
+      baseUrl: _baseUrl,
+      textStyle: baseTextStyle,
+      factoryBuilder: () => _CanvasWidgetFactory(
+        getAccessToken: () => _accessToken,
+        isTokenLoading: () => _isTokenLoading,
+      ),
+      customStylesBuilder: (element) => _customStylesBuilder(element, theme),
+      customWidgetBuilder: _customWidgetBuilder,
+      onTapUrl: _handleTapUrl,
+      rebuildTriggers: [
+        _tokenVersion,
+        theme.brightness,
+        colorScheme.primary,
+        colorScheme.onSurface,
+        widget.courseId,
+      ],
+    );
+  }
+}
+
+void _applyHeadingStyle(
+  Map<String, String> target,
+  TextStyle? style,
+  ColorScheme colorScheme,
+) {
+  target['color'] = _cssColor(colorScheme.onSurface);
+  if (style?.fontSize != null) {
+    target['font-size'] = '${style!.fontSize!.toStringAsFixed(1)}px';
+  }
+  final weight = style?.fontWeight;
+  if (weight != null) {
+    target['font-weight'] = '${weight.value}';
+  }
+}
+
+String _cssColor(Color color) {
+  final r = (color.r * 255).round();
+  final g = (color.g * 255).round();
+  final b = (color.b * 255).round();
+  if (color.a >= 1.0) {
+    return 'rgb($r, $g, $b)';
+  }
+  return 'rgba($r, $g, $b, ${color.a.toStringAsFixed(3)})';
+}
+
+String? _extractEmbeddedUrl(dom.Element element) {
+  final directSrc = element.attributes['src']?.trim();
+  if (directSrc != null && directSrc.isNotEmpty) {
+    return directSrc;
+  }
+
+  if (element.localName == 'object') {
+    final data = element.attributes['data']?.trim();
+    if (data != null && data.isNotEmpty) {
+      return data;
+    }
+    for (final param in element.querySelectorAll('param')) {
+      final name = param.attributes['name']?.trim().toLowerCase();
+      if (name == 'src' || name == 'movie' || name == 'url') {
+        final value = param.attributes['value']?.trim();
+        if (value != null && value.isNotEmpty) {
+          return value;
+        }
+      }
+    }
+  }
+
+  if (element.localName == 'video' || element.localName == 'audio') {
+    for (final source in element.querySelectorAll('source')) {
+      final src = source.attributes['src']?.trim();
+      if (src != null && src.isNotEmpty) {
+        return src;
+      }
+    }
+  }
+
+  final fallbackAnchor = element.querySelector('a[href]');
+  final href = fallbackAnchor?.attributes['href']?.trim();
+  if (href != null && href.isNotEmpty) {
+    return href;
+  }
+
+  return null;
+}
+
+class _EmbeddedMediaCard extends StatelessWidget {
+  const _EmbeddedMediaCard({
+    required this.icon,
+    required this.host,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String? host;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Card.outlined(
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Icon(icon, color: colorScheme.primary),
+          title: Text(l10n.openInBrowser),
+          subtitle: host != null ? Text(host!) : null,
+          trailing: onTap != null ? const Icon(Icons.open_in_new) : null,
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}
+
+class _CanvasWidgetFactory extends WidgetFactory {
+  _CanvasWidgetFactory({
+    required this.getAccessToken,
+    required this.isTokenLoading,
+  });
+
+  final String? Function() getAccessToken;
+  final bool Function() isTokenLoading;
+
+  @override
+  void parse(BuildTree tree) {
+    final element = tree.element;
+    // Strip legacy presentational attributes that bypass inline CSS filtering.
+    element.attributes.remove('bgcolor');
+    if (element.localName == 'font') {
+      element.attributes
+        ..remove('color')
+        ..remove('face')
+        ..remove('size');
+    }
+    super.parse(tree);
+  }
+
+  @override
+  ImageProvider? imageProviderFromFileUri(String url) => null;
+
+  @override
+  ImageProvider? imageProviderFromNetwork(String url) {
+    if (url.isEmpty) return null;
+    final uri = Uri.tryParse(url);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return null;
+    }
+
+    if (uri.host.toLowerCase() == defaultCanvasHost) {
+      final token = getAccessToken();
+      if (token != null && token.isNotEmpty) {
+        return NetworkImage(
+          url,
+          headers: {'Authorization': 'Bearer $token'},
+        );
+      }
+      if (isTokenLoading()) {
+        return null;
+      }
+    }
+
+    return NetworkImage(url);
+  }
+
+  @override
+  Widget? buildImageWidget(BuildTree tree, ImageSource src) {
+    final uri = Uri.tryParse(src.url);
+    if (uri != null &&
+        uri.host.toLowerCase() == defaultCanvasHost &&
+        isTokenLoading() &&
+        getAccessToken() == null) {
+      return const Padding(
+        padding: EdgeInsets.all(8),
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    return super.buildImageWidget(tree, src);
+  }
+}

@@ -602,6 +602,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An unofficial, student-made Canvas companion app for The University of Manchester.'**
   String get aboutDescription;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get openInBrowser;
+
+  /// No description provided for @webRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get webRefresh;
+
+  /// No description provided for @webOpenedInSeparateWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened in a separate window'**
+  String get webOpenedInSeparateWindow;
+
+  /// No description provided for @errorOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open link.'**
+  String get errorOpenLink;
 }
 
 class _AppLocalizationsDelegate

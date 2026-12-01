@@ -83,5 +83,10 @@
   "settingsSectionAbout": "关于",
   "settingsVersion": "版本号",
   "settingsLicenses": "开源许可",
-  "aboutDescription": "由学生制作的非官方曼彻斯特大学 Canvas 助手应用。"
+  "aboutDescription": "由学生制作的非官方曼彻斯特大学 Canvas 助手应用。",
+  "close": "关闭",
+  "openInBrowser": "在网页中打开",
+  "webRefresh": "刷新",
+  "webOpenedInSeparateWindow": "已在独立窗口中打开",
+  "errorOpenLink": "无法打开链接。"
 }

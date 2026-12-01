@@ -273,4 +273,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutDescription => '由学生制作的非官方曼彻斯特大学 Canvas 助手应用。';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get openInBrowser => '在网页中打开';
+
+  @override
+  String get webRefresh => '刷新';
+
+  @override
+  String get webOpenedInSeparateWindow => '已在独立窗口中打开';
+
+  @override
+  String get errorOpenLink => '无法打开链接。';
 }

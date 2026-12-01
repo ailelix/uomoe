@@ -12,6 +12,7 @@ import 'package:uomoe/features/onboarding/features_page.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/features/settings/about_page.dart';
 import 'package:uomoe/features/settings/settings_page.dart';
+import 'package:uomoe/features/webview/web_page.dart';
 
 /// Root navigator key shared between `UomoeCore.create` (for the login browser)
 /// and [GoRouter].
@@ -289,8 +290,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/web',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) =>
-            PlaceholderPage(AppLocalizations.of(context)!.routeWeb),
+        builder: (context, state) {
+          final extra = state.extra;
+          final url = switch (extra) {
+            Uri() => extra,
+            String() => Uri.tryParse(extra),
+            _ => null,
+          };
+          return WebPage(url: url);
+        },
       ),
     ],
   );
