@@ -655,4 +655,105 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get submitFileReadError => '无法读取所选文件。';
+
+  @override
+  String get discussionsEmpty => '暂无讨论';
+
+  @override
+  String get discussionNewAction => '新建讨论';
+
+  @override
+  String get discussionLoadMore => '加载更多';
+
+  @override
+  String get discussionPinned => '置顶';
+
+  @override
+  String get discussionLocked => '已锁定';
+
+  @override
+  String discussionRepliesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条回复',
+      zero: '暂无回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String discussionUnreadCount(int count) {
+    return '$count 条未读';
+  }
+
+  @override
+  String discussionLastReplyAt(String date) {
+    return '最新回复 $date';
+  }
+
+  @override
+  String get discussionEmptyBody => '暂无内容。';
+
+  @override
+  String get discussionRepliesHeader => '回复';
+
+  @override
+  String get discussionRepliesEmpty => '暂无回复';
+
+  @override
+  String get discussionDeletedReply => '已删除的回复';
+
+  @override
+  String discussionReplyingTo(String name) {
+    return '回复 $name';
+  }
+
+  @override
+  String get discussionUnknownAuthor => '未知用户';
+
+  @override
+  String get discussionReplyAction => '回复';
+
+  @override
+  String get discussionReplyToTopicAction => '回复主题';
+
+  @override
+  String get discussionReplyHint => '写下回复…';
+
+  @override
+  String get discussionReplySend => '发送';
+
+  @override
+  String get discussionReplyPosted => '回复已发送';
+
+  @override
+  String get discussionReplyEmptyError => '请输入回复内容。';
+
+  @override
+  String get discussionLockedBanner => '此讨论已锁定，无法回复。';
+
+  @override
+  String get discussionNewTitleLabel => '标题';
+
+  @override
+  String get discussionNewTitleHint => '输入讨论标题';
+
+  @override
+  String get discussionNewTitleRequired => '请输入标题。';
+
+  @override
+  String get discussionNewBodyLabel => '正文';
+
+  @override
+  String get discussionNewBodyHint => '输入讨论内容…';
+
+  @override
+  String get discussionPostAction => '发布';
+
+  @override
+  String get discussionPosting => '正在发布…';
+
+  @override
+  String get discussionCreated => '讨论已发布';
 }

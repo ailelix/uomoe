@@ -17,6 +17,9 @@ import 'package:uomoe/features/courses/tabs/modules_page.dart';
 import 'package:uomoe/features/courses/tabs/page_detail_page.dart';
 import 'package:uomoe/features/courses/tabs/pages_page.dart';
 import 'package:uomoe/features/courses/tabs/syllabus_page.dart';
+import 'package:uomoe/features/discussions/discussion_detail_page.dart';
+import 'package:uomoe/features/discussions/discussion_list_page.dart';
+import 'package:uomoe/features/discussions/new_discussion_page.dart';
 import 'package:uomoe/features/onboarding/canvas_login_page.dart';
 import 'package:uomoe/features/onboarding/disclaimer_page.dart';
 import 'package:uomoe/features/onboarding/features_page.dart';
@@ -217,18 +220,30 @@ final routerProvider = Provider<GoRouter>((ref) {
                           ),
                           GoRoute(
                             path: 'discussions',
-                            builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(context)!.routeDiscussions,
-                              hideBackInTwoPane: true,
+                            builder: (context, state) => DiscussionListPage(
+                              courseId: _parseCourseId(state) ?? 0,
                             ),
                             routes: [
                               GoRoute(
-                                path: ':tid',
-                                builder: (context, state) => PlaceholderPage(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.routeDiscussionDetail,
+                                path: 'new',
+                                builder: (context, state) => NewDiscussionPage(
+                                  courseId: _parseCourseId(state) ?? 0,
                                 ),
+                              ),
+                              GoRoute(
+                                path: ':tid',
+                                builder: (context, state) {
+                                  final cid = _parseCourseId(state) ?? 0;
+                                  final tid =
+                                      int.tryParse(
+                                        state.pathParameters['tid'] ?? '',
+                                      ) ??
+                                      0;
+                                  return DiscussionDetailPage(
+                                    courseId: cid,
+                                    topicId: tid,
+                                  );
+                                },
                               ),
                             ],
                           ),

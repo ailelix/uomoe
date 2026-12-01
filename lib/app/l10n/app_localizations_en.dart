@@ -683,4 +683,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submitFileReadError => 'Could not read the selected file.';
+
+  @override
+  String get discussionsEmpty => 'No discussions yet';
+
+  @override
+  String get discussionNewAction => 'New discussion';
+
+  @override
+  String get discussionLoadMore => 'Load more';
+
+  @override
+  String get discussionPinned => 'Pinned';
+
+  @override
+  String get discussionLocked => 'Locked';
+
+  @override
+  String discussionRepliesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+      zero: 'No replies',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String discussionUnreadCount(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String discussionLastReplyAt(String date) {
+    return 'Last reply $date';
+  }
+
+  @override
+  String get discussionEmptyBody => 'No content.';
+
+  @override
+  String get discussionRepliesHeader => 'Replies';
+
+  @override
+  String get discussionRepliesEmpty => 'No replies yet';
+
+  @override
+  String get discussionDeletedReply => 'Deleted reply';
+
+  @override
+  String discussionReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get discussionUnknownAuthor => 'Unknown';
+
+  @override
+  String get discussionReplyAction => 'Reply';
+
+  @override
+  String get discussionReplyToTopicAction => 'Reply to topic';
+
+  @override
+  String get discussionReplyHint => 'Write a reply...';
+
+  @override
+  String get discussionReplySend => 'Send';
+
+  @override
+  String get discussionReplyPosted => 'Reply posted';
+
+  @override
+  String get discussionReplyEmptyError => 'Please enter a reply.';
+
+  @override
+  String get discussionLockedBanner => 'This discussion is locked for replies.';
+
+  @override
+  String get discussionNewTitleLabel => 'Title';
+
+  @override
+  String get discussionNewTitleHint => 'Enter a discussion title';
+
+  @override
+  String get discussionNewTitleRequired => 'Please enter a title.';
+
+  @override
+  String get discussionNewBodyLabel => 'Message';
+
+  @override
+  String get discussionNewBodyHint => 'Write your discussion post...';
+
+  @override
+  String get discussionPostAction => 'Post';
+
+  @override
+  String get discussionPosting => 'Posting...';
+
+  @override
+  String get discussionCreated => 'Discussion created';
 }

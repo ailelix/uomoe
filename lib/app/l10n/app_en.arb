@@ -324,5 +324,62 @@
   "submitButton": "Submit",
   "submitSubmitting": "Submitting...",
   "submitSuccess": "Assignment submitted",
-  "submitFileReadError": "Could not read the selected file."
+  "submitFileReadError": "Could not read the selected file.",
+  "discussionsEmpty": "No discussions yet",
+  "discussionNewAction": "New discussion",
+  "discussionLoadMore": "Load more",
+  "discussionPinned": "Pinned",
+  "discussionLocked": "Locked",
+  "discussionRepliesCount": "{count, plural, =0{No replies} =1{1 reply} other{{count} replies}}",
+  "@discussionRepliesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discussionUnreadCount": "{count} unread",
+  "@discussionUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discussionLastReplyAt": "Last reply {date}",
+  "@discussionLastReplyAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "discussionEmptyBody": "No content.",
+  "discussionRepliesHeader": "Replies",
+  "discussionRepliesEmpty": "No replies yet",
+  "discussionDeletedReply": "Deleted reply",
+  "discussionReplyingTo": "Replying to {name}",
+  "@discussionReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discussionUnknownAuthor": "Unknown",
+  "discussionReplyAction": "Reply",
+  "discussionReplyToTopicAction": "Reply to topic",
+  "discussionReplyHint": "Write a reply...",
+  "discussionReplySend": "Send",
+  "discussionReplyPosted": "Reply posted",
+  "discussionReplyEmptyError": "Please enter a reply.",
+  "discussionLockedBanner": "This discussion is locked for replies.",
+  "discussionNewTitleLabel": "Title",
+  "discussionNewTitleHint": "Enter a discussion title",
+  "discussionNewTitleRequired": "Please enter a title.",
+  "discussionNewBodyLabel": "Message",
+  "discussionNewBodyHint": "Write your discussion post...",
+  "discussionPostAction": "Post",
+  "discussionPosting": "Posting...",
+  "discussionCreated": "Discussion created"
 }

@@ -543,6 +543,13 @@ class CourseDetailActionsNotifier extends Notifier<void> {
       // Non-fatal: announcement remains readable offline/on transient errors.
     }
   }
+
+  /// Marks [courseUnreadProvider] for a forced network refresh and invalidates
+  /// it so the course list unread dot updates after reading discussions.
+  void invalidateCourseUnread(int courseId) {
+    ref.read(_courseUnreadForceNetworkProvider).add(courseId);
+    ref.invalidate(courseUnreadProvider(courseId));
+  }
 }
 
 /// Provider for course detail and tab refresh/mutation actions.

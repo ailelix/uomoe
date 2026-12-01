@@ -1316,6 +1316,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not read the selected file.'**
   String get submitFileReadError;
+
+  /// No description provided for @discussionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No discussions yet'**
+  String get discussionsEmpty;
+
+  /// No description provided for @discussionNewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New discussion'**
+  String get discussionNewAction;
+
+  /// No description provided for @discussionLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get discussionLoadMore;
+
+  /// No description provided for @discussionPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get discussionPinned;
+
+  /// No description provided for @discussionLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get discussionLocked;
+
+  /// No description provided for @discussionRepliesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No replies} =1{1 reply} other{{count} replies}}'**
+  String discussionRepliesCount(int count);
+
+  /// No description provided for @discussionUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String discussionUnreadCount(int count);
+
+  /// No description provided for @discussionLastReplyAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply {date}'**
+  String discussionLastReplyAt(String date);
+
+  /// No description provided for @discussionEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No content.'**
+  String get discussionEmptyBody;
+
+  /// No description provided for @discussionRepliesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get discussionRepliesHeader;
+
+  /// No description provided for @discussionRepliesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet'**
+  String get discussionRepliesEmpty;
+
+  /// No description provided for @discussionDeletedReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted reply'**
+  String get discussionDeletedReply;
+
+  /// No description provided for @discussionReplyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String discussionReplyingTo(String name);
+
+  /// No description provided for @discussionUnknownAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get discussionUnknownAuthor;
+
+  /// No description provided for @discussionReplyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get discussionReplyAction;
+
+  /// No description provided for @discussionReplyToTopicAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to topic'**
+  String get discussionReplyToTopicAction;
+
+  /// No description provided for @discussionReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply...'**
+  String get discussionReplyHint;
+
+  /// No description provided for @discussionReplySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get discussionReplySend;
+
+  /// No description provided for @discussionReplyPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply posted'**
+  String get discussionReplyPosted;
+
+  /// No description provided for @discussionReplyEmptyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a reply.'**
+  String get discussionReplyEmptyError;
+
+  /// No description provided for @discussionLockedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This discussion is locked for replies.'**
+  String get discussionLockedBanner;
+
+  /// No description provided for @discussionNewTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get discussionNewTitleLabel;
+
+  /// No description provided for @discussionNewTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a discussion title'**
+  String get discussionNewTitleHint;
+
+  /// No description provided for @discussionNewTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title.'**
+  String get discussionNewTitleRequired;
+
+  /// No description provided for @discussionNewBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get discussionNewBodyLabel;
+
+  /// No description provided for @discussionNewBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your discussion post...'**
+  String get discussionNewBodyHint;
+
+  /// No description provided for @discussionPostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get discussionPostAction;
+
+  /// No description provided for @discussionPosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting...'**
+  String get discussionPosting;
+
+  /// No description provided for @discussionCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion created'**
+  String get discussionCreated;
 }
 
 class _AppLocalizationsDelegate
