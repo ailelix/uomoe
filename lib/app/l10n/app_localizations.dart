@@ -728,6 +728,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open link.'**
   String get errorOpenLink;
+
+  /// No description provided for @todoShowCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Show completed'**
+  String get todoShowCompleted;
+
+  /// No description provided for @todoEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due'**
+  String get todoEmpty;
+
+  /// No description provided for @todoGroupOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get todoGroupOverdue;
+
+  /// No description provided for @todoGroupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todoGroupToday;
+
+  /// No description provided for @todoGroupTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get todoGroupTomorrow;
+
+  /// No description provided for @todoGroupThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get todoGroupThisWeek;
+
+  /// No description provided for @todoGroupLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get todoGroupLater;
+
+  /// No description provided for @todoMarkedComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get todoMarkedComplete;
+
+  /// No description provided for @todoMarkedIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked incomplete'**
+  String get todoMarkedIncomplete;
+
+  /// No description provided for @todoUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get todoUndo;
 }
 
 class _AppLocalizationsDelegate

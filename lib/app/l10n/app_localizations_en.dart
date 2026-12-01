@@ -363,4 +363,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorOpenLink => 'Could not open link.';
+
+  @override
+  String get todoShowCompleted => 'Show completed';
+
+  @override
+  String get todoEmpty => 'Nothing due';
+
+  @override
+  String get todoGroupOverdue => 'Overdue';
+
+  @override
+  String get todoGroupToday => 'Today';
+
+  @override
+  String get todoGroupTomorrow => 'Tomorrow';
+
+  @override
+  String get todoGroupThisWeek => 'This week';
+
+  @override
+  String get todoGroupLater => 'Later';
+
+  @override
+  String get todoMarkedComplete => 'Completed';
+
+  @override
+  String get todoMarkedIncomplete => 'Marked incomplete';
+
+  @override
+  String get todoUndo => 'Undo';
 }

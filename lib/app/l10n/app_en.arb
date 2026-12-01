@@ -139,5 +139,15 @@
   "openInBrowser": "Open in browser",
   "webRefresh": "Refresh",
   "webOpenedInSeparateWindow": "Opened in a separate window",
-  "errorOpenLink": "Could not open link."
+  "errorOpenLink": "Could not open link.",
+  "todoShowCompleted": "Show completed",
+  "todoEmpty": "Nothing due",
+  "todoGroupOverdue": "Overdue",
+  "todoGroupToday": "Today",
+  "todoGroupTomorrow": "Tomorrow",
+  "todoGroupThisWeek": "This week",
+  "todoGroupLater": "Later",
+  "todoMarkedComplete": "Completed",
+  "todoMarkedIncomplete": "Marked incomplete",
+  "todoUndo": "Undo"
 }

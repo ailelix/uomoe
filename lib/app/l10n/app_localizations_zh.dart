@@ -336,4 +336,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorOpenLink => '无法打开链接。';
+
+  @override
+  String get todoShowCompleted => '显示已完成';
+
+  @override
+  String get todoEmpty => '暂无待办事项';
+
+  @override
+  String get todoGroupOverdue => '已逾期';
+
+  @override
+  String get todoGroupToday => '今天';
+
+  @override
+  String get todoGroupTomorrow => '明天';
+
+  @override
+  String get todoGroupThisWeek => '本周';
+
+  @override
+  String get todoGroupLater => '更晚';
+
+  @override
+  String get todoMarkedComplete => '已完成';
+
+  @override
+  String get todoMarkedIncomplete => '已标记为未完成';
+
+  @override
+  String get todoUndo => '撤销';
 }

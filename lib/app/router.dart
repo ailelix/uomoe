@@ -12,6 +12,7 @@ import 'package:uomoe/features/onboarding/features_page.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/features/settings/about_page.dart';
 import 'package:uomoe/features/settings/settings_page.dart';
+import 'package:uomoe/features/todo/todo_page.dart';
 import 'package:uomoe/features/webview/web_page.dart';
 
 /// Root navigator key shared between `UomoeCore.create` (for the login browser)
@@ -91,8 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/todo',
-                builder: (context, state) =>
-                    PlaceholderPage(AppLocalizations.of(context)!.navTodo),
+                builder: (context, state) => const TodoPage(),
               ),
             ],
           ),

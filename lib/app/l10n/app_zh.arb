@@ -104,5 +104,15 @@
   "openInBrowser": "在网页中打开",
   "webRefresh": "刷新",
   "webOpenedInSeparateWindow": "已在独立窗口中打开",
-  "errorOpenLink": "无法打开链接。"
+  "errorOpenLink": "无法打开链接。",
+  "todoShowCompleted": "显示已完成",
+  "todoEmpty": "暂无待办事项",
+  "todoGroupOverdue": "已逾期",
+  "todoGroupToday": "今天",
+  "todoGroupTomorrow": "明天",
+  "todoGroupThisWeek": "本周",
+  "todoGroupLater": "更晚",
+  "todoMarkedComplete": "已完成",
+  "todoMarkedIncomplete": "已标记为未完成",
+  "todoUndo": "撤销"
 }
