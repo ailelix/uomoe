@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">uomoe</title>
+  <rect id="background" width="512" height="512" fill="#EDEDF0"/>
+  <g id="foreground">
+    <path id="bar-1" fill="#660099" d="M176.14 353.22 L263.35 189.2 A32.4 32.4 0 0 0 206.13 158.78 L118.92 322.8 A32.4 32.4 0 0 0 176.14 353.22 Z"/>
+    <path id="bar-2" fill="#660099" d="M267.88 353.22 L355.08 189.2 A32.4 32.4 0 0 0 297.87 158.78 L210.66 322.8 A32.4 32.4 0 0 0 267.88 353.22 Z"/>
+    <path id="bar-3" fill="#FFCC33" d="M359.61 353.22 L393.08 290.28 A32.4 32.4 0 0 0 335.86 259.86 L302.4 322.8 A32.4 32.4 0 0 0 359.61 353.22 Z"/>
+  </g>
+</svg>
