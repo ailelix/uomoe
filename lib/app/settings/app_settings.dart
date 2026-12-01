@@ -1,0 +1,185 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// User-selected app theme preference (`appearance.theme`).
+enum ThemePref { system, light, dark }
+
+/// User-selected app locale preference (`appearance.locale`).
+enum LocalePref { system, en, zh }
+
+/// Course list display layout (`courses.layout`).
+enum CourseLayout { list, card }
+
+/// Per-course visibility and sort-order override (`courses.overrides`).
+class CourseOverride {
+  const CourseOverride({
+    required this.courseId,
+    required this.visible,
+    required this.order,
+  });
+
+  final int courseId;
+  final bool visible;
+  final int order;
+
+  Map<String, Object?> toJson() => {
+    'courseId': courseId,
+    'visible': visible,
+    'order': order,
+  };
+
+  factory CourseOverride.fromJson(Map<String, Object?> json) {
+    return CourseOverride(
+      courseId: (json['courseId'] as num).toInt(),
+      visible: json['visible'] as bool,
+      order: (json['order'] as num).toInt(),
+    );
+  }
+
+  CourseOverride copyWith({int? courseId, bool? visible, int? order}) {
+    return CourseOverride(
+      courseId: courseId ?? this.courseId,
+      visible: visible ?? this.visible,
+      order: order ?? this.order,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CourseOverride &&
+          courseId == other.courseId &&
+          visible == other.visible &&
+          order == other.order;
+
+  @override
+  int get hashCode => Object.hash(courseId, visible, order);
+
+  @override
+  String toString() =>
+      'CourseOverride(courseId: $courseId, visible: $visible, order: $order)';
+}
+
+/// Non-sensitive local preferences backed by [SharedPreferences] (spec §8).
+class AppSettings {
+  AppSettings(this._prefs);
+
+  static const String keyDisclaimerAcceptedVersion =
+      'disclaimer.acceptedVersion';
+  static const String keyOnboardingCompleted = 'onboarding.completed';
+  static const String keyCoursesLayout = 'courses.layout';
+  static const String keyCoursesOverrides = 'courses.overrides';
+  static const String keyMessagesTimeline = 'messages.timeline';
+  static const String keyAppearanceTheme = 'appearance.theme';
+  static const String keyAppearanceLocale = 'appearance.locale';
+  static const String keyFeaturesEnabled = 'features.enabled';
+  static const String keyTodoShowCompleted = 'todo.showCompleted';
+
+  final SharedPreferences _prefs;
+
+  int? get acceptedDisclaimerVersion =>
+      _prefs.getInt(keyDisclaimerAcceptedVersion);
+
+  Future<void> setAcceptedDisclaimerVersion(int? version) async {
+    if (version == null) {
+      await _prefs.remove(keyDisclaimerAcceptedVersion);
+    } else {
+      await _prefs.setInt(keyDisclaimerAcceptedVersion, version);
+    }
+  }
+
+  bool get onboardingCompleted =>
+      _prefs.getBool(keyOnboardingCompleted) ?? false;
+
+  Future<void> setOnboardingCompleted(bool value) async {
+    await _prefs.setBool(keyOnboardingCompleted, value);
+  }
+
+  CourseLayout get courseLayout => _enumByName(
+    CourseLayout.values,
+    _prefs.getString(keyCoursesLayout),
+    CourseLayout.list,
+  );
+
+  Future<void> setCourseLayout(CourseLayout value) async {
+    await _prefs.setString(keyCoursesLayout, value.name);
+  }
+
+  List<CourseOverride> get courseOverrides {
+    final raw = _prefs.getString(keyCoursesOverrides);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return List<CourseOverride>.unmodifiable(
+        decoded
+            .whereType<Map>()
+            .map(
+              (entry) => CourseOverride.fromJson(
+                entry.map((k, v) => MapEntry(k.toString(), v)),
+              ),
+            )
+            .toList(),
+      );
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> setCourseOverrides(List<CourseOverride> overrides) async {
+    final encoded = jsonEncode(overrides.map((e) => e.toJson()).toList());
+    await _prefs.setString(keyCoursesOverrides, encoded);
+  }
+
+  bool get messagesTimeline => _prefs.getBool(keyMessagesTimeline) ?? false;
+
+  Future<void> setMessagesTimeline(bool value) async {
+    await _prefs.setBool(keyMessagesTimeline, value);
+  }
+
+  ThemePref get theme => _enumByName(
+    ThemePref.values,
+    _prefs.getString(keyAppearanceTheme),
+    ThemePref.system,
+  );
+
+  Future<void> setTheme(ThemePref value) async {
+    await _prefs.setString(keyAppearanceTheme, value.name);
+  }
+
+  LocalePref get locale => _enumByName(
+    LocalePref.values,
+    _prefs.getString(keyAppearanceLocale),
+    LocalePref.system,
+  );
+
+  Future<void> setLocale(LocalePref value) async {
+    await _prefs.setString(keyAppearanceLocale, value.name);
+  }
+
+  List<String> get enabledFeatures =>
+      List<String>.unmodifiable(_prefs.getStringList(keyFeaturesEnabled) ?? const []);
+
+  Future<void> setEnabledFeatures(List<String> featureIds) async {
+    await _prefs.setStringList(keyFeaturesEnabled, featureIds);
+  }
+
+  bool get showCompletedTodos => _prefs.getBool(keyTodoShowCompleted) ?? false;
+
+  Future<void> setShowCompletedTodos(bool value) async {
+    await _prefs.setBool(keyTodoShowCompleted, value);
+  }
+
+  static T _enumByName<T extends Enum>(
+    List<T> values,
+    String? name,
+    T fallback,
+  ) {
+    if (name == null) return fallback;
+    for (final value in values) {
+      if (value.name == name) return value;
+    }
+    return fallback;
+  }
+}

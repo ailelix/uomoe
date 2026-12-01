@@ -10,7 +10,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   material_ui: ^1.1.0
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.5
+  flutter_widget_from_html_core: ^0.17.4
+  pdfrx: ^3.2.0
+  shared_preferences: ^2.5.6
+  file_picker: ^13.4.1
+  url_launcher: ^6.3.3
   dio: ^5.11.1
   cookie_jar: ^4.0.9
   flutter_secure_storage: ^11.2.0
@@ -29,6 +39,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
 
   assets:
     - assets/images/

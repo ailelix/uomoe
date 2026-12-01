@@ -1,0 +1,84 @@
+{
+  "@@locale": "en",
+  "appTitle": "uomoe",
+  "navTodo": "Todo",
+  "navCourses": "Courses",
+  "navMessages": "Messages",
+  "navSettings": "Settings",
+  "retry": "Retry",
+  "needsLoginBannerTitle": "Canvas session expired",
+  "needsLoginBannerAction": "Sign in again",
+  "errorNeedsLogin": "Your session has expired. Please sign in again.",
+  "errorOffline": "No internet connection. Check your network and try again.",
+  "errorServerRejected": "The server rejected this request ({statusCode}).",
+  "@errorServerRejected": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "errorServiceFailure": "The service is temporarily unavailable. Please try again later.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "offlineLabel": "Offline",
+  "offlineUpdatedAt": "Offline · Updated {timeAgo}",
+  "@offlineUpdatedAt": {
+    "placeholders": {
+      "timeAgo": {
+        "type": "String"
+      }
+    }
+  },
+  "relativeTimeJustNow": "just now",
+  "relativeTimeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@relativeTimeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@relativeTimeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@relativeTimeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeholderComingSoon": "Coming soon",
+  "routeDisclaimer": "Disclaimer",
+  "routeCanvasLogin": "Sign in to Canvas",
+  "routeFeatures": "Optional Features",
+  "routeCourseDetail": "Course",
+  "routeModules": "Modules",
+  "routeAssignments": "Assignments",
+  "routeAssignmentDetail": "Assignment",
+  "routeSubmissions": "Submissions",
+  "routeSubmitAssignment": "Submit Assignment",
+  "routeDiscussions": "Discussions",
+  "routeDiscussionDetail": "Discussion",
+  "routeAnnouncements": "Announcements",
+  "routeAnnouncementDetail": "Announcement",
+  "routePages": "Pages",
+  "routePageDetail": "Page",
+  "routeFiles": "Files",
+  "routeGrades": "Grades",
+  "routeSyllabus": "Syllabus",
+  "routeCourseTab": "Course Tab",
+  "routeConversation": "Conversation",
+  "routeComposeMessage": "New Message",
+  "routeManageCourses": "Manage Courses",
+  "routeDownloads": "Downloaded Files",
+  "routeAbout": "About",
+  "routeFilePreview": "File Preview",
+  "routeWeb": "Web"
+}

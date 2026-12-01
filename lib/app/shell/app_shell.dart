@@ -1,0 +1,149 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:uomoe/app/core_providers.dart';
+import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/shared/state_views.dart';
+import 'package:uomoe/shared/window_size.dart';
+
+/// Total unread badge count shown on the Messages tab (spec §6.2).
+///
+/// Defaults to `0` until Task 13 wires inbox + announcement unread counts.
+final messagesBadgeCountProvider = Provider<int>((ref) => 0);
+
+/// Adaptive top-level navigation shell switching between bottom [NavigationBar]
+/// (`compact`) and side [NavigationRail] (`medium` / `expanded`) per spec §5.4
+/// and §6.2.
+class AppShell extends ConsumerStatefulWidget {
+  const AppShell({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  bool _signingIn = false;
+
+  Future<void> _handleSignInAgain() async {
+    if (_signingIn) return;
+    setState(() => _signingIn = true);
+    try {
+      await ref.read(canvasAuthProvider).login();
+    } catch (_) {
+      // Session state remains needsInteractiveLogin so the banner stays visible
+      // for the user to retry.
+    } finally {
+      if (mounted) {
+        setState(() => _signingIn = false);
+      }
+    }
+  }
+
+  void _onDestinationSelected(int index) {
+    widget.navigationShell.goBranch(
+      index,
+      initialLocation: index == widget.navigationShell.currentIndex,
+    );
+  }
+
+  Widget _messagesIcon(IconData icon, int badgeCount) {
+    final iconWidget = Icon(icon);
+    if (badgeCount <= 0) return iconWidget;
+    return Badge.count(count: badgeCount, child: iconWidget);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final windowClass = windowClassFor(MediaQuery.sizeOf(context).width);
+    final badgeCount = ref.watch(messagesBadgeCountProvider);
+    final sessionState = ref
+        .watch(canvasSessionProvider)
+        .whenOrNull(data: (state) => state);
+    final showNeedsLoginBanner =
+        sessionState == SessionState.needsInteractiveLogin;
+
+    final body = Column(
+      children: [
+        if (showNeedsLoginBanner)
+          SafeArea(
+            bottom: false,
+            child: NeedsLoginBanner(
+              onSignIn: _handleSignInAgain,
+              isLoading: _signingIn,
+            ),
+          ),
+        Expanded(child: widget.navigationShell),
+      ],
+    );
+
+    if (windowClass == WindowClass.compact) {
+      return Scaffold(
+        body: body,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: widget.navigationShell.currentIndex,
+          onDestinationSelected: _onDestinationSelected,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.checklist),
+              label: l10n.navTodo,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.school_outlined),
+              selectedIcon: const Icon(Icons.school),
+              label: l10n.navCourses,
+            ),
+            NavigationDestination(
+              icon: _messagesIcon(Icons.forum_outlined, badgeCount),
+              selectedIcon: _messagesIcon(Icons.forum, badgeCount),
+              label: l10n.navMessages,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: l10n.navSettings,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: widget.navigationShell.currentIndex,
+            onDestinationSelected: _onDestinationSelected,
+            labelType: NavigationRailLabelType.all,
+            destinations: [
+              NavigationRailDestination(
+                icon: const Icon(Icons.checklist),
+                label: Text(l10n.navTodo),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.school_outlined),
+                selectedIcon: const Icon(Icons.school),
+                label: Text(l10n.navCourses),
+              ),
+              NavigationRailDestination(
+                icon: _messagesIcon(Icons.forum_outlined, badgeCount),
+                selectedIcon: _messagesIcon(Icons.forum, badgeCount),
+                label: Text(l10n.navMessages),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings),
+                label: Text(l10n.navSettings),
+              ),
+            ],
+          ),
+          const VerticalDivider(thickness: 1, width: 1),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,93 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uomoe/app/settings/app_settings.dart';
+
+void main() {
+  group('AppSettings', () {
+    test('returns expected defaults when preferences are empty', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final settings = AppSettings(prefs);
+
+      expect(settings.acceptedDisclaimerVersion, isNull);
+      expect(settings.onboardingCompleted, isFalse);
+      expect(settings.courseLayout, CourseLayout.list);
+      expect(settings.courseOverrides, isEmpty);
+      expect(settings.messagesTimeline, isFalse);
+      expect(settings.theme, ThemePref.system);
+      expect(settings.locale, LocalePref.system);
+      expect(settings.enabledFeatures, isEmpty);
+      expect(settings.showCompletedTodos, isFalse);
+    });
+
+    test('round-trips every settings key', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final settings = AppSettings(prefs);
+
+      await settings.setAcceptedDisclaimerVersion(1);
+      await settings.setOnboardingCompleted(true);
+      await settings.setCourseLayout(CourseLayout.card);
+      await settings.setCourseOverrides(const [
+        CourseOverride(courseId: 101, visible: true, order: 0),
+        CourseOverride(courseId: 202, visible: false, order: 1),
+      ]);
+      await settings.setMessagesTimeline(true);
+      await settings.setTheme(ThemePref.dark);
+      await settings.setLocale(LocalePref.zh);
+      await settings.setEnabledFeatures(const ['resource_booker']);
+      await settings.setShowCompletedTodos(true);
+
+      // Re-read via a fresh AppSettings instance over the same prefs.
+      final reloaded = AppSettings(prefs);
+      expect(reloaded.acceptedDisclaimerVersion, 1);
+      expect(reloaded.onboardingCompleted, isTrue);
+      expect(reloaded.courseLayout, CourseLayout.card);
+      expect(reloaded.courseOverrides, const [
+        CourseOverride(courseId: 101, visible: true, order: 0),
+        CourseOverride(courseId: 202, visible: false, order: 1),
+      ]);
+      expect(reloaded.messagesTimeline, isTrue);
+      expect(reloaded.theme, ThemePref.dark);
+      expect(reloaded.locale, LocalePref.zh);
+      expect(reloaded.enabledFeatures, const ['resource_booker']);
+      expect(reloaded.showCompletedTodos, isTrue);
+
+      // Verify exact spec §8 SharedPreferences key names.
+      expect(prefs.getInt('disclaimer.acceptedVersion'), 1);
+      expect(prefs.getBool('onboarding.completed'), isTrue);
+      expect(prefs.getString('courses.layout'), 'card');
+      expect(prefs.getString('courses.overrides'), isNotNull);
+      expect(prefs.getBool('messages.timeline'), isTrue);
+      expect(prefs.getString('appearance.theme'), 'dark');
+      expect(prefs.getString('appearance.locale'), 'zh');
+      expect(prefs.getStringList('features.enabled'), const ['resource_booker']);
+      expect(prefs.getBool('todo.showCompleted'), isTrue);
+    });
+
+    test('falls back safely on invalid stored enum or overrides JSON', () async {
+      SharedPreferences.setMockInitialValues({
+        'courses.layout': 'invalid',
+        'courses.overrides': 'not-valid-json',
+        'appearance.theme': 'neon',
+        'appearance.locale': 'fr',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final settings = AppSettings(prefs);
+
+      expect(settings.courseLayout, CourseLayout.list);
+      expect(settings.courseOverrides, isEmpty);
+      expect(settings.theme, ThemePref.system);
+      expect(settings.locale, LocalePref.system);
+    });
+
+    test('clears acceptedDisclaimerVersion when set to null', () async {
+      SharedPreferences.setMockInitialValues({'disclaimer.acceptedVersion': 1});
+      final prefs = await SharedPreferences.getInstance();
+      final settings = AppSettings(prefs);
+
+      await settings.setAcceptedDisclaimerVersion(null);
+      expect(settings.acceptedDisclaimerVersion, isNull);
+    });
+  });
+}
