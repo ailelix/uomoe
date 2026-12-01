@@ -393,4 +393,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todoUndo => 'Undo';
+
+  @override
+  String get coursesLayoutList => 'List';
+
+  @override
+  String get coursesLayoutCard => 'Cards';
+
+  @override
+  String get coursesEmpty => 'No courses found';
+
+  @override
+  String get coursesAllHidden =>
+      'All courses are hidden. Choose which courses to show in Manage Courses.';
+
+  @override
+  String get manageCoursesRestoreDefaults => 'Restore defaults';
+
+  @override
+  String get manageCoursesRestoreConfirmTitle => 'Restore default courses?';
+
+  @override
+  String get manageCoursesRestoreConfirmBody =>
+      'This will clear your custom course visibility and order and follow your Canvas favourites again.';
+
+  @override
+  String get manageCoursesDragHint => 'Drag to reorder';
 }

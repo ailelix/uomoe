@@ -788,6 +788,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get todoUndo;
+
+  /// No description provided for @coursesLayoutList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get coursesLayoutList;
+
+  /// No description provided for @coursesLayoutCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get coursesLayoutCard;
+
+  /// No description provided for @coursesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses found'**
+  String get coursesEmpty;
+
+  /// No description provided for @coursesAllHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'All courses are hidden. Choose which courses to show in Manage Courses.'**
+  String get coursesAllHidden;
+
+  /// No description provided for @manageCoursesRestoreDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore defaults'**
+  String get manageCoursesRestoreDefaults;
+
+  /// No description provided for @manageCoursesRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default courses?'**
+  String get manageCoursesRestoreConfirmTitle;
+
+  /// No description provided for @manageCoursesRestoreConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will clear your custom course visibility and order and follow your Canvas favourites again.'**
+  String get manageCoursesRestoreConfirmBody;
+
+  /// No description provided for @manageCoursesDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get manageCoursesDragHint;
 }
 
 class _AppLocalizationsDelegate

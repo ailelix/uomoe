@@ -114,5 +114,13 @@
   "todoGroupLater": "更晚",
   "todoMarkedComplete": "已完成",
   "todoMarkedIncomplete": "已标记为未完成",
-  "todoUndo": "撤销"
+  "todoUndo": "撤销",
+  "coursesLayoutList": "列表",
+  "coursesLayoutCard": "卡片",
+  "coursesEmpty": "暂无课程",
+  "coursesAllHidden": "所有课程均已隐藏，可在「管理课程」中重新勾选显示。",
+  "manageCoursesRestoreDefaults": "恢复默认",
+  "manageCoursesRestoreConfirmTitle": "恢复默认课程显示？",
+  "manageCoursesRestoreConfirmBody": "这将清除你自定义的课程显示与排序设置，重新跟随 Canvas 收藏。",
+  "manageCoursesDragHint": "拖动以排序"
 }

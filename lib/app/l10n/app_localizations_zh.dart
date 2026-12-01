@@ -366,4 +366,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get todoUndo => '撤销';
+
+  @override
+  String get coursesLayoutList => '列表';
+
+  @override
+  String get coursesLayoutCard => '卡片';
+
+  @override
+  String get coursesEmpty => '暂无课程';
+
+  @override
+  String get coursesAllHidden => '所有课程均已隐藏，可在「管理课程」中重新勾选显示。';
+
+  @override
+  String get manageCoursesRestoreDefaults => '恢复默认';
+
+  @override
+  String get manageCoursesRestoreConfirmTitle => '恢复默认课程显示？';
+
+  @override
+  String get manageCoursesRestoreConfirmBody =>
+      '这将清除你自定义的课程显示与排序设置，重新跟随 Canvas 收藏。';
+
+  @override
+  String get manageCoursesDragHint => '拖动以排序';
 }

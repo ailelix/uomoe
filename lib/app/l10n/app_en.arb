@@ -149,5 +149,13 @@
   "todoGroupLater": "Later",
   "todoMarkedComplete": "Completed",
   "todoMarkedIncomplete": "Marked incomplete",
-  "todoUndo": "Undo"
+  "todoUndo": "Undo",
+  "coursesLayoutList": "List",
+  "coursesLayoutCard": "Cards",
+  "coursesEmpty": "No courses found",
+  "coursesAllHidden": "All courses are hidden. Choose which courses to show in Manage Courses.",
+  "manageCoursesRestoreDefaults": "Restore defaults",
+  "manageCoursesRestoreConfirmTitle": "Restore default courses?",
+  "manageCoursesRestoreConfirmBody": "This will clear your custom course visibility and order and follow your Canvas favourites again.",
+  "manageCoursesDragHint": "Drag to reorder"
 }

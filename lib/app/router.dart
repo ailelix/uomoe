@@ -6,11 +6,13 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/shell/app_shell.dart';
 import 'package:uomoe/app/startup_redirect.dart';
+import 'package:uomoe/features/courses/course_list_page.dart';
 import 'package:uomoe/features/onboarding/canvas_login_page.dart';
 import 'package:uomoe/features/onboarding/disclaimer_page.dart';
 import 'package:uomoe/features/onboarding/features_page.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/features/settings/about_page.dart';
+import 'package:uomoe/features/settings/manage_courses_page.dart';
 import 'package:uomoe/features/settings/settings_page.dart';
 import 'package:uomoe/features/todo/todo_page.dart';
 import 'package:uomoe/features/webview/web_page.dart';
@@ -100,8 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/courses',
-                builder: (context, state) =>
-                    PlaceholderPage(AppLocalizations.of(context)!.navCourses),
+                builder: (context, state) => const CourseListPage(),
                 routes: [
                   GoRoute(
                     path: ':cid',
@@ -256,9 +257,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'courses',
-                    builder: (context, state) => PlaceholderPage(
-                      AppLocalizations.of(context)!.routeManageCourses,
-                    ),
+                    builder: (context, state) => const ManageCoursesPage(),
                   ),
                   GoRoute(
                     path: 'downloads',
