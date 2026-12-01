@@ -797,4 +797,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gradesStatusNotGraded => 'Not graded';
+
+  @override
+  String get filesUnavailableForCourse =>
+      'Files are not available for this course';
+
+  @override
+  String get filesFolderEmpty => 'This folder is empty';
+
+  @override
+  String filesFolderSubfoldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesFolderFilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesFolderFallbackName(int id) {
+    return 'Folder #$id';
+  }
+
+  @override
+  String get filesDownloadedTooltip => 'Downloaded';
+
+  @override
+  String get filesNotDownloadedTooltip => 'Not downloaded';
+
+  @override
+  String get filesLoadMore => 'Load more';
+
+  @override
+  String get filesDeleteLocalCopy => 'Delete local copy';
+
+  @override
+  String get filesDeleteLocalConfirmTitle => 'Delete local copy?';
+
+  @override
+  String filesDeleteLocalConfirmBody(String name) {
+    return 'Remove the downloaded copy of \"$name\" from this device? You can download it again later.';
+  }
+
+  @override
+  String get filesDeleteAction => 'Delete';
+
+  @override
+  String get filesDeletedLocalCopy => 'Deleted local copy';
+
+  @override
+  String get filePreviewOpenWith => 'Open with…';
+
+  @override
+  String get filePreviewDownloading => 'Downloading file…';
+
+  @override
+  String get filePreviewLoadingPreview => 'Loading preview…';
+
+  @override
+  String get filePreviewOpenedExternallyTitle => 'Opened in external app';
+
+  @override
+  String get filePreviewOpenedExternallyBody =>
+      'This file was downloaded and opened with another app on your device.';
+
+  @override
+  String get filePreviewOpenedInWebTitle => 'Opened in web preview';
+
+  @override
+  String get filePreviewOpenedInWebBody =>
+      'This document opened in Canvas DocViewer.';
+
+  @override
+  String get filePreviewOpenAgain => 'Open again';
+
+  @override
+  String get filePreviewOpenOnCanvas => 'Open on Canvas';
+
+  @override
+  String get filePreviewMetadataUnavailable =>
+      'File details are unavailable directly from this link. Opening on Canvas instead.';
+
+  @override
+  String get filePreviewCouldNotOpenExternally =>
+      'No app could open this file.';
+
+  @override
+  String get filePreviewPdfError => 'Could not render this PDF file.';
+
+  @override
+  String get filePreviewImageError => 'Could not load this image.';
+
+  @override
+  String get downloadsEmpty => 'No downloaded files';
+
+  @override
+  String downloadsTotalSize(String size) {
+    return 'Total storage used: $size';
+  }
+
+  @override
+  String downloadsFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadsDeleteAll => 'Delete all';
+
+  @override
+  String get downloadsDeleteAllConfirmTitle => 'Delete all downloaded files?';
+
+  @override
+  String downloadsDeleteAllConfirmBody(int count, String size) {
+    return 'This will remove all $count downloaded files ($size) from this device.';
+  }
+
+  @override
+  String get downloadsDeletedAll => 'Deleted all downloaded files';
 }

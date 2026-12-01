@@ -1,0 +1,660 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+import 'package:uomoe/app/core_providers.dart';
+import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/files/file_kind.dart';
+import 'package:uomoe/features/files/files_helpers.dart';
+import 'package:uomoe/features/files/files_providers.dart';
+import 'package:uomoe/features/files/folder_page.dart';
+import 'package:uomoe/features/html/canvas_link.dart';
+import 'package:uomoe/features/html/open_link.dart';
+import 'package:uomoe/shared/state_views.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+enum _PreviewPhase {
+  initializing,
+  downloading,
+  resolvingWebPreview,
+  viewingPdf,
+  viewingImage,
+  openedInWeb,
+  openedExternally,
+  fallbackCanvasWeb,
+  error,
+}
+
+/// Top-level file preview page registered at `/files/:fileId` (spec §6.7).
+///
+/// Accepts an optional [canvasFile] (or [downloadedFile]) passed via route
+/// `extra`:
+/// - `pdf`: downloads if needed (with progress) and displays via `pdfrx`.
+/// - `image`: downloads if needed and displays in an `InteractiveViewer`.
+/// - `office`: requests `FilesApi.previewUrl(fileId)` → pushes `/web`; falls
+///   back to downloading and opening with the system on `null` or error.
+/// - `other`: downloads if needed and opens with the system via `url_launcher`.
+///
+/// Because `core`'s `FilesApi` does not expose a `getFile(int fileId)` endpoint,
+/// opening `/files/:fileId` without `extra` first checks [DownloadStore.find]
+/// and otherwise falls back to opening the Canvas file URL via
+/// `openLinkTarget(CanvasWeb(...))`.
+class FilePreviewPage extends ConsumerStatefulWidget {
+  const FilePreviewPage({
+    super.key,
+    required this.fileId,
+    this.canvasFile,
+    this.downloadedFile,
+  });
+
+  final int fileId;
+  final CanvasFile? canvasFile;
+  final DownloadedFile? downloadedFile;
+
+  @override
+  ConsumerState<FilePreviewPage> createState() => _FilePreviewPageState();
+}
+
+class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
+  _PreviewPhase _phase = _PreviewPhase.initializing;
+  DownloadedFile? _localFile;
+  int _receivedBytes = 0;
+  int _totalBytes = 0;
+  Object? _error;
+  bool _openingExternalAction = false;
+  bool _deletingLocal = false;
+
+  Uri get _canvasFallbackUrl =>
+      Uri.https(defaultCanvasHost, '/files/${widget.fileId}');
+
+  FileKind get _kind {
+    final mime = widget.canvasFile?.contentType ?? '';
+    final primaryName =
+        widget.canvasFile?.displayName ?? _localFile?.displayName ?? '';
+    final primary = fileKindOf(mime, primaryName);
+    if (primary == FileKind.other && widget.canvasFile?.filename != null) {
+      return fileKindOf(mime, widget.canvasFile!.filename!);
+    }
+    return primary;
+  }
+
+  String _title(AppLocalizations l10n) {
+    final name =
+        widget.canvasFile?.displayName ?? _localFile?.displayName ?? '';
+    return name.trim().isNotEmpty ? name.trim() : l10n.routeFilePreview;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _localFile = widget.downloadedFile;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(_startPreviewFlow());
+      }
+    });
+  }
+
+  Future<void> _startPreviewFlow() async {
+    setState(() {
+      _phase = _PreviewPhase.initializing;
+      _error = null;
+      _receivedBytes = 0;
+      _totalBytes = 0;
+    });
+
+    final existing =
+        _localFile ??
+        await ref.read(downloadStoreProvider).find(widget.fileId);
+    if (!mounted) return;
+    if (existing != null) {
+      setState(() => _localFile = existing);
+    }
+
+    // Core has no getFile(fileId) method: if neither CanvasFile metadata nor a
+    // local copy is available, fall back to opening the Canvas file page in
+    // `/web` via openLinkTarget(CanvasWeb(...)).
+    if (widget.canvasFile == null && _localFile == null) {
+      setState(() => _phase = _PreviewPhase.fallbackCanvasWeb);
+      await _openOnCanvasFallback();
+      return;
+    }
+
+    switch (_kind) {
+      case FileKind.pdf:
+        final local = await _ensureDownloaded();
+        if (!mounted || local == null) return;
+        setState(() => _phase = _PreviewPhase.viewingPdf);
+        return;
+
+      case FileKind.image:
+        final local = await _ensureDownloaded();
+        if (!mounted || local == null) return;
+        setState(() => _phase = _PreviewPhase.viewingImage);
+        return;
+
+      case FileKind.office:
+        await _openOfficePreview();
+        return;
+
+      case FileKind.other:
+        final local = await _ensureDownloaded();
+        if (!mounted || local == null) return;
+        setState(() => _phase = _PreviewPhase.openedExternally);
+        await _launchLocalFile(local);
+        return;
+    }
+  }
+
+  Future<DownloadedFile?> _ensureDownloaded() async {
+    final canvasFile = widget.canvasFile;
+    final existing = _localFile;
+
+    if (existing != null) {
+      final isFresh =
+          canvasFile == null ||
+          canvasFile.updatedAt == null ||
+          !canvasFile.updatedAt!.isAfter(existing.downloadedAt);
+      if (isFresh && await existing.file.exists()) {
+        return existing;
+      }
+    }
+
+    if (canvasFile == null) {
+      if (existing != null && await existing.file.exists()) {
+        return existing;
+      }
+      if (mounted) {
+        setState(() => _phase = _PreviewPhase.fallbackCanvasWeb);
+      }
+      return null;
+    }
+
+    if (mounted) {
+      setState(() {
+        _phase = _PreviewPhase.downloading;
+        _receivedBytes = 0;
+        _totalBytes = canvasFile.size > 0 ? canvasFile.size : 0;
+        _error = null;
+      });
+    }
+
+    try {
+      final downloaded = await ref
+          .read(filesActionsProvider.notifier)
+          .downloadFile(
+            canvasFile,
+            onProgress: (received, total) {
+              if (!mounted) return;
+              setState(() {
+                _receivedBytes = received;
+                if (total > 0) {
+                  _totalBytes = total;
+                }
+              });
+            },
+          );
+      if (!mounted) return null;
+      setState(() => _localFile = downloaded);
+      return downloaded;
+    } catch (error) {
+      if (!mounted) return null;
+      setState(() {
+        _error = error;
+        _phase = _PreviewPhase.error;
+      });
+      return null;
+    }
+  }
+
+  Future<void> _openOfficePreview() async {
+    setState(() {
+      _phase = _PreviewPhase.resolvingWebPreview;
+      _error = null;
+    });
+
+    Uri? previewUri;
+    try {
+      previewUri = await ref
+          .read(canvasClientProvider)
+          .files
+          .previewUrl(widget.fileId);
+    } catch (_) {
+      previewUri = null;
+    }
+
+    if (!mounted) return;
+
+    if (previewUri != null) {
+      setState(() => _phase = _PreviewPhase.openedInWeb);
+      unawaited(context.push('/web', extra: previewUri));
+      return;
+    }
+
+    // Fallback when DocViewer previewUrl is null or fails: download and open
+    // with the system handler.
+    final local = await _ensureDownloaded();
+    if (!mounted || local == null) return;
+    setState(() => _phase = _PreviewPhase.openedExternally);
+    await _launchLocalFile(local);
+  }
+
+  Future<void> _openOnCanvasFallback() async {
+    if (!mounted) return;
+    await openLinkTarget(context, ref, CanvasWeb(_canvasFallbackUrl));
+  }
+
+  Future<void> _launchLocalFile(DownloadedFile local) async {
+    try {
+      final launched = await launchUrl(
+        Uri.file(local.file.path),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        _showSnackBar(
+          AppLocalizations.of(context)!.filePreviewCouldNotOpenExternally,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        _showSnackBar(
+          AppLocalizations.of(context)!.filePreviewCouldNotOpenExternally,
+        );
+      }
+    }
+  }
+
+  Future<void> _handleOpenWithAction() async {
+    if (_openingExternalAction) return;
+
+    if (widget.canvasFile == null && _localFile == null) {
+      await _openOnCanvasFallback();
+      return;
+    }
+
+    setState(() => _openingExternalAction = true);
+    try {
+      DownloadedFile? local = _localFile;
+      if (local == null || !await local.file.exists()) {
+        final canvasFile = widget.canvasFile;
+        if (canvasFile == null) {
+          if (mounted) {
+            await _openOnCanvasFallback();
+          }
+          return;
+        }
+        local = await ref
+            .read(filesActionsProvider.notifier)
+            .downloadFile(
+              canvasFile,
+              onProgress: (received, total) {
+                if (!mounted) return;
+                setState(() {
+                  _receivedBytes = received;
+                  if (total > 0) _totalBytes = total;
+                });
+              },
+            );
+        if (!mounted) return;
+        setState(() => _localFile = local);
+      }
+
+      if (!mounted) return;
+      await _launchLocalFile(local);
+    } catch (error) {
+      if (!mounted) return;
+      _showSnackBar(_localizedError(AppLocalizations.of(context)!, error));
+    } finally {
+      if (mounted) {
+        setState(() => _openingExternalAction = false);
+      }
+    }
+  }
+
+  Future<void> _confirmDeleteLocalCopy() async {
+    if (_deletingLocal) return;
+    final local = _localFile;
+    if (local == null) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.filesDeleteLocalConfirmTitle),
+        content: Text(l10n.filesDeleteLocalConfirmBody(_title(l10n))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.filesDeleteAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _deletingLocal = true);
+    try {
+      await ref
+          .read(filesActionsProvider.notifier)
+          .deleteLocalFile(widget.fileId);
+      if (!mounted) return;
+      setState(() => _localFile = null);
+      _showSnackBar(l10n.filesDeletedLocalCopy);
+
+      // Pop after deleting so PdfViewer/Image.file never read a removed path.
+      if (Navigator.of(context).canPop()) {
+        context.pop();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _deletingLocal = false);
+      }
+    }
+  }
+
+  void _showSnackBar(String message) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final canOpenWith =
+        (widget.canvasFile != null || _localFile != null) &&
+        !_openingExternalAction &&
+        _phase != _PreviewPhase.downloading;
+    final hasLocalCopy = _localFile != null;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          _title(l10n),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          if (_openingExternalAction)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14),
+              child: Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else if (widget.canvasFile != null || _localFile != null)
+            IconButton(
+              icon: const Icon(Icons.open_in_new),
+              tooltip: l10n.filePreviewOpenWith,
+              onPressed: canOpenWith
+                  ? () => unawaited(_handleOpenWithAction())
+                  : null,
+            ),
+          if (hasLocalCopy)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.filesDeleteLocalCopy,
+              onPressed: _deletingLocal
+                  ? null
+                  : () => unawaited(_confirmDeleteLocalCopy()),
+            ),
+        ],
+      ),
+      body: _buildBody(context, l10n),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    switch (_phase) {
+      case _PreviewPhase.initializing:
+      case _PreviewPhase.resolvingWebPreview:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.filePreviewLoadingPreview,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case _PreviewPhase.downloading:
+        final progress = _totalBytes > 0
+            ? (_receivedBytes / _totalBytes).clamp(0.0, 1.0)
+            : null;
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    iconForFileKind(_kind),
+                    size: 48,
+                    color: colorScheme.primary,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.filePreviewDownloading,
+                    style: theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  LinearProgressIndicator(value: progress),
+                  if (_totalBytes > 0) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      '${formatFileSize(_receivedBytes)} / ${formatFileSize(_totalBytes)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+
+      case _PreviewPhase.viewingPdf:
+        final local = _localFile;
+        if (local == null) {
+          return ErrorState(
+            error: const ServiceFailureException('Missing local PDF file'),
+            onRetry: () => unawaited(_startPreviewFlow()),
+          );
+        }
+        return PdfViewer.file(
+          local.file.path,
+          params: PdfViewerParams(
+            backgroundColor: colorScheme.surfaceContainerLowest,
+            loadingBannerBuilder: (context, bytesDownloaded, totalBytes) =>
+                const Center(child: CircularProgressIndicator()),
+            errorBannerBuilder: (context, error, stackTrace, documentRef) =>
+                EmptyState(
+                  icon: Icons.picture_as_pdf_outlined,
+                  message: l10n.filePreviewPdfError,
+                  action: FilledButton.tonalIcon(
+                    onPressed: () => unawaited(_handleOpenWithAction()),
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(l10n.filePreviewOpenWith),
+                  ),
+                ),
+          ),
+        );
+
+      case _PreviewPhase.viewingImage:
+        final local = _localFile;
+        if (local == null) {
+          return ErrorState(
+            error: const ServiceFailureException('Missing local image file'),
+            onRetry: () => unawaited(_startPreviewFlow()),
+          );
+        }
+        return Container(
+          color: colorScheme.surfaceContainerLowest,
+          alignment: Alignment.center,
+          child: InteractiveViewer(
+            minScale: 0.5,
+            maxScale: 5.0,
+            child: Image.file(
+              local.file,
+              fit: BoxFit.contain,
+              errorBuilder: (context, _, _) => EmptyState(
+                icon: Icons.broken_image_outlined,
+                message: l10n.filePreviewImageError,
+                action: FilledButton.tonalIcon(
+                  onPressed: () => unawaited(_handleOpenWithAction()),
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(l10n.filePreviewOpenWith),
+                ),
+              ),
+            ),
+          ),
+        );
+
+      case _PreviewPhase.openedInWeb:
+        return _PreviewNoteView(
+          icon: iconForFileKind(_kind),
+          title: l10n.filePreviewOpenedInWebTitle,
+          body: l10n.filePreviewOpenedInWebBody,
+          primaryAction: FilledButton.icon(
+            onPressed: () => unawaited(_openOfficePreview()),
+            icon: const Icon(Icons.open_in_browser),
+            label: Text(l10n.filePreviewOpenAgain),
+          ),
+          secondaryAction: OutlinedButton.icon(
+            onPressed: _openingExternalAction
+                ? null
+                : () => unawaited(_handleOpenWithAction()),
+            icon: const Icon(Icons.open_in_new),
+            label: Text(l10n.filePreviewOpenWith),
+          ),
+        );
+
+      case _PreviewPhase.openedExternally:
+        return _PreviewNoteView(
+          icon: iconForFileKind(_kind),
+          title: l10n.filePreviewOpenedExternallyTitle,
+          body: l10n.filePreviewOpenedExternallyBody,
+          primaryAction: FilledButton.icon(
+            onPressed: _openingExternalAction
+                ? null
+                : () => unawaited(_handleOpenWithAction()),
+            icon: const Icon(Icons.open_in_new),
+            label: Text(l10n.filePreviewOpenAgain),
+          ),
+        );
+
+      case _PreviewPhase.fallbackCanvasWeb:
+        return _PreviewNoteView(
+          icon: Icons.open_in_browser,
+          title: l10n.routeFilePreview,
+          body: l10n.filePreviewMetadataUnavailable,
+          primaryAction: FilledButton.icon(
+            onPressed: () => unawaited(_openOnCanvasFallback()),
+            icon: const Icon(Icons.open_in_browser),
+            label: Text(l10n.filePreviewOpenOnCanvas),
+          ),
+        );
+
+      case _PreviewPhase.error:
+        return ErrorState(
+          error: _error ?? Exception('Unknown error'),
+          onRetry: () => unawaited(_startPreviewFlow()),
+        );
+    }
+  }
+}
+
+class _PreviewNoteView extends StatelessWidget {
+  const _PreviewNoteView({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.primaryAction,
+    this.secondaryAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final Widget primaryAction;
+  final Widget? secondaryAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 48, color: colorScheme.primary),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                body,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 20),
+              primaryAction,
+              if (secondaryAction != null) ...[
+                const SizedBox(height: 12),
+                secondaryAction!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _localizedError(AppLocalizations l10n, Object error) {
+  return switch (error) {
+    NeedsLoginException() => l10n.errorNeedsLogin,
+    OfflineException() => l10n.errorOffline,
+    ServerRejectedException(:final statusCode) =>
+      l10n.errorServerRejected(statusCode),
+    ServiceFailureException() => l10n.errorServiceFailure,
+    _ => l10n.errorUnknown,
+  };
+}

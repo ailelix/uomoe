@@ -1514,6 +1514,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not graded'**
   String get gradesStatusNotGraded;
+
+  /// No description provided for @filesUnavailableForCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Files are not available for this course'**
+  String get filesUnavailableForCourse;
+
+  /// No description provided for @filesFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get filesFolderEmpty;
+
+  /// No description provided for @filesFolderSubfoldersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
+  String filesFolderSubfoldersCount(int count);
+
+  /// No description provided for @filesFolderFilesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file} other{{count} files}}'**
+  String filesFolderFilesCount(int count);
+
+  /// No description provided for @filesFolderFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder #{id}'**
+  String filesFolderFallbackName(int id);
+
+  /// No description provided for @filesDownloadedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get filesDownloadedTooltip;
+
+  /// No description provided for @filesNotDownloadedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded'**
+  String get filesNotDownloadedTooltip;
+
+  /// No description provided for @filesLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get filesLoadMore;
+
+  /// No description provided for @filesDeleteLocalCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete local copy'**
+  String get filesDeleteLocalCopy;
+
+  /// No description provided for @filesDeleteLocalConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete local copy?'**
+  String get filesDeleteLocalConfirmTitle;
+
+  /// No description provided for @filesDeleteLocalConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the downloaded copy of \"{name}\" from this device? You can download it again later.'**
+  String filesDeleteLocalConfirmBody(String name);
+
+  /// No description provided for @filesDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get filesDeleteAction;
+
+  /// No description provided for @filesDeletedLocalCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted local copy'**
+  String get filesDeletedLocalCopy;
+
+  /// No description provided for @filePreviewOpenWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with…'**
+  String get filePreviewOpenWith;
+
+  /// No description provided for @filePreviewDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading file…'**
+  String get filePreviewDownloading;
+
+  /// No description provided for @filePreviewLoadingPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading preview…'**
+  String get filePreviewLoadingPreview;
+
+  /// No description provided for @filePreviewOpenedExternallyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened in external app'**
+  String get filePreviewOpenedExternallyTitle;
+
+  /// No description provided for @filePreviewOpenedExternallyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was downloaded and opened with another app on your device.'**
+  String get filePreviewOpenedExternallyBody;
+
+  /// No description provided for @filePreviewOpenedInWebTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened in web preview'**
+  String get filePreviewOpenedInWebTitle;
+
+  /// No description provided for @filePreviewOpenedInWebBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This document opened in Canvas DocViewer.'**
+  String get filePreviewOpenedInWebBody;
+
+  /// No description provided for @filePreviewOpenAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get filePreviewOpenAgain;
+
+  /// No description provided for @filePreviewOpenOnCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on Canvas'**
+  String get filePreviewOpenOnCanvas;
+
+  /// No description provided for @filePreviewMetadataUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'File details are unavailable directly from this link. Opening on Canvas instead.'**
+  String get filePreviewMetadataUnavailable;
+
+  /// No description provided for @filePreviewCouldNotOpenExternally.
+  ///
+  /// In en, this message translates to:
+  /// **'No app could open this file.'**
+  String get filePreviewCouldNotOpenExternally;
+
+  /// No description provided for @filePreviewPdfError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not render this PDF file.'**
+  String get filePreviewPdfError;
+
+  /// No description provided for @filePreviewImageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this image.'**
+  String get filePreviewImageError;
+
+  /// No description provided for @downloadsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloaded files'**
+  String get downloadsEmpty;
+
+  /// No description provided for @downloadsTotalSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Total storage used: {size}'**
+  String downloadsTotalSize(String size);
+
+  /// No description provided for @downloadsFileCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file} other{{count} files}}'**
+  String downloadsFileCount(int count);
+
+  /// No description provided for @downloadsDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get downloadsDeleteAll;
+
+  /// No description provided for @downloadsDeleteAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all downloaded files?'**
+  String get downloadsDeleteAllConfirmTitle;
+
+  /// No description provided for @downloadsDeleteAllConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove all {count} downloaded files ({size}) from this device.'**
+  String downloadsDeleteAllConfirmBody(int count, String size);
+
+  /// No description provided for @downloadsDeletedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted all downloaded files'**
+  String get downloadsDeletedAll;
 }
 
 class _AppLocalizationsDelegate

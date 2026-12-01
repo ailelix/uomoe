@@ -768,4 +768,118 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gradesStatusNotGraded => '未评分';
+
+  @override
+  String get filesUnavailableForCourse => '该课程未开放文件功能';
+
+  @override
+  String get filesFolderEmpty => '此文件夹为空';
+
+  @override
+  String filesFolderSubfoldersCount(int count) {
+    return '$count 个文件夹';
+  }
+
+  @override
+  String filesFolderFilesCount(int count) {
+    return '$count 个文件';
+  }
+
+  @override
+  String filesFolderFallbackName(int id) {
+    return '文件夹 #$id';
+  }
+
+  @override
+  String get filesDownloadedTooltip => '已下载';
+
+  @override
+  String get filesNotDownloadedTooltip => '未下载';
+
+  @override
+  String get filesLoadMore => '加载更多';
+
+  @override
+  String get filesDeleteLocalCopy => '删除本地副本';
+
+  @override
+  String get filesDeleteLocalConfirmTitle => '删除本地副本？';
+
+  @override
+  String filesDeleteLocalConfirmBody(String name) {
+    return '要从本机删除「$name」的本地副本吗？之后可以随时重新下载。';
+  }
+
+  @override
+  String get filesDeleteAction => '删除';
+
+  @override
+  String get filesDeletedLocalCopy => '已删除本地副本';
+
+  @override
+  String get filePreviewOpenWith => '用其他应用打开';
+
+  @override
+  String get filePreviewDownloading => '正在下载文件…';
+
+  @override
+  String get filePreviewLoadingPreview => '正在加载预览…';
+
+  @override
+  String get filePreviewOpenedExternallyTitle => '已使用外部应用打开';
+
+  @override
+  String get filePreviewOpenedExternallyBody => '此文件已下载并交由设备上的其他应用打开。';
+
+  @override
+  String get filePreviewOpenedInWebTitle => '已在网页预览中打开';
+
+  @override
+  String get filePreviewOpenedInWebBody => '此文档已在 Canvas 在线预览中打开。';
+
+  @override
+  String get filePreviewOpenAgain => '重新打开';
+
+  @override
+  String get filePreviewOpenOnCanvas => '在 Canvas 中打开';
+
+  @override
+  String get filePreviewMetadataUnavailable =>
+      '无法从此链接直接获取文件信息，改为在 Canvas 网页中打开。';
+
+  @override
+  String get filePreviewCouldNotOpenExternally => '没有找到可以打开此文件的应用。';
+
+  @override
+  String get filePreviewPdfError => '无法渲染此 PDF 文件。';
+
+  @override
+  String get filePreviewImageError => '无法加载此图片。';
+
+  @override
+  String get downloadsEmpty => '暂无已下载文件';
+
+  @override
+  String downloadsTotalSize(String size) {
+    return '共占用存储：$size';
+  }
+
+  @override
+  String downloadsFileCount(int count) {
+    return '$count 个文件';
+  }
+
+  @override
+  String get downloadsDeleteAll => '全部删除';
+
+  @override
+  String get downloadsDeleteAllConfirmTitle => '删除全部已下载文件？';
+
+  @override
+  String downloadsDeleteAllConfirmBody(int count, String size) {
+    return '这将从本机删除全部 $count 个已下载文件（共 $size）。';
+  }
+
+  @override
+  String get downloadsDeletedAll => '已删除全部已下载文件';
 }

@@ -6,6 +6,7 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/shell/app_shell.dart';
 import 'package:uomoe/app/startup_redirect.dart';
+import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/assignments/assignment_detail_page.dart';
 import 'package:uomoe/features/assignments/assignment_list_page.dart';
 import 'package:uomoe/features/assignments/submissions_page.dart';
@@ -21,11 +22,14 @@ import 'package:uomoe/features/courses/tabs/syllabus_page.dart';
 import 'package:uomoe/features/discussions/discussion_detail_page.dart';
 import 'package:uomoe/features/discussions/discussion_list_page.dart';
 import 'package:uomoe/features/discussions/new_discussion_page.dart';
+import 'package:uomoe/features/files/file_preview_page.dart';
+import 'package:uomoe/features/files/folder_page.dart';
 import 'package:uomoe/features/onboarding/canvas_login_page.dart';
 import 'package:uomoe/features/onboarding/disclaimer_page.dart';
 import 'package:uomoe/features/onboarding/features_page.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/features/settings/about_page.dart';
+import 'package:uomoe/features/settings/downloads_page.dart';
 import 'package:uomoe/features/settings/manage_courses_page.dart';
 import 'package:uomoe/features/settings/settings_page.dart';
 import 'package:uomoe/features/todo/todo_page.dart';
@@ -293,10 +297,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                           ),
                           GoRoute(
                             path: 'files',
-                            builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(context)!.routeFiles,
-                              hideBackInTwoPane: true,
-                            ),
+                            builder: (context, state) {
+                              final cid = _parseCourseId(state) ?? 0;
+                              final rawFolder =
+                                  state.uri.queryParameters['folder'];
+                              final folderId = rawFolder == null
+                                  ? null
+                                  : int.tryParse(rawFolder);
+                              return FolderPage(
+                                courseId: cid,
+                                folderId: folderId,
+                              );
+                            },
                           ),
                           GoRoute(
                             path: 'grades',
@@ -365,9 +377,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'downloads',
-                    builder: (context, state) => PlaceholderPage(
-                      AppLocalizations.of(context)!.routeDownloads,
-                    ),
+                    builder: (context, state) => const DownloadsPage(),
                   ),
                   GoRoute(
                     path: 'about',
@@ -387,8 +397,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/files/:fileId',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) =>
-            PlaceholderPage(AppLocalizations.of(context)!.routeFilePreview),
+        builder: (context, state) {
+          final fileId =
+              int.tryParse(state.pathParameters['fileId'] ?? '') ?? 0;
+          final extra = state.extra;
+          return FilePreviewPage(
+            fileId: fileId,
+            canvasFile: extra is CanvasFile ? extra : null,
+            downloadedFile: extra is DownloadedFile ? extra : null,
+          );
+        },
       ),
       GoRoute(
         path: '/web',

@@ -385,5 +385,90 @@
   "gradesCurrentTotal": "Current grade",
   "gradesHiddenByTeacher": "Hidden by teacher",
   "gradesNotAvailable": "No grade yet",
-  "gradesStatusNotGraded": "Not graded"
+  "gradesStatusNotGraded": "Not graded",
+  "filesUnavailableForCourse": "Files are not available for this course",
+  "filesFolderEmpty": "This folder is empty",
+  "filesFolderSubfoldersCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@filesFolderSubfoldersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFolderFilesCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@filesFolderFilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFolderFallbackName": "Folder #{id}",
+  "@filesFolderFallbackName": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "filesDownloadedTooltip": "Downloaded",
+  "filesNotDownloadedTooltip": "Not downloaded",
+  "filesLoadMore": "Load more",
+  "filesDeleteLocalCopy": "Delete local copy",
+  "filesDeleteLocalConfirmTitle": "Delete local copy?",
+  "filesDeleteLocalConfirmBody": "Remove the downloaded copy of \"{name}\" from this device? You can download it again later.",
+  "@filesDeleteLocalConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesDeleteAction": "Delete",
+  "filesDeletedLocalCopy": "Deleted local copy",
+  "filePreviewOpenWith": "Open with…",
+  "filePreviewDownloading": "Downloading file…",
+  "filePreviewLoadingPreview": "Loading preview…",
+  "filePreviewOpenedExternallyTitle": "Opened in external app",
+  "filePreviewOpenedExternallyBody": "This file was downloaded and opened with another app on your device.",
+  "filePreviewOpenedInWebTitle": "Opened in web preview",
+  "filePreviewOpenedInWebBody": "This document opened in Canvas DocViewer.",
+  "filePreviewOpenAgain": "Open again",
+  "filePreviewOpenOnCanvas": "Open on Canvas",
+  "filePreviewMetadataUnavailable": "File details are unavailable directly from this link. Opening on Canvas instead.",
+  "filePreviewCouldNotOpenExternally": "No app could open this file.",
+  "filePreviewPdfError": "Could not render this PDF file.",
+  "filePreviewImageError": "Could not load this image.",
+  "downloadsEmpty": "No downloaded files",
+  "downloadsTotalSize": "Total storage used: {size}",
+  "@downloadsTotalSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsFileCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@downloadsFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsDeleteAll": "Delete all",
+  "downloadsDeleteAllConfirmTitle": "Delete all downloaded files?",
+  "downloadsDeleteAllConfirmBody": "This will remove all {count} downloaded files ({size}) from this device.",
+  "@downloadsDeleteAllConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsDeletedAll": "Deleted all downloaded files"
 }
