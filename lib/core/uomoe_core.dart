@@ -1,0 +1,154 @@
+import 'package:dio/dio.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'auth/canvas/canvas_auth.dart';
+import 'auth/canvas/canvas_constants.dart';
+import 'auth/canvas/canvas_oauth.dart';
+import 'auth/login_browser/platform_login_browser.dart';
+import 'auth/resource_booker/rb_auth.dart';
+import 'auth/resource_booker/rb_config.dart';
+import 'auth/resource_booker/rb_http_login.dart';
+import 'canvas/canvas_client.dart';
+import 'canvas/canvas_http.dart';
+import 'common/error_mapping.dart';
+import 'common/service.dart';
+import 'resource_booker/rb_client.dart';
+import 'resource_booker/rb_http.dart';
+import 'storage/core_storage.dart';
+import 'storage/download_store.dart';
+
+export 'auth/canvas/canvas_auth.dart' show CanvasAuth;
+export 'auth/resource_booker/rb_auth.dart' show RbAuth;
+export 'auth/resource_booker/rb_http_login.dart' show RbCredentials;
+export 'auth/service_auth.dart' show ServiceAuth;
+export 'canvas/assignments_api.dart' show AssignmentsApi;
+export 'canvas/canvas_client.dart' show CanvasClient;
+export 'canvas/content_api.dart' show ContentApi;
+export 'canvas/courses_api.dart' show CoursesApi;
+export 'canvas/dashboard_api.dart' show DashboardApi;
+export 'canvas/discussions_api.dart' show DiscussionsApi;
+export 'canvas/file_upload.dart' show UploadSource;
+export 'canvas/files_api.dart' show FilesApi;
+export 'canvas/inbox_api.dart' show InboxApi;
+export 'canvas/models/announcement.dart';
+export 'canvas/models/assignment.dart';
+export 'canvas/models/conversation.dart';
+export 'canvas/models/course.dart';
+export 'canvas/models/discussion.dart';
+export 'canvas/models/file.dart';
+export 'canvas/models/grades.dart';
+export 'canvas/models/module.dart';
+export 'canvas/models/page.dart';
+export 'canvas/models/planner_item.dart';
+export 'canvas/models/submission.dart';
+export 'canvas/models/user.dart';
+export 'common/errors.dart';
+export 'common/paged.dart';
+export 'common/service.dart';
+export 'resource_booker/models/booking.dart' hide europeLondonOffsetAt;
+export 'resource_booker/models/booking_form.dart';
+export 'resource_booker/models/booking_type.dart';
+export 'resource_booker/models/busy_time.dart';
+export 'resource_booker/models/institution_settings.dart';
+export 'resource_booker/models/profile.dart';
+export 'resource_booker/models/resource.dart';
+export 'resource_booker/rb_client.dart' show RbClient;
+export 'storage/download_store.dart' show DownloadStore, DownloadedFile;
+
+/// Public entry point owning authentication, storage, and API clients for
+/// Canvas and Resource Booker.
+class UomoeCore {
+  const UomoeCore._({
+    required this.canvasAuth,
+    required this.resourceBookerAuth,
+    required this.canvas,
+    required this.resourceBooker,
+    required this.downloads,
+  });
+
+  final CanvasAuth canvasAuth;
+  final RbAuth resourceBookerAuth;
+  final CanvasClient canvas;
+  final RbClient resourceBooker;
+  final DownloadStore downloads;
+
+  static Future<UomoeCore> create({
+    required GlobalKey<NavigatorState> navigatorKey,
+  }) async {
+    final storage = await CoreStorage.open();
+    final browser = createPlatformLoginBrowser(navigatorKey: navigatorKey);
+
+    final canvasOAuthDio = Dio();
+    final canvasAuth = CanvasAuth(
+      sessions: storage.sessions,
+      browser: browser,
+      oauth: CanvasOAuthApi(canvasOAuthDio),
+      clearServiceData: () => storage.clearService(Service.canvas),
+    );
+
+    final canvasDio = Dio(
+      BaseOptions(
+        baseUrl: canvasApiBaseUrl,
+        headers: const {'User-Agent': canvasUserAgent},
+      ),
+    );
+    canvasAuth.attachDio(canvasDio);
+    canvasDio.interceptors.addAll([
+      canvasAuth.interceptor,
+      ErrorMappingInterceptor(Service.canvas),
+    ]);
+
+    final canvasUploadBareDio = Dio()
+      ..interceptors.add(ErrorMappingInterceptor(Service.canvas));
+
+    final canvas = CanvasClient(
+      dio: canvasDio,
+      bareDio: canvasUploadBareDio,
+      cache: storage.canvasCache,
+      downloads: storage.downloads,
+      userId: () => canvasAuth.userId,
+    );
+
+    final rbConfigDio = Dio()
+      ..interceptors.add(ErrorMappingInterceptor(Service.resourceBooker));
+    final rbAuth = RbAuth(
+      sessions: storage.sessions,
+      browser: browser,
+      configApi: RbConfigApi(rbConfigDio),
+      httpLoginFactory: (jar) => RbHttpLogin(
+        dio: Dio(
+          BaseOptions(
+            followRedirects: false,
+            validateStatus: (s) => s != null && s < 500,
+          ),
+        ),
+        jar: jar,
+      ),
+      clearServiceData: () => storage.clearService(Service.resourceBooker),
+    );
+
+    final rbDio = Dio();
+    rbAuth.attachDio(rbDio);
+    rbDio.interceptors.addAll([
+      rbAuth.interceptor,
+      ErrorMappingInterceptor(Service.resourceBooker),
+    ]);
+
+    final resourceBooker = RbClient(
+      RbHttp(dio: rbDio, config: rbAuth.config),
+    );
+
+    await Future.wait([
+      canvasAuth.restore(),
+      rbAuth.restore(),
+    ]);
+
+    return UomoeCore._(
+      canvasAuth: canvasAuth,
+      resourceBookerAuth: rbAuth,
+      canvas: canvas,
+      resourceBooker: resourceBooker,
+      downloads: storage.downloads,
+    );
+  }
+}
