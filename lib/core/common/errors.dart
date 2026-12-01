@@ -12,12 +12,17 @@ sealed class CoreException implements Exception {
 
 /// The Service's Session is missing or expired and Silent Refresh failed.
 final class NeedsLoginException extends CoreException {
-  const NeedsLoginException(this.service);
+  const NeedsLoginException(this.service, {this.detail});
 
   final Service service;
 
+  /// Non-secret diagnostic reason (e.g. an OAuth error code), if known.
+  final String? detail;
+
   @override
-  String get message => 'Interactive login required for ${service.name}';
+  String get message => detail == null
+      ? 'Interactive login required for ${service.name}'
+      : 'Interactive login required for ${service.name}: $detail';
 }
 
 /// The device could not reach the upstream server.

@@ -41,57 +41,93 @@ void main() {
     expect(url.queryParameters['redirect_uri'], canvasRedirectUri);
   });
 
-  test('extractCanvasAuthCode and isCanvasAccessDenied parse callback URLs', () {
-    expect(
-      extractCanvasAuthCode(
-        Uri.parse('https://sso.canvaslms.com/canvas/login?code=abc123&x=1'),
-      ),
-      'abc123',
-    );
-    expect(
-      extractCanvasAuthCode(Uri.parse('https://canvas.manchester.ac.uk/')),
-      isNull,
-    );
-    expect(
-      isCanvasAccessDenied(
-        Uri.parse('https://sso.canvaslms.com/canvas/login?error=access_denied'),
-      ),
-      isTrue,
-    );
-  });
+  test(
+    'extractCanvasAuthCode and isCanvasAccessDenied parse callback URLs',
+    () {
+      expect(
+        extractCanvasAuthCode(
+          Uri.parse('https://sso.canvaslms.com/canvas/login?code=abc123&x=1'),
+        ),
+        'abc123',
+      );
+      expect(
+        extractCanvasAuthCode(Uri.parse('https://canvas.manchester.ac.uk/')),
+        isNull,
+      );
+      expect(
+        isCanvasAccessDenied(
+          Uri.parse(
+            'https://sso.canvaslms.com/canvas/login?error=access_denied',
+          ),
+        ),
+        isTrue,
+      );
+    },
+  );
 
-  test('mobileVerify parses credentials and sends candroid User-Agent', () async {
+  test(
+    'mobileVerify parses credentials and sends candroid User-Agent',
+    () async {
+      adapter.enqueue(
+        const FakeResponse(
+          200,
+          body: '{"authorized":true,"result":0,"client_id":"1","client_secret":"s","base_url":"https://canvas.manchester.ac.uk"}',
+        ),
+      );
+
+      final creds = await oauth.mobileVerify();
+      expect(creds.clientId, '1');
+      expect(creds.clientSecret, 's');
+      expect(creds.baseUrl, Uri.parse('https://canvas.manchester.ac.uk'));
+      expect(adapter.requests.single.headers['User-Agent'], canvasUserAgent);
+      expect(adapter.requests.single.queryParameters['domain'], canvasDomain);
+    },
+  );
+
+  test(
+    'mobileVerify throws ServiceFailureException when result != 0',
+    () async {
+      adapter.enqueue(
+        const FakeResponse(200, body: '{"authorized":false,"result":3}'),
+      );
+
+      await expectLater(
+        oauth.mobileVerify(),
+        throwsA(isA<ServiceFailureException>()),
+      );
+    },
+  );
+
+  // Diagnosing unexpected re-logins needs the server's reason; these fields
+  // are OAuth error codes, never credentials.
+  test('refresh rejection carries the server error code in detail', () async {
     adapter.enqueue(
       const FakeResponse(
-        200,
-        body:
-            '{"authorized":true,"result":0,"client_id":"1","client_secret":"s","base_url":"https://canvas.manchester.ac.uk"}',
+        400,
+        body: '{"error":"invalid_grant","error_description":"refresh_token not found"}',
       ),
     );
-
-    final creds = await oauth.mobileVerify();
-    expect(creds.clientId, '1');
-    expect(creds.clientSecret, 's');
-    expect(creds.baseUrl, Uri.parse('https://canvas.manchester.ac.uk'));
-    expect(adapter.requests.single.headers['User-Agent'], canvasUserAgent);
-    expect(adapter.requests.single.queryParameters['domain'], canvasDomain);
-  });
-
-  test('mobileVerify throws ServiceFailureException when result != 0', () async {
-    adapter.enqueue(
-      const FakeResponse(200, body: '{"authorized":false,"result":3}'),
+    final client = CanvasClientCredentials(
+      clientId: '1',
+      clientSecret: 's',
+      baseUrl: Uri.https('canvas.manchester.ac.uk'),
     );
-
     await expectLater(
-      oauth.mobileVerify(),
-      throwsA(isA<ServiceFailureException>()),
+      oauth.refresh(client: client, refreshToken: 'rt'),
+      throwsA(
+        isA<NeedsLoginException>()
+            .having(
+              (e) => e.detail,
+              'detail',
+              'refresh rejected: HTTP 400 invalid_grant (refresh_token not found)',
+            )
+            .having((e) => e.message, 'message', contains('invalid_grant')),
+      ),
     );
   });
 
   test('refresh throws NeedsLoginException on 400 invalid_grant', () async {
-    adapter.enqueue(
-      const FakeResponse(400, body: '{"error":"invalid_grant"}'),
-    );
+    adapter.enqueue(const FakeResponse(400, body: '{"error":"invalid_grant"}'));
 
     final client = CanvasClientCredentials(
       clientId: '1',

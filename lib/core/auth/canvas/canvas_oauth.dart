@@ -27,10 +27,10 @@ class CanvasClientCredentials {
   }
 
   Map<String, Object?> toJson() => {
-        'clientId': clientId,
-        'clientSecret': clientSecret,
-        'baseUrl': baseUrl.toString(),
-      };
+    'clientId': clientId,
+    'clientSecret': clientSecret,
+    'baseUrl': baseUrl.toString(),
+  };
 }
 
 class CanvasTokens {
@@ -45,10 +45,10 @@ class CanvasTokens {
   final int userId;
 
   CanvasTokens copyWith({String? accessToken}) => CanvasTokens(
-        accessToken: accessToken ?? this.accessToken,
-        refreshToken: refreshToken,
-        userId: userId,
-      );
+    accessToken: accessToken ?? this.accessToken,
+    refreshToken: refreshToken,
+    userId: userId,
+  );
 
   factory CanvasTokens.fromJson(Map<String, Object?> json) {
     return CanvasTokens(
@@ -59,10 +59,10 @@ class CanvasTokens {
   }
 
   Map<String, Object?> toJson() => {
-        'accessToken': accessToken,
-        'refreshToken': refreshToken,
-        'userId': userId,
-      };
+    'accessToken': accessToken,
+    'refreshToken': refreshToken,
+    'userId': userId,
+  };
 }
 
 Uri buildCanvasAuthorizeUrl({
@@ -85,7 +85,10 @@ Uri buildCanvasAuthorizeUrl({
 
 String? extractCanvasAuthCode(Uri url) {
   final raw = url.toString();
-  for (final marker in const ['/canvas/login?code=', 'login/oauth2/auth?code=']) {
+  for (final marker in const [
+    '/canvas/login?code=',
+    'login/oauth2/auth?code=',
+  ]) {
     final idx = raw.indexOf(marker);
     if (idx != -1) {
       final start = idx + marker.length;
@@ -131,9 +134,7 @@ class CanvasOAuthApi {
       if (clientId is! String ||
           clientSecret is! String ||
           baseUrl is! String) {
-        throw const ServiceFailureException(
-          'Malformed mobile_verify response',
-        );
+        throw const ServiceFailureException('Malformed mobile_verify response');
       }
       return CanvasClientCredentials(
         clientId: clientId,
@@ -145,10 +146,7 @@ class CanvasOAuthApi {
     } on DioException catch (e) {
       throw mapDioException(e, Service.canvas);
     } catch (e) {
-      throw ServiceFailureException(
-        'Failed to verify Canvas domain',
-        cause: e,
-      );
+      throw ServiceFailureException('Failed to verify Canvas domain', cause: e);
     }
   }
 
@@ -178,9 +176,7 @@ class CanvasOAuthApi {
       final refreshToken = map['refresh_token'];
       final user = map['user'];
       final userId = user is Map ? user['id'] : null;
-      if (accessToken is! String ||
-          refreshToken is! String ||
-          userId is! num) {
+      if (accessToken is! String || refreshToken is! String || userId is! num) {
         throw const ServiceFailureException('Malformed Canvas token response');
       }
       return CanvasTokens(
@@ -219,7 +215,9 @@ class CanvasOAuthApi {
       final map = _asJsonMap(response.data);
       final accessToken = map['access_token'];
       if (accessToken is! String || accessToken.isEmpty) {
-        throw const ServiceFailureException('Malformed Canvas refresh response');
+        throw const ServiceFailureException(
+          'Malformed Canvas refresh response',
+        );
       }
       return accessToken;
     } on CoreException {
@@ -227,12 +225,39 @@ class CanvasOAuthApi {
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status == 400 || status == 401) {
-        throw const NeedsLoginException(Service.canvas);
+        throw NeedsLoginException(
+          Service.canvas,
+          detail: _refreshRejectionDetail(status!, e.response?.data),
+        );
       }
       throw mapDioException(e, Service.canvas);
     } catch (e) {
       throw ServiceFailureException('Failed to refresh Canvas token', cause: e);
     }
+  }
+
+  /// Builds a non-secret reason from an OAuth error body
+  /// (`{"error": …, "error_description": …}`); never includes tokens.
+  static String _refreshRejectionDetail(int status, Object? body) {
+    Object? decoded = body;
+    if (body is String) {
+      try {
+        decoded = jsonDecode(body);
+      } on FormatException {
+        decoded = null;
+      }
+    }
+    String? field(String key) {
+      if (decoded is! Map) return null;
+      final v = decoded[key];
+      if (v is! String || v.isEmpty) return null;
+      return v.length > 200 ? v.substring(0, 200) : v;
+    }
+
+    final error = field('error') ?? 'unknown_error';
+    final description = field('error_description');
+    return 'refresh rejected: HTTP $status $error'
+        '${description == null ? '' : ' ($description)'}';
   }
 
   Future<void> revoke(String accessToken, {Uri? baseUrl}) async {
