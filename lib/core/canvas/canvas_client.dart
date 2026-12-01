@@ -8,9 +8,11 @@ import 'content_api.dart';
 import 'courses_api.dart';
 import 'dashboard_api.dart';
 import 'discussions_api.dart';
+import 'external_tools_api.dart';
 import 'file_upload.dart';
 import 'files_api.dart';
 import 'inbox_api.dart';
+import 'web_session_api.dart';
 
 /// Facade grouping all Canvas API clients.
 class CanvasClient {
@@ -39,6 +41,8 @@ class CanvasClient {
       discussions: DiscussionsApi(http),
       inbox: InboxApi(http, uploader),
       dashboard: DashboardApi(http, courses, assignments, clock: clock),
+      externalTools: ExternalToolsApi(http),
+      webSession: WebSessionApi(http),
     );
   }
 
@@ -50,6 +54,8 @@ class CanvasClient {
     required this.discussions,
     required this.inbox,
     required this.dashboard,
+    required this.externalTools,
+    required this.webSession,
   });
 
   final CoursesApi courses;
@@ -59,4 +65,6 @@ class CanvasClient {
   final DiscussionsApi discussions;
   final InboxApi inbox;
   final DashboardApi dashboard;
+  final ExternalToolsApi externalTools;
+  final WebSessionApi webSession;
 }

@@ -59,6 +59,8 @@ class CanvasModule {
     this.unlockAt,
     this.itemsCount = 0,
     this.items = const [],
+    this.prerequisiteModuleIds = const [],
+    this.requireSequentialProgress = false,
   });
 
   final int id;
@@ -68,8 +70,17 @@ class CanvasModule {
   final DateTime? unlockAt;
   final int itemsCount;
   final List<ModuleItem> items;
+  final List<int> prerequisiteModuleIds;
+  final bool requireSequentialProgress;
 
   factory CanvasModule.fromJson(Map<String, Object?> json) {
+    final rawPrereqs = json['prerequisite_module_ids'];
+    final prereqs = <int>[
+      if (rawPrereqs is List)
+        for (final id in rawPrereqs)
+          if (id is num) id.toInt(),
+    ];
+
     return CanvasModule(
       id: (json['id'] as num).toInt(),
       name: (json['name'] as String?) ?? '',
@@ -78,6 +89,9 @@ class CanvasModule {
       unlockAt: parseDate(json['unlock_at']),
       itemsCount: parseInt(json['items_count']) ?? 0,
       items: parseObjectList(json['items'], ModuleItem.fromJson),
+      prerequisiteModuleIds: prereqs,
+      requireSequentialProgress:
+          (json['require_sequential_progress'] as bool?) ?? false,
     );
   }
 }

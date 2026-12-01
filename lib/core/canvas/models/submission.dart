@@ -62,12 +62,15 @@ class Submission {
     this.grade,
     this.late = false,
     this.missing = false,
+    this.excused = false,
+    this.attempt,
     this.submissionType,
     this.body,
     this.url,
     this.attachments = const [],
     this.comments = const [],
     this.rubricAssessment = const {},
+    this.history = const [],
   });
 
   final int id;
@@ -80,12 +83,15 @@ class Submission {
   final String? grade;
   final bool late;
   final bool missing;
+  final bool excused;
+  final int? attempt;
   final String? submissionType;
   final String? body;
   final Uri? url;
   final List<CanvasFile> attachments;
   final List<SubmissionComment> comments;
   final Map<String, RubricCriterionAssessment> rubricAssessment;
+  final List<Submission> history;
 
   factory Submission.fromJson(Map<String, Object?> json) {
     final rawRubric = json['rubric_assessment'];
@@ -111,6 +117,8 @@ class Submission {
       grade: json['grade'] as String?,
       late: (json['late'] as bool?) ?? false,
       missing: (json['missing'] as bool?) ?? false,
+      excused: (json['excused'] as bool?) ?? false,
+      attempt: parseInt(json['attempt']),
       submissionType: json['submission_type'] as String?,
       body: json['body'] as String?,
       url: parseUri(json['url']),
@@ -120,6 +128,7 @@ class Submission {
         SubmissionComment.fromJson,
       ),
       rubricAssessment: rubric,
+      history: parseObjectList(json['submission_history'], Submission.fromJson),
     );
   }
 }

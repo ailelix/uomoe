@@ -38,4 +38,25 @@ class CoursesApi {
       forceNetwork: forceNetwork,
     );
   }
+
+  Stream<List<CourseTab>> watchTabs(
+    int courseId, {
+    bool forceNetwork = false,
+  }) {
+    return _http.watchAll(
+      'courses/$courseId/tabs',
+      CourseTab.fromJson,
+      forceNetwork: forceNetwork,
+    );
+  }
+
+  Stream<Set<int>> watchFavoriteCourseIds({bool forceNetwork = false}) {
+    return _http
+        .watchAll(
+          'users/self/favorites/courses',
+          (json) => (json['id'] as num).toInt(),
+          forceNetwork: forceNetwork,
+        )
+        .map((ids) => ids.toSet());
+  }
 }

@@ -38,6 +38,33 @@ class DashboardApi {
     );
   }
 
+  Future<PlannerOverride> markTodoComplete(
+    PlannerItem item, {
+    required bool complete,
+  }) {
+    final existing = item.override;
+    if (existing == null) {
+      return _http.send(
+        'POST',
+        'planner/overrides',
+        (json) => PlannerOverride.fromJson(asJsonMap(json)),
+        data: {
+          'plannable_type': item.plannableType,
+          'plannable_id': item.plannableId,
+          'marked_complete': complete,
+        },
+        invalidates: const ['planner/'],
+      );
+    }
+    return _http.send(
+      'PUT',
+      'planner/overrides/${existing.id}',
+      (json) => PlannerOverride.fromJson(asJsonMap(json)),
+      data: {'marked_complete': complete},
+      invalidates: const ['planner/'],
+    );
+  }
+
   Stream<List<Announcement>> watchAllAnnouncements(
     List<int> courseIds, {
     bool forceNetwork = false,

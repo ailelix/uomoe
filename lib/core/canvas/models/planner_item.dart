@@ -1,5 +1,22 @@
 import 'json_helpers.dart';
 
+class PlannerOverride {
+  const PlannerOverride({
+    required this.id,
+    this.markedComplete = false,
+  });
+
+  final int id;
+  final bool markedComplete;
+
+  factory PlannerOverride.fromJson(Map<String, Object?> json) {
+    return PlannerOverride(
+      id: (json['id'] as num).toInt(),
+      markedComplete: (json['marked_complete'] as bool?) ?? false,
+    );
+  }
+}
+
 class PlannerItem {
   const PlannerItem({
     required this.plannableType,
@@ -14,6 +31,7 @@ class PlannerItem {
     this.graded = false,
     this.needsGrading = false,
     this.dismissed = false,
+    this.override,
   });
 
   final String plannableType;
@@ -28,14 +46,20 @@ class PlannerItem {
   final bool graded;
   final bool needsGrading;
   final bool dismissed;
+  final PlannerOverride? override;
 
   factory PlannerItem.fromJson(Map<String, Object?> json) {
     final plannable = json['plannable'];
     final pMap = plannable is Map ? plannable : const {};
     final submissions = json['submissions'];
     final sMap = submissions is Map ? submissions : const {};
-    final override = json['planner_override'];
-    final oMap = override is Map ? override : const {};
+    final rawOverride = json['planner_override'];
+    final oMap =
+        rawOverride is Map ? rawOverride.cast<String, Object?>() : null;
+    final parsedOverride =
+        oMap != null && oMap['id'] is num
+            ? PlannerOverride.fromJson(oMap)
+            : null;
 
     return PlannerItem(
       plannableType: (json['plannable_type'] as String?) ?? '',
@@ -49,7 +73,8 @@ class PlannerItem {
       submitted: (sMap['submitted'] as bool?) ?? false,
       graded: (sMap['graded'] as bool?) ?? false,
       needsGrading: (sMap['needs_grading'] as bool?) ?? false,
-      dismissed: (oMap['dismissed'] as bool?) ?? false,
+      dismissed: (oMap?['dismissed'] as bool?) ?? false,
+      override: parsedOverride,
     );
   }
 }

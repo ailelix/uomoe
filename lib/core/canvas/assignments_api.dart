@@ -48,7 +48,11 @@ class AssignmentsApi {
       'courses/$courseId/assignments/$assignmentId/submissions/self',
       (json) => Submission.fromJson(asJsonMap(json)),
       query: const {
-        'include[]': ['submission_comments', 'rubric_assessment'],
+        'include[]': [
+          'submission_comments',
+          'rubric_assessment',
+          'submission_history',
+        ],
       },
       forceNetwork: forceNetwork,
     );

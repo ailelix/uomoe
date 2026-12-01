@@ -13,6 +13,8 @@ class Course {
     this.currentGrade,
     this.finalScore,
     this.finalGrade,
+    this.defaultView,
+    this.hideFinalGrades = false,
   });
 
   final int id;
@@ -26,6 +28,8 @@ class Course {
   final String? currentGrade;
   final double? finalScore;
   final String? finalGrade;
+  final String? defaultView;
+  final bool hideFinalGrades;
 
   factory Course.fromJson(Map<String, Object?> json) {
     final term = json['term'];
@@ -58,6 +62,37 @@ class Course {
       currentGrade: currentGrade,
       finalScore: finalScore,
       finalGrade: finalGrade,
+      defaultView: json['default_view'] as String?,
+      hideFinalGrades: (json['hide_final_grades'] as bool?) ?? false,
+    );
+  }
+}
+
+class CourseTab {
+  const CourseTab({
+    required this.id,
+    required this.label,
+    required this.type,
+    this.hidden = false,
+    this.position = 0,
+    this.htmlUrl,
+  });
+
+  final String id;
+  final String label;
+  final String type;
+  final bool hidden;
+  final int position;
+  final String? htmlUrl;
+
+  factory CourseTab.fromJson(Map<String, Object?> json) {
+    return CourseTab(
+      id: (json['id'] as String?) ?? '',
+      label: (json['label'] as String?) ?? '',
+      type: (json['type'] as String?) ?? '',
+      hidden: (json['hidden'] as bool?) ?? false,
+      position: parseInt(json['position']) ?? 0,
+      htmlUrl: json['html_url'] as String?,
     );
   }
 }
