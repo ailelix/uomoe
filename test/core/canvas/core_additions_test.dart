@@ -50,6 +50,22 @@ void main() {
     }
   });
 
+  // start_date used to carry the exact current instant, so every call had a
+  // different URL and the cache could never be reused.
+  test('watchAllAnnouncements uses a day-granular start_date so the cache is reused',
+      () async {
+    adapter.enqueue(const FakeResponse(200, body: '[]'));
+    await client.dashboard.watchAllAnnouncements([7]).toList();
+
+    final query = adapter.requests.single.uri.queryParameters;
+    expect(query['start_date'], '2026-11-01T00:00:00.000Z');
+
+    now = now.add(const Duration(minutes: 20));
+    final second = await client.dashboard.watchAllAnnouncements([7]).toList();
+    expect(second, hasLength(1));
+    expect(adapter.requests, hasLength(1), reason: 'fresh cache hit, no network');
+  });
+
   group('§9.1 planner overrides', () {
     test('PlannerItem.fromJson parses planner_override when present and null when absent', () {
       final withOverride = PlannerItem.fromJson(const {

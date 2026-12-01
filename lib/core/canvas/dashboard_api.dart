@@ -70,7 +70,12 @@ class DashboardApi {
     bool forceNetwork = false,
   }) {
     if (courseIds.isEmpty) return Stream.value(const []);
-    final start = _clock().toUtc().subtract(const Duration(days: 30));
+    // Day-granular (UTC midnight) so the request URL — and therefore the
+    // cache key — stays identical for a whole day instead of changing every
+    // millisecond.
+    final now = _clock().toUtc();
+    final start = DateTime.utc(now.year, now.month, now.day)
+        .subtract(const Duration(days: 30));
     return _http.watchAll(
       'announcements',
       Announcement.fromJson,
