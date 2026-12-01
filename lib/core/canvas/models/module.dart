@@ -11,6 +11,8 @@ class ModuleItem {
     this.htmlUrl,
     this.indent = 0,
     this.completed,
+    this.requirementType,
+    this.requirementMinScore,
     this.dueAt,
     this.pointsPossible,
   });
@@ -24,13 +26,20 @@ class ModuleItem {
   final Uri? htmlUrl;
   final int indent;
   final bool? completed;
+  final String? requirementType;
+  final double? requirementMinScore;
   final DateTime? dueAt;
   final double? pointsPossible;
 
   factory ModuleItem.fromJson(Map<String, Object?> json) {
     final completion = json['completion_requirement'];
-    final completed =
-        completion is Map ? completion['completed'] as bool? : null;
+    final completionMap =
+        completion is Map ? completion.cast<String, Object?>() : null;
+    final completed = completionMap?['completed'] as bool?;
+    final rawReqType = completionMap?['type'] as String?;
+    final requirementType =
+        rawReqType != null && rawReqType.isNotEmpty ? rawReqType : null;
+    final requirementMinScore = parseDouble(completionMap?['min_score']);
     final details = json['content_details'];
     final detailsMap = details is Map ? details.cast<String, Object?>() : null;
 
@@ -44,6 +53,8 @@ class ModuleItem {
       htmlUrl: parseUri(json['html_url']),
       indent: parseInt(json['indent']) ?? 0,
       completed: completed,
+      requirementType: requirementType,
+      requirementMinScore: requirementMinScore,
       dueAt: parseDate(detailsMap?['due_at']),
       pointsPossible: parseDouble(detailsMap?['points_possible']),
     );
