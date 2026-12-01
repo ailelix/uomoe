@@ -175,9 +175,10 @@ class _WebPageState extends State<WebPage> {
 
   void _popRoute() {
     if (!mounted) return;
-    if (context.canPop()) {
-      context.pop();
-    } else {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else if (GoRouter.maybeOf(context) != null) {
       context.go('/todo');
     }
   }
