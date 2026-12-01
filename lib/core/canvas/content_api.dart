@@ -26,6 +26,21 @@ class ContentApi {
     );
   }
 
+  Stream<List<CanvasPageSummary>> watchPages(
+    int courseId, {
+    bool forceNetwork = false,
+  }) {
+    return _http.watchAll(
+      'courses/$courseId/pages',
+      CanvasPageSummary.fromJson,
+      query: const {
+        'sort': 'title',
+        'order': 'asc',
+      },
+      forceNetwork: forceNetwork,
+    );
+  }
+
   Stream<CanvasPage> watchPage(
     int courseId,
     String pageUrl, {
