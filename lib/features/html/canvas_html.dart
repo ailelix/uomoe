@@ -359,17 +359,22 @@ class _CanvasWidgetFactory extends WidgetFactory {
       return null;
     }
 
+    // Only ever send the Canvas token over TLS to the Canvas host itself: an
+    // `http://` image link in teacher HTML is upgraded to https first, so the
+    // token is never sent in plaintext.
     if (uri.host.toLowerCase() == defaultCanvasHost) {
+      final secureUrl = uri.replace(scheme: 'https').toString();
       final token = getAccessToken();
       if (token != null && token.isNotEmpty) {
         return NetworkImage(
-          url,
+          secureUrl,
           headers: {'Authorization': 'Bearer $token'},
         );
       }
       if (isTokenLoading()) {
         return null;
       }
+      return NetworkImage(secureUrl);
     }
 
     return NetworkImage(url);
