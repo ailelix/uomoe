@@ -1,0 +1,61 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uomoe/core/common/service.dart';
+import 'package:uomoe/core/storage/canvas_cache.dart';
+import 'package:uomoe/core/storage/core_storage.dart';
+import 'package:uomoe/core/storage/download_store.dart';
+import 'package:uomoe/core/storage/session_store.dart';
+
+import '../../support/memory_secure_store.dart';
+
+void main() {
+  late Directory tempDir;
+  late CoreStorage storage;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('core_storage_test_');
+    storage = CoreStorage.forTesting(
+      sessions: SessionStore(MemorySecureStore()),
+      canvasCache: CanvasCache(Directory('${tempDir.path}/cache')),
+      downloads: DownloadStore(Directory('${tempDir.path}/downloads')),
+    );
+  });
+
+  tearDown(() async {
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('clearService(canvas) clears canvas sessions, cache, and downloads only', () async {
+    await storage.sessions.write(Service.canvas, SessionSlots.token, {'t': 'c'});
+    await storage.sessions.write(Service.resourceBooker, SessionSlots.token, {'t': 'rb'});
+    await storage.canvasCache.put('1|courses', '[]');
+    await storage.downloads.save(1, 'notes.txt', (f) => f.writeAsString('hi'));
+
+    await storage.clearService(Service.canvas);
+
+    expect(await storage.sessions.read(Service.canvas, SessionSlots.token), isNull);
+    expect(await storage.canvasCache.get('1|courses'), isNull);
+    expect(await storage.downloads.list(), isEmpty);
+    expect(
+      await storage.sessions.read(Service.resourceBooker, SessionSlots.token),
+      {'t': 'rb'},
+    );
+  });
+
+  test('clearService(resourceBooker) leaves canvas cache and downloads intact', () async {
+    await storage.sessions.write(Service.canvas, SessionSlots.token, {'t': 'c'});
+    await storage.sessions.write(Service.resourceBooker, SessionSlots.token, {'t': 'rb'});
+    await storage.canvasCache.put('1|courses', '[]');
+    await storage.downloads.save(1, 'notes.txt', (f) => f.writeAsString('hi'));
+
+    await storage.clearService(Service.resourceBooker);
+
+    expect(await storage.sessions.read(Service.resourceBooker, SessionSlots.token), isNull);
+    expect(await storage.sessions.read(Service.canvas, SessionSlots.token), {'t': 'c'});
+    expect(await storage.canvasCache.get('1|courses'), isNotNull);
+    expect(await storage.downloads.find(1), isNotNull);
+  });
+}
