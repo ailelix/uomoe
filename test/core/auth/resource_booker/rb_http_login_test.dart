@@ -81,6 +81,54 @@ void main() {
     expect(postBody, contains('shib_idp_ls_supported=true'));
   });
 
+  // Mirrors the live trace of a Silent Refresh with an existing IdP session
+  // (2026-12-01): authorize → SSO → SSO?execution → "Saving Session
+  // Information" write page → SAML POST → token.
+  test('existing IdP session: passes the client-storage write page', () async {
+    final jwt = makeJwt(2000000000);
+    adapter
+      ..enqueue(const FakeResponse(302, headers: {
+        'location': [
+          'https://shib.manchester.ac.uk/shibboleth-idp/profile/SAML2/Redirect/SSO?SAMLRequest=x&RelayState=y',
+        ],
+      }))
+      ..enqueue(const FakeResponse(302, headers: {
+        'location': ['/shibboleth-idp/profile/SAML2/Redirect/SSO?execution=e2s1'],
+      }))
+      ..enqueue(const FakeResponse(200, headers: {
+        'content-type': ['text/html'],
+      }, body: '''
+<form action="/shibboleth-idp/profile/SAML2/Redirect/SSO?execution=e2s1" method="post">
+  <input type="hidden" name="csrf_token" value="c2"/>
+  <input type="hidden" name="shib_idp_ls_exception.shib_idp_session_ss" value=""/>
+  <input type="hidden" name="shib_idp_ls_success.shib_idp_session_ss" value="false"/>
+  <input type="hidden" name="_eventId_proceed" value=""/>
+</form>
+'''))
+      ..enqueue(const FakeResponse(200, headers: {
+        'content-type': ['text/html'],
+      }, body: '''
+<form action="https://sciauth-core.scientia.com/Authentication/SamlPost" method="post">
+  <input type="hidden" name="SAMLResponse" value="resp"/>
+  <input type="hidden" name="RelayState" value="rs"/>
+</form>
+'''))
+      ..enqueue(FakeResponse(302, headers: {
+        'location': [
+          'https://resourcebooker.manchester.ac.uk/#access_token=$jwt&expires_in=7200',
+        ],
+      }));
+
+    final result = await login.run(config);
+
+    expect(result, isA<RbHttpLoginSuccess>());
+    expect(adapter.requests[3].method, 'POST');
+    final writeBody = Uri.splitQueryString(utf8.decode(adapter.requestBodies[3]));
+    expect(writeBody['csrf_token'], 'c2');
+    expect(writeBody['shib_idp_ls_success.shib_idp_session_ss'], 'true');
+    expect(adapter.requests[4].uri.path, '/Authentication/SamlPost');
+  });
+
   test('handles SAMLResponse auto-post unchanged', () async {
     final jwt = makeJwt(2000000000);
     adapter.enqueue(

@@ -38,11 +38,20 @@ ShibPage classifyShibPage(Uri pageUrl, String html) {
           input.attributes['name']!,
     };
 
-    if (names.contains('shib_idp_ls_supported')) {
+    // Shibboleth client-storage pages, both the read step ("Loading Session
+    // Information", has shib_idp_ls_supported) and the write step ("Saving
+    // Session Information", shown when an IdP session already exists). A
+    // browser auto-submits them via JS; we report success for every slot.
+    if (names.any((n) => n.startsWith('shib_idp_ls_'))) {
       final fields = _collectInputs(inputs);
-      fields['shib_idp_ls_supported'] = 'true';
-      fields['shib_idp_ls_success.shib_idp_session_ss'] = 'true';
-      fields['shib_idp_ls_success.shib_idp_persistent_ss'] = 'true';
+      for (final name in names) {
+        if (name == 'shib_idp_ls_supported' ||
+            name.startsWith('shib_idp_ls_success.')) {
+          fields[name] = 'true';
+        } else if (name.startsWith('shib_idp_ls_exception.')) {
+          fields[name] = '';
+        }
+      }
       fields['_eventId_proceed'] = '';
       return ShibAutoPost(
         action: _resolveAction(pageUrl, form),
