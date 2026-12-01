@@ -470,5 +470,59 @@
       }
     }
   },
-  "downloadsDeletedAll": "Deleted all downloaded files"
+  "downloadsDeletedAll": "Deleted all downloaded files",
+  "messagesSegmentInbox": "Inbox",
+  "messagesSegmentInboxCount": "Inbox ({count})",
+  "@messagesSegmentInboxCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messagesSegmentAnnouncements": "Announcements",
+  "messagesSegmentAnnouncementsCount": "Announcements ({count})",
+  "@messagesSegmentAnnouncementsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messagesFilterInbox": "Inbox",
+  "messagesFilterUnread": "Unread",
+  "messagesFilterSent": "Sent",
+  "messagesFilterLabel": "Filter",
+  "messagesNewAction": "New message",
+  "messagesInboxEmpty": "No messages",
+  "messagesUnreadEmpty": "No unread messages",
+  "messagesSentEmpty": "No sent messages",
+  "messagesTimelineEmpty": "No messages or recent announcements",
+  "messagesAnnouncementsEmpty": "No announcements in the last 30 days",
+  "messagesLoadMore": "Load more",
+  "messagesNoSubject": "(No subject)",
+  "messagesUnknownAuthor": "Unknown",
+  "messagesSelectPrompt": "Select a conversation or announcement",
+  "messagesConversationEmpty": "No messages in this conversation",
+  "messagesAttachmentsLabel": "Attachments",
+  "messagesAttachFiles": "Attach files",
+  "messagesRemoveAttachment": "Remove attachment",
+  "messagesReplyHint": "Write a reply…",
+  "messagesReplySend": "Send",
+  "messagesReplySent": "Reply sent",
+  "messagesComposeCourseLabel": "Course",
+  "messagesComposeCourseHint": "Select a course",
+  "messagesComposeNoCourses": "No visible courses available to message.",
+  "messagesComposeRecipientsLabel": "Recipients",
+  "messagesComposeRecipientSearchHint": "Search people in this course…",
+  "messagesComposeSelectCourseFirst": "Select a course first to search recipients.",
+  "messagesComposeNoRecipientsFound": "No matching recipients found",
+  "messagesComposeSubjectLabel": "Subject",
+  "messagesComposeSubjectHint": "Subject (optional)",
+  "messagesComposeBodyLabel": "Message",
+  "messagesComposeBodyHint": "Write your message…",
+  "messagesComposeSend": "Send",
+  "messagesComposeSending": "Sending…",
+  "messagesComposeSent": "Message sent",
+  "messagesFileReadError": "Could not read the selected file."
 }

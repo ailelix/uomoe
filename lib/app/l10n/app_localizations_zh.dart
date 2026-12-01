@@ -882,4 +882,128 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get downloadsDeletedAll => '已删除全部已下载文件';
+
+  @override
+  String get messagesSegmentInbox => '收件箱';
+
+  @override
+  String messagesSegmentInboxCount(int count) {
+    return '收件箱 ($count)';
+  }
+
+  @override
+  String get messagesSegmentAnnouncements => '公告';
+
+  @override
+  String messagesSegmentAnnouncementsCount(int count) {
+    return '公告 ($count)';
+  }
+
+  @override
+  String get messagesFilterInbox => '收件箱';
+
+  @override
+  String get messagesFilterUnread => '未读';
+
+  @override
+  String get messagesFilterSent => '已发送';
+
+  @override
+  String get messagesFilterLabel => '筛选';
+
+  @override
+  String get messagesNewAction => '新建私信';
+
+  @override
+  String get messagesInboxEmpty => '暂无私信';
+
+  @override
+  String get messagesUnreadEmpty => '暂无未读私信';
+
+  @override
+  String get messagesSentEmpty => '暂无已发送私信';
+
+  @override
+  String get messagesTimelineEmpty => '暂无私信或近期公告';
+
+  @override
+  String get messagesAnnouncementsEmpty => '最近 30 天暂无公告';
+
+  @override
+  String get messagesLoadMore => '加载更多';
+
+  @override
+  String get messagesNoSubject => '（无主题）';
+
+  @override
+  String get messagesUnknownAuthor => '未知用户';
+
+  @override
+  String get messagesSelectPrompt => '请选择一条私信或公告';
+
+  @override
+  String get messagesConversationEmpty => '该会话暂无消息';
+
+  @override
+  String get messagesAttachmentsLabel => '附件';
+
+  @override
+  String get messagesAttachFiles => '添加附件';
+
+  @override
+  String get messagesRemoveAttachment => '移除附件';
+
+  @override
+  String get messagesReplyHint => '写下回复…';
+
+  @override
+  String get messagesReplySend => '发送';
+
+  @override
+  String get messagesReplySent => '回复已发送';
+
+  @override
+  String get messagesComposeCourseLabel => '课程';
+
+  @override
+  String get messagesComposeCourseHint => '选择课程';
+
+  @override
+  String get messagesComposeNoCourses => '没有可发私信的可见课程。';
+
+  @override
+  String get messagesComposeRecipientsLabel => '收件人';
+
+  @override
+  String get messagesComposeRecipientSearchHint => '在课程内搜索收件人…';
+
+  @override
+  String get messagesComposeSelectCourseFirst => '请先选择课程再搜索收件人。';
+
+  @override
+  String get messagesComposeNoRecipientsFound => '未找到匹配的收件人';
+
+  @override
+  String get messagesComposeSubjectLabel => '主题';
+
+  @override
+  String get messagesComposeSubjectHint => '主题（选填）';
+
+  @override
+  String get messagesComposeBodyLabel => '正文';
+
+  @override
+  String get messagesComposeBodyHint => '输入私信内容…';
+
+  @override
+  String get messagesComposeSend => '发送';
+
+  @override
+  String get messagesComposeSending => '正在发送…';
+
+  @override
+  String get messagesComposeSent => '私信已发送';
+
+  @override
+  String get messagesFileReadError => '无法读取所选文件。';
 }

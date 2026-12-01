@@ -28,6 +28,7 @@ class AnnouncementListView extends StatelessWidget {
     required this.onTap,
     this.courseNameBuilder,
     this.selectedAnnouncementId,
+    this.emptyMessage,
   });
 
   final List<Announcement> announcements;
@@ -36,6 +37,7 @@ class AnnouncementListView extends StatelessWidget {
   final void Function(Announcement announcement) onTap;
   final String? Function(Announcement announcement)? courseNameBuilder;
   final int? selectedAnnouncementId;
+  final String? emptyMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +58,7 @@ class AnnouncementListView extends StatelessWidget {
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: EmptyState(
                     icon: Icons.campaign_outlined,
-                    message: l10n.announcementsEmpty,
+                    message: emptyMessage ?? l10n.announcementsEmpty,
                   ),
                 ),
               ),
@@ -191,10 +193,12 @@ class AnnouncementDetailPage extends ConsumerStatefulWidget {
     super.key,
     required this.courseId,
     required this.topicId,
+    this.automaticallyImplyLeading = true,
   });
 
   final int courseId;
   final int topicId;
+  final bool automaticallyImplyLeading;
 
   @override
   ConsumerState<AnnouncementDetailPage> createState() =>
@@ -291,6 +295,7 @@ class _AnnouncementDetailPageState
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: widget.automaticallyImplyLeading,
         title: Text(l10n.routeAnnouncementDetail),
         actions: [
           IconButton(

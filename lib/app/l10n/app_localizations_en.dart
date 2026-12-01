@@ -933,4 +933,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadsDeletedAll => 'Deleted all downloaded files';
+
+  @override
+  String get messagesSegmentInbox => 'Inbox';
+
+  @override
+  String messagesSegmentInboxCount(int count) {
+    return 'Inbox ($count)';
+  }
+
+  @override
+  String get messagesSegmentAnnouncements => 'Announcements';
+
+  @override
+  String messagesSegmentAnnouncementsCount(int count) {
+    return 'Announcements ($count)';
+  }
+
+  @override
+  String get messagesFilterInbox => 'Inbox';
+
+  @override
+  String get messagesFilterUnread => 'Unread';
+
+  @override
+  String get messagesFilterSent => 'Sent';
+
+  @override
+  String get messagesFilterLabel => 'Filter';
+
+  @override
+  String get messagesNewAction => 'New message';
+
+  @override
+  String get messagesInboxEmpty => 'No messages';
+
+  @override
+  String get messagesUnreadEmpty => 'No unread messages';
+
+  @override
+  String get messagesSentEmpty => 'No sent messages';
+
+  @override
+  String get messagesTimelineEmpty => 'No messages or recent announcements';
+
+  @override
+  String get messagesAnnouncementsEmpty =>
+      'No announcements in the last 30 days';
+
+  @override
+  String get messagesLoadMore => 'Load more';
+
+  @override
+  String get messagesNoSubject => '(No subject)';
+
+  @override
+  String get messagesUnknownAuthor => 'Unknown';
+
+  @override
+  String get messagesSelectPrompt => 'Select a conversation or announcement';
+
+  @override
+  String get messagesConversationEmpty => 'No messages in this conversation';
+
+  @override
+  String get messagesAttachmentsLabel => 'Attachments';
+
+  @override
+  String get messagesAttachFiles => 'Attach files';
+
+  @override
+  String get messagesRemoveAttachment => 'Remove attachment';
+
+  @override
+  String get messagesReplyHint => 'Write a reply…';
+
+  @override
+  String get messagesReplySend => 'Send';
+
+  @override
+  String get messagesReplySent => 'Reply sent';
+
+  @override
+  String get messagesComposeCourseLabel => 'Course';
+
+  @override
+  String get messagesComposeCourseHint => 'Select a course';
+
+  @override
+  String get messagesComposeNoCourses =>
+      'No visible courses available to message.';
+
+  @override
+  String get messagesComposeRecipientsLabel => 'Recipients';
+
+  @override
+  String get messagesComposeRecipientSearchHint =>
+      'Search people in this course…';
+
+  @override
+  String get messagesComposeSelectCourseFirst =>
+      'Select a course first to search recipients.';
+
+  @override
+  String get messagesComposeNoRecipientsFound => 'No matching recipients found';
+
+  @override
+  String get messagesComposeSubjectLabel => 'Subject';
+
+  @override
+  String get messagesComposeSubjectHint => 'Subject (optional)';
+
+  @override
+  String get messagesComposeBodyLabel => 'Message';
+
+  @override
+  String get messagesComposeBodyHint => 'Write your message…';
+
+  @override
+  String get messagesComposeSend => 'Send';
+
+  @override
+  String get messagesComposeSending => 'Sending…';
+
+  @override
+  String get messagesComposeSent => 'Message sent';
+
+  @override
+  String get messagesFileReadError => 'Could not read the selected file.';
 }

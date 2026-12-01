@@ -1712,6 +1712,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted all downloaded files'**
   String get downloadsDeletedAll;
+
+  /// No description provided for @messagesSegmentInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get messagesSegmentInbox;
+
+  /// No description provided for @messagesSegmentInboxCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox ({count})'**
+  String messagesSegmentInboxCount(int count);
+
+  /// No description provided for @messagesSegmentAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get messagesSegmentAnnouncements;
+
+  /// No description provided for @messagesSegmentAnnouncementsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements ({count})'**
+  String messagesSegmentAnnouncementsCount(int count);
+
+  /// No description provided for @messagesFilterInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get messagesFilterInbox;
+
+  /// No description provided for @messagesFilterUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get messagesFilterUnread;
+
+  /// No description provided for @messagesFilterSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messagesFilterSent;
+
+  /// No description provided for @messagesFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get messagesFilterLabel;
+
+  /// No description provided for @messagesNewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get messagesNewAction;
+
+  /// No description provided for @messagesInboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages'**
+  String get messagesInboxEmpty;
+
+  /// No description provided for @messagesUnreadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread messages'**
+  String get messagesUnreadEmpty;
+
+  /// No description provided for @messagesSentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sent messages'**
+  String get messagesSentEmpty;
+
+  /// No description provided for @messagesTimelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages or recent announcements'**
+  String get messagesTimelineEmpty;
+
+  /// No description provided for @messagesAnnouncementsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements in the last 30 days'**
+  String get messagesAnnouncementsEmpty;
+
+  /// No description provided for @messagesLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get messagesLoadMore;
+
+  /// No description provided for @messagesNoSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'(No subject)'**
+  String get messagesNoSubject;
+
+  /// No description provided for @messagesUnknownAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get messagesUnknownAuthor;
+
+  /// No description provided for @messagesSelectPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a conversation or announcement'**
+  String get messagesSelectPrompt;
+
+  /// No description provided for @messagesConversationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages in this conversation'**
+  String get messagesConversationEmpty;
+
+  /// No description provided for @messagesAttachmentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get messagesAttachmentsLabel;
+
+  /// No description provided for @messagesAttachFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach files'**
+  String get messagesAttachFiles;
+
+  /// No description provided for @messagesRemoveAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove attachment'**
+  String get messagesRemoveAttachment;
+
+  /// No description provided for @messagesReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply…'**
+  String get messagesReplyHint;
+
+  /// No description provided for @messagesReplySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get messagesReplySend;
+
+  /// No description provided for @messagesReplySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply sent'**
+  String get messagesReplySent;
+
+  /// No description provided for @messagesComposeCourseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get messagesComposeCourseLabel;
+
+  /// No description provided for @messagesComposeCourseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a course'**
+  String get messagesComposeCourseHint;
+
+  /// No description provided for @messagesComposeNoCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No visible courses available to message.'**
+  String get messagesComposeNoCourses;
+
+  /// No description provided for @messagesComposeRecipientsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients'**
+  String get messagesComposeRecipientsLabel;
+
+  /// No description provided for @messagesComposeRecipientSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people in this course…'**
+  String get messagesComposeRecipientSearchHint;
+
+  /// No description provided for @messagesComposeSelectCourseFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a course first to search recipients.'**
+  String get messagesComposeSelectCourseFirst;
+
+  /// No description provided for @messagesComposeNoRecipientsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching recipients found'**
+  String get messagesComposeNoRecipientsFound;
+
+  /// No description provided for @messagesComposeSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get messagesComposeSubjectLabel;
+
+  /// No description provided for @messagesComposeSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (optional)'**
+  String get messagesComposeSubjectHint;
+
+  /// No description provided for @messagesComposeBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messagesComposeBodyLabel;
+
+  /// No description provided for @messagesComposeBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your message…'**
+  String get messagesComposeBodyHint;
+
+  /// No description provided for @messagesComposeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get messagesComposeSend;
+
+  /// No description provided for @messagesComposeSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get messagesComposeSending;
+
+  /// No description provided for @messagesComposeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get messagesComposeSent;
+
+  /// No description provided for @messagesFileReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected file.'**
+  String get messagesFileReadError;
 }
 
 class _AppLocalizationsDelegate

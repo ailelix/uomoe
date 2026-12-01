@@ -4,13 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/messages/messages_providers.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/window_size.dart';
 
-/// Total unread badge count shown on the Messages tab (spec §6.2).
-///
-/// Defaults to `0` until Task 13 wires inbox + announcement unread counts.
-final messagesBadgeCountProvider = Provider<int>((ref) => 0);
+export 'package:uomoe/features/messages/messages_providers.dart'
+    show messagesBadgeCountProvider;
 
 /// Adaptive top-level navigation shell switching between bottom [NavigationBar]
 /// (`compact`) and side [NavigationRail] (`medium` / `expanded`) per spec §5.4

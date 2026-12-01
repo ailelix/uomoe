@@ -24,6 +24,9 @@ import 'package:uomoe/features/discussions/discussion_list_page.dart';
 import 'package:uomoe/features/discussions/new_discussion_page.dart';
 import 'package:uomoe/features/files/file_preview_page.dart';
 import 'package:uomoe/features/files/folder_page.dart';
+import 'package:uomoe/features/messages/compose_page.dart';
+import 'package:uomoe/features/messages/conversation_page.dart';
+import 'package:uomoe/features/messages/messages_page.dart';
 import 'package:uomoe/features/onboarding/canvas_login_page.dart';
 import 'package:uomoe/features/onboarding/disclaimer_page.dart';
 import 'package:uomoe/features/onboarding/features_page.dart';
@@ -344,22 +347,30 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/messages',
-                builder: (context, state) =>
-                    PlaceholderPage(AppLocalizations.of(context)!.navMessages),
+              ShellRoute(
+                builder: (context, state, child) => MessagesShell(
+                  location: state.uri.path,
+                  child: child,
+                ),
                 routes: [
                   GoRoute(
-                    path: 'conversations/:id',
-                    builder: (context, state) => PlaceholderPage(
-                      AppLocalizations.of(context)!.routeConversation,
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'compose',
-                    builder: (context, state) => PlaceholderPage(
-                      AppLocalizations.of(context)!.routeComposeMessage,
-                    ),
+                    path: '/messages',
+                    builder: (context, state) => const MessagesRootPane(),
+                    routes: [
+                      GoRoute(
+                        path: 'conversations/:id',
+                        builder: (context, state) {
+                          final id =
+                              int.tryParse(state.pathParameters['id'] ?? '') ??
+                              0;
+                          return ConversationPage(conversationId: id);
+                        },
+                      ),
+                      GoRoute(
+                        path: 'compose',
+                        builder: (context, state) => const ComposePage(),
+                      ),
+                    ],
                   ),
                 ],
               ),
