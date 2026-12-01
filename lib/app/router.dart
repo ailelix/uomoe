@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
-import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/shell/app_shell.dart';
 import 'package:uomoe/app/startup_redirect.dart';
@@ -45,32 +44,6 @@ import 'package:uomoe/features/webview/web_page.dart';
 final rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
   (ref) => GlobalKey<NavigatorState>(),
 );
-
-/// Temporary screen used for routes implemented in Tasks 3+.
-class PlaceholderPage extends StatelessWidget {
-  const PlaceholderPage(
-    this.title, {
-    super.key,
-    this.hideBackInTwoPane = false,
-  });
-
-  final String title;
-  final bool hideBackInTwoPane;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final hideLeading =
-        hideBackInTwoPane && CourseDetailPaneScope.isTwoPaneOf(context);
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !hideLeading,
-        title: Text(title),
-      ),
-      body: Center(child: Text(l10n.placeholderComingSoon)),
-    );
-  }
-}
 
 int? _parseCourseId(GoRouterState state) {
   final rawParam = state.pathParameters['cid'];
@@ -280,9 +253,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                           ),
                           GoRoute(
                             path: 'pages',
-                            builder: (context, state) => PagesPage(
-                              courseId: _parseCourseId(state) ?? 0,
-                            ),
+                            builder: (context, state) =>
+                                PagesPage(courseId: _parseCourseId(state) ?? 0),
                             routes: [
                               GoRoute(
                                 path: ':pageUrl',
@@ -329,8 +301,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                             path: 'tabs/:tabId',
                             builder: (context, state) {
                               final cid = _parseCourseId(state) ?? 0;
-                              final tabId =
-                                  state.pathParameters['tabId'] ?? '';
+                              final tabId = state.pathParameters['tabId'] ?? '';
                               return CourseTabLaunchPage(
                                 courseId: cid,
                                 tabId: tabId,
@@ -348,10 +319,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               ShellRoute(
-                builder: (context, state, child) => MessagesShell(
-                  location: state.uri.path,
-                  child: child,
-                ),
+                builder: (context, state, child) =>
+                    MessagesShell(location: state.uri.path, child: child),
                 routes: [
                   GoRoute(
                     path: '/messages',
