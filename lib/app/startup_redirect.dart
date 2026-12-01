@@ -15,6 +15,7 @@ String? startupRedirect({
   required int? acceptedDisclaimerVersion,
   required bool onboardingCompleted,
   required SessionState canvasState,
+  bool hasOptionalFeatures = false,
 }) {
   if (acceptedDisclaimerVersion != currentDisclaimerVersion) {
     return location == '/onboarding/disclaimer'
@@ -26,8 +27,10 @@ String? startupRedirect({
     if (canvasState == SessionState.signedOut) {
       return location == '/onboarding/canvas' ? null : '/onboarding/canvas';
     }
-    if (location == '/onboarding/canvas' ||
-        location == '/onboarding/features') {
+    if (hasOptionalFeatures) {
+      return location == '/onboarding/features' ? null : '/onboarding/features';
+    }
+    if (location == '/onboarding/canvas') {
       return null;
     }
     return '/onboarding/canvas';

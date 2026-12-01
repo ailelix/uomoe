@@ -6,6 +6,12 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/shell/app_shell.dart';
 import 'package:uomoe/app/startup_redirect.dart';
+import 'package:uomoe/features/onboarding/canvas_login_page.dart';
+import 'package:uomoe/features/onboarding/disclaimer_page.dart';
+import 'package:uomoe/features/onboarding/features_page.dart';
+import 'package:uomoe/features/onboarding/optional_features.dart';
+import 'package:uomoe/features/settings/about_page.dart';
+import 'package:uomoe/features/settings/settings_page.dart';
 
 /// Root navigator key shared between `UomoeCore.create` (for the login browser)
 /// and [GoRouter].
@@ -60,23 +66,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         acceptedDisclaimerVersion: settings.acceptedDisclaimerVersion,
         onboardingCompleted: settings.onboardingCompleted,
         canvasState: canvasState,
+        hasOptionalFeatures: optionalFeatures.isNotEmpty,
       );
     },
     routes: [
       GoRoute(
         path: '/onboarding/disclaimer',
-        builder: (context, state) =>
-            PlaceholderPage(AppLocalizations.of(context)!.routeDisclaimer),
+        builder: (context, state) => const DisclaimerPage(),
       ),
       GoRoute(
         path: '/onboarding/canvas',
-        builder: (context, state) =>
-            PlaceholderPage(AppLocalizations.of(context)!.routeCanvasLogin),
+        builder: (context, state) => const CanvasLoginPage(),
       ),
       GoRoute(
         path: '/onboarding/features',
-        builder: (context, state) =>
-            PlaceholderPage(AppLocalizations.of(context)!.routeFeatures),
+        builder: (context, state) => const FeaturesPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -247,8 +251,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/settings',
-                builder: (context, state) =>
-                    PlaceholderPage(AppLocalizations.of(context)!.navSettings),
+                builder: (context, state) => const SettingsPage(),
                 routes: [
                   GoRoute(
                     path: 'courses',
@@ -264,15 +267,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'about',
-                    builder: (context, state) => PlaceholderPage(
-                      AppLocalizations.of(context)!.routeAbout,
-                    ),
+                    builder: (context, state) => const AboutPage(),
                   ),
                   GoRoute(
                     path: 'disclaimer',
-                    builder: (context, state) => PlaceholderPage(
-                      AppLocalizations.of(context)!.routeDisclaimer,
-                    ),
+                    builder: (context, state) =>
+                        const DisclaimerPage(readOnly: true),
                   ),
                 ],
               ),

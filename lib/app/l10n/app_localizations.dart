@@ -374,6 +374,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Web'**
   String get routeWeb;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @disclaimerAgreeCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and agree'**
+  String get disclaimerAgreeCheckbox;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get onboardingFinish;
+
+  /// No description provided for @canvasLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Canvas'**
+  String get canvasLoginTitle;
+
+  /// No description provided for @canvasLoginDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your University of Manchester account to view your to-dos, courses, assignments, and messages.'**
+  String get canvasLoginDescription;
+
+  /// No description provided for @canvasLoginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Canvas'**
+  String get canvasLoginButton;
+
+  /// No description provided for @canvasLoginInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in...'**
+  String get canvasLoginInProgress;
+
+  /// No description provided for @canvasLoginCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was cancelled. Please try again.'**
+  String get canvasLoginCancelled;
+
+  /// No description provided for @featuresDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose any optional features you would like to enable. You can change these later in Settings.'**
+  String get featuresDescription;
+
+  /// No description provided for @featuresEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No optional features are available right now.'**
+  String get featuresEmpty;
+
+  /// No description provided for @settingsSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsAccountCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas'**
+  String get settingsAccountCanvas;
+
+  /// No description provided for @settingsAccountSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get settingsAccountSignedIn;
+
+  /// No description provided for @settingsAccountSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired'**
+  String get settingsAccountSessionExpired;
+
+  /// No description provided for @settingsAccountSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out'**
+  String get settingsAccountSignedOut;
+
+  /// No description provided for @settingsSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get settingsSignOut;
+
+  /// No description provided for @settingsSignOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Canvas?'**
+  String get settingsSignOutConfirmTitle;
+
+  /// No description provided for @settingsSignOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to use uomoe. Cached Canvas data on this device will be cleared.'**
+  String get settingsSignOutConfirmBody;
+
+  /// No description provided for @settingsSectionFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional features'**
+  String get settingsSectionFeatures;
+
+  /// No description provided for @settingsSectionCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get settingsSectionCourses;
+
+  /// No description provided for @settingsSectionMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get settingsSectionMessages;
+
+  /// No description provided for @settingsMessagesTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline view'**
+  String get settingsMessagesTimelineTitle;
+
+  /// No description provided for @settingsMessagesTimelineSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show inbox messages and announcements together in chronological order'**
+  String get settingsMessagesTimelineSubtitle;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageTitle;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEn;
+
+  /// No description provided for @settingsLanguageZh.
+  ///
+  /// In en, this message translates to:
+  /// **'中文'**
+  String get settingsLanguageZh;
+
+  /// No description provided for @settingsSectionStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get settingsSectionStorage;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get settingsLicenses;
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'An unofficial, student-made Canvas companion app for The University of Manchester.'**
+  String get aboutDescription;
 }
 
 class _AppLocalizationsDelegate

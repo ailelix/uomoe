@@ -179,4 +179,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routeWeb => 'Web';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get disclaimerAgreeCheckbox => 'I have read and agree';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingFinish => 'Finish';
+
+  @override
+  String get canvasLoginTitle => 'Sign in to Canvas';
+
+  @override
+  String get canvasLoginDescription =>
+      'Sign in with your University of Manchester account to view your to-dos, courses, assignments, and messages.';
+
+  @override
+  String get canvasLoginButton => 'Sign in to Canvas';
+
+  @override
+  String get canvasLoginInProgress => 'Signing in...';
+
+  @override
+  String get canvasLoginCancelled => 'Sign-in was cancelled. Please try again.';
+
+  @override
+  String get featuresDescription =>
+      'Choose any optional features you would like to enable. You can change these later in Settings.';
+
+  @override
+  String get featuresEmpty => 'No optional features are available right now.';
+
+  @override
+  String get settingsSectionAccount => 'Account';
+
+  @override
+  String get settingsAccountCanvas => 'Canvas';
+
+  @override
+  String get settingsAccountSignedIn => 'Signed in';
+
+  @override
+  String get settingsAccountSessionExpired => 'Session expired';
+
+  @override
+  String get settingsAccountSignedOut => 'Signed out';
+
+  @override
+  String get settingsSignOut => 'Sign out';
+
+  @override
+  String get settingsSignOutConfirmTitle => 'Sign out of Canvas?';
+
+  @override
+  String get settingsSignOutConfirmBody =>
+      'You will need to sign in again to use uomoe. Cached Canvas data on this device will be cleared.';
+
+  @override
+  String get settingsSectionFeatures => 'Optional features';
+
+  @override
+  String get settingsSectionCourses => 'Courses';
+
+  @override
+  String get settingsSectionMessages => 'Messages';
+
+  @override
+  String get settingsMessagesTimelineTitle => 'Timeline view';
+
+  @override
+  String get settingsMessagesTimelineSubtitle =>
+      'Show inbox messages and announcements together in chronological order';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsThemeTitle => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'Follow system';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'Follow system';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsLanguageZh => '中文';
+
+  @override
+  String get settingsSectionStorage => 'Storage';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsLicenses => 'Open-source licenses';
+
+  @override
+  String get aboutDescription =>
+      'An unofficial, student-made Canvas companion app for The University of Manchester.';
 }

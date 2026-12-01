@@ -158,4 +158,119 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeWeb => '网页';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get disclaimerAgreeCheckbox => '我已阅读并同意';
+
+  @override
+  String get onboardingContinue => '继续';
+
+  @override
+  String get onboardingFinish => '完成';
+
+  @override
+  String get canvasLoginTitle => '登录 Canvas';
+
+  @override
+  String get canvasLoginDescription => '使用你的曼彻斯特大学账号登录，以查看待办、课程、作业和消息。';
+
+  @override
+  String get canvasLoginButton => '登录 Canvas';
+
+  @override
+  String get canvasLoginInProgress => '正在登录…';
+
+  @override
+  String get canvasLoginCancelled => '已取消登录，请重试。';
+
+  @override
+  String get featuresDescription => '选择你希望开启的可选功能，之后随时可以在设置中更改。';
+
+  @override
+  String get featuresEmpty => '当前没有可用的可选功能。';
+
+  @override
+  String get settingsSectionAccount => '账号';
+
+  @override
+  String get settingsAccountCanvas => 'Canvas';
+
+  @override
+  String get settingsAccountSignedIn => '已登录';
+
+  @override
+  String get settingsAccountSessionExpired => '登录已过期';
+
+  @override
+  String get settingsAccountSignedOut => '未登录';
+
+  @override
+  String get settingsSignOut => '退出登录';
+
+  @override
+  String get settingsSignOutConfirmTitle => '退出 Canvas 账号？';
+
+  @override
+  String get settingsSignOutConfirmBody =>
+      '退出后需要重新登录才能使用 uomoe，本机缓存的 Canvas 数据将被清除。';
+
+  @override
+  String get settingsSectionFeatures => '可选功能';
+
+  @override
+  String get settingsSectionCourses => '课程';
+
+  @override
+  String get settingsSectionMessages => '消息';
+
+  @override
+  String get settingsMessagesTimelineTitle => '时间线视图';
+
+  @override
+  String get settingsMessagesTimelineSubtitle => '将私信和公告按时间顺序合并显示';
+
+  @override
+  String get settingsSectionAppearance => '外观';
+
+  @override
+  String get settingsThemeTitle => '主题';
+
+  @override
+  String get settingsThemeSystem => '跟随系统';
+
+  @override
+  String get settingsThemeLight => '浅色';
+
+  @override
+  String get settingsThemeDark => '深色';
+
+  @override
+  String get settingsLanguageTitle => '语言';
+
+  @override
+  String get settingsLanguageSystem => '跟随系统';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsLanguageZh => '中文';
+
+  @override
+  String get settingsSectionStorage => '存储';
+
+  @override
+  String get settingsSectionAbout => '关于';
+
+  @override
+  String get settingsVersion => '版本号';
+
+  @override
+  String get settingsLicenses => '开源许可';
+
+  @override
+  String get aboutDescription => '由学生制作的非官方曼彻斯特大学 Canvas 助手应用。';
 }

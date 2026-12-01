@@ -141,5 +141,41 @@ void main() {
         '/todo',
       );
     });
+
+    test('skips features page during onboarding when optional features are empty', () {
+      expect(
+        startupRedirect(
+          location: '/onboarding/features',
+          acceptedDisclaimerVersion: currentDisclaimerVersion,
+          onboardingCompleted: false,
+          canvasState: SessionState.signedIn,
+          hasOptionalFeatures: false,
+        ),
+        '/onboarding/canvas',
+      );
+    });
+
+    test('routes to features page during onboarding when optional features exist', () {
+      expect(
+        startupRedirect(
+          location: '/onboarding/canvas',
+          acceptedDisclaimerVersion: currentDisclaimerVersion,
+          onboardingCompleted: false,
+          canvasState: SessionState.signedIn,
+          hasOptionalFeatures: true,
+        ),
+        '/onboarding/features',
+      );
+      expect(
+        startupRedirect(
+          location: '/onboarding/features',
+          acceptedDisclaimerVersion: currentDisclaimerVersion,
+          onboardingCompleted: false,
+          canvasState: SessionState.signedIn,
+          hasOptionalFeatures: true,
+        ),
+        isNull,
+      );
+    });
   });
 }
