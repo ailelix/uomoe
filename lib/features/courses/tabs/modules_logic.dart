@@ -13,6 +13,11 @@ enum ModuleItemState {
 enum ModuleRequirementKey {
   none,
   completed,
+  mustView,
+  mustSubmit,
+  mustContribute,
+  minScore,
+  mustMarkDone,
   required,
   lockedByPrerequisite,
   lockedBySequence,
@@ -188,11 +193,25 @@ ModuleRequirementKey requirementKeyForItem(
   }
   return switch (state) {
     ModuleItemState.completed => ModuleRequirementKey.completed,
-    ModuleItemState.incomplete => ModuleRequirementKey.required,
+    ModuleItemState.incomplete =>
+      _requirementKeyFromType(item) ?? ModuleRequirementKey.required,
     ModuleItemState.locked => moduleLocked
         ? ModuleRequirementKey.lockedByPrerequisite
         : ModuleRequirementKey.lockedBySequence,
-    ModuleItemState.none => ModuleRequirementKey.none,
+    ModuleItemState.none =>
+      _requirementKeyFromType(item) ?? ModuleRequirementKey.none,
+  };
+}
+
+ModuleRequirementKey? _requirementKeyFromType(ModuleItem item) {
+  return switch (item.requirementType?.trim().toLowerCase()) {
+    'must_view' => ModuleRequirementKey.mustView,
+    'must_submit' => ModuleRequirementKey.mustSubmit,
+    'must_contribute' => ModuleRequirementKey.mustContribute,
+    'min_score' =>
+      item.requirementMinScore != null ? ModuleRequirementKey.minScore : null,
+    'must_mark_done' => ModuleRequirementKey.mustMarkDone,
+    _ => null,
   };
 }
 

@@ -446,6 +446,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modulesItemRequired => 'Required';
 
   @override
+  String get modulesItemMustView => 'View';
+
+  @override
+  String get modulesItemMustSubmit => 'Submit';
+
+  @override
+  String get modulesItemMustContribute => 'Contribute';
+
+  @override
+  String modulesItemMinScore(String score) {
+    return 'Score at least $score';
+  }
+
+  @override
+  String get modulesItemMustMarkDone => 'Mark as done';
+
+  @override
   String get modulesItemLockedSequence => 'Complete previous items first';
 
   @override
@@ -486,4 +503,184 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get announcementEmptyBody => 'This announcement has no content.';
+
+  @override
+  String get assignmentStatusNotSubmitted => 'Not submitted';
+
+  @override
+  String get assignmentStatusSubmitted => 'Submitted';
+
+  @override
+  String get assignmentStatusLate => 'Late';
+
+  @override
+  String get assignmentStatusMissing => 'Missing';
+
+  @override
+  String get assignmentStatusGraded => 'Graded';
+
+  @override
+  String get assignmentStatusExcused => 'Excused';
+
+  @override
+  String get assignmentsEmpty => 'No assignments yet';
+
+  @override
+  String get assignmentsGroupUpcoming => 'Upcoming';
+
+  @override
+  String get assignmentsGroupPast => 'Past';
+
+  @override
+  String get assignmentsGroupNoDueDate => 'No due date';
+
+  @override
+  String assignmentDueAt(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get assignmentNoDueDate => 'No due date';
+
+  @override
+  String assignmentPoints(String points) {
+    return '$points pts';
+  }
+
+  @override
+  String get assignmentNotGraded => 'Not graded';
+
+  @override
+  String get assignmentGradeCardTitle => 'Grade';
+
+  @override
+  String assignmentScoreOutOf(String score, String possible) {
+    return '$score / $possible';
+  }
+
+  @override
+  String get assignmentLatestComment => 'Latest comment';
+
+  @override
+  String get assignmentViewSubmissions => 'View submissions';
+
+  @override
+  String get assignmentNoDescription => 'No description provided.';
+
+  @override
+  String get assignmentSubmitAction => 'Submit assignment';
+
+  @override
+  String get assignmentOpenQuizAction => 'Open quiz';
+
+  @override
+  String get assignmentOpenToolAction => 'Open tool';
+
+  @override
+  String get assignmentNoOnlineSubmission => 'No online submission';
+
+  @override
+  String get submissionsEmpty => 'No submissions yet';
+
+  @override
+  String get submissionsAttemptsSection => 'Attempts';
+
+  @override
+  String get submissionsCommentsSection => 'Comments';
+
+  @override
+  String get submissionsCommentsEmpty => 'No comments yet';
+
+  @override
+  String submissionAttemptNumber(int number) {
+    return 'Attempt $number';
+  }
+
+  @override
+  String get submissionAttemptUnnumbered => 'Submission';
+
+  @override
+  String submissionSubmittedAt(String date) {
+    return 'Submitted $date';
+  }
+
+  @override
+  String get submissionNotSubmitted => 'Not submitted';
+
+  @override
+  String get submissionPendingGrade => 'Not yet graded';
+
+  @override
+  String get submissionCommentUnknownAuthor => 'Unknown';
+
+  @override
+  String get submitMethodLabel => 'Submission method';
+
+  @override
+  String get submitTypeUpload => 'File upload';
+
+  @override
+  String get submitTypeText => 'Text entry';
+
+  @override
+  String get submitTypeUrl => 'Website URL';
+
+  @override
+  String get submitTypeOpenTool => 'External tool';
+
+  @override
+  String get submitPickFiles => 'Choose files';
+
+  @override
+  String get submitAddMoreFiles => 'Add more files';
+
+  @override
+  String get submitNoFilesSelected => 'No files selected';
+
+  @override
+  String submitAllowedExtensions(String extensions) {
+    return 'Allowed file types: $extensions';
+  }
+
+  @override
+  String get submitRemoveFile => 'Remove file';
+
+  @override
+  String get submitFileWaiting => 'Waiting...';
+
+  @override
+  String get submitFileUploading => 'Uploading...';
+
+  @override
+  String get submitFileUploaded => 'Uploaded';
+
+  @override
+  String get submitTextLabel => 'Your response';
+
+  @override
+  String get submitTextHint => 'Write your submission here...';
+
+  @override
+  String get submitTextRequired => 'Please enter some text before submitting.';
+
+  @override
+  String get submitUrlLabel => 'Website URL';
+
+  @override
+  String get submitUrlHint => 'https://example.com';
+
+  @override
+  String get submitUrlInvalid => 'Enter a valid http:// or https:// URL.';
+
+  @override
+  String get submitButton => 'Submit';
+
+  @override
+  String get submitSubmitting => 'Submitting...';
+
+  @override
+  String get submitSuccess => 'Assignment submitted';
+
+  @override
+  String get submitFileReadError => 'Could not read the selected file.';
 }

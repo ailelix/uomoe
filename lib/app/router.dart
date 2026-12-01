@@ -6,6 +6,10 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/shell/app_shell.dart';
 import 'package:uomoe/app/startup_redirect.dart';
+import 'package:uomoe/features/assignments/assignment_detail_page.dart';
+import 'package:uomoe/features/assignments/assignment_list_page.dart';
+import 'package:uomoe/features/assignments/submissions_page.dart';
+import 'package:uomoe/features/assignments/submit_page.dart';
 import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_list_page.dart';
 import 'package:uomoe/features/courses/tabs/announcements_tab_page.dart';
@@ -158,36 +162,54 @@ final routerProvider = Provider<GoRouter>((ref) {
                           ),
                           GoRoute(
                             path: 'assignments',
-                            builder: (context, state) => PlaceholderPage(
-                              AppLocalizations.of(context)!.routeAssignments,
-                              hideBackInTwoPane: true,
+                            builder: (context, state) => AssignmentListPage(
+                              courseId: _parseCourseId(state) ?? 0,
                             ),
                             routes: [
                               GoRoute(
                                 path: ':aid',
-                                builder: (context, state) => PlaceholderPage(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.routeAssignmentDetail,
-                                ),
+                                builder: (context, state) {
+                                  final cid = _parseCourseId(state) ?? 0;
+                                  final aid =
+                                      int.tryParse(
+                                        state.pathParameters['aid'] ?? '',
+                                      ) ??
+                                      0;
+                                  return AssignmentDetailPage(
+                                    courseId: cid,
+                                    assignmentId: aid,
+                                  );
+                                },
                                 routes: [
                                   GoRoute(
                                     path: 'submissions',
-                                    builder: (context, state) =>
-                                        PlaceholderPage(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.routeSubmissions,
-                                        ),
+                                    builder: (context, state) {
+                                      final cid = _parseCourseId(state) ?? 0;
+                                      final aid =
+                                          int.tryParse(
+                                            state.pathParameters['aid'] ?? '',
+                                          ) ??
+                                          0;
+                                      return SubmissionsPage(
+                                        courseId: cid,
+                                        assignmentId: aid,
+                                      );
+                                    },
                                   ),
                                   GoRoute(
                                     path: 'submit',
-                                    builder: (context, state) =>
-                                        PlaceholderPage(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.routeSubmitAssignment,
-                                        ),
+                                    builder: (context, state) {
+                                      final cid = _parseCourseId(state) ?? 0;
+                                      final aid =
+                                          int.tryParse(
+                                            state.pathParameters['aid'] ?? '',
+                                          ) ??
+                                          0;
+                                      return SubmitPage(
+                                        courseId: cid,
+                                        assignmentId: aid,
+                                      );
+                                    },
                                   ),
                                 ],
                               ),

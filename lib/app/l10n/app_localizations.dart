@@ -879,6 +879,36 @@ abstract class AppLocalizations {
   /// **'Required'**
   String get modulesItemRequired;
 
+  /// No description provided for @modulesItemMustView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get modulesItemMustView;
+
+  /// No description provided for @modulesItemMustSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get modulesItemMustSubmit;
+
+  /// No description provided for @modulesItemMustContribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute'**
+  String get modulesItemMustContribute;
+
+  /// No description provided for @modulesItemMinScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score at least {score}'**
+  String modulesItemMinScore(String score);
+
+  /// No description provided for @modulesItemMustMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get modulesItemMustMarkDone;
+
   /// No description provided for @modulesItemLockedSequence.
   ///
   /// In en, this message translates to:
@@ -950,6 +980,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This announcement has no content.'**
   String get announcementEmptyBody;
+
+  /// No description provided for @assignmentStatusNotSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get assignmentStatusNotSubmitted;
+
+  /// No description provided for @assignmentStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get assignmentStatusSubmitted;
+
+  /// No description provided for @assignmentStatusLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get assignmentStatusLate;
+
+  /// No description provided for @assignmentStatusMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get assignmentStatusMissing;
+
+  /// No description provided for @assignmentStatusGraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Graded'**
+  String get assignmentStatusGraded;
+
+  /// No description provided for @assignmentStatusExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get assignmentStatusExcused;
+
+  /// No description provided for @assignmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments yet'**
+  String get assignmentsEmpty;
+
+  /// No description provided for @assignmentsGroupUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get assignmentsGroupUpcoming;
+
+  /// No description provided for @assignmentsGroupPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get assignmentsGroupPast;
+
+  /// No description provided for @assignmentsGroupNoDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get assignmentsGroupNoDueDate;
+
+  /// No description provided for @assignmentDueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String assignmentDueAt(String date);
+
+  /// No description provided for @assignmentNoDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get assignmentNoDueDate;
+
+  /// No description provided for @assignmentPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts'**
+  String assignmentPoints(String points);
+
+  /// No description provided for @assignmentNotGraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not graded'**
+  String get assignmentNotGraded;
+
+  /// No description provided for @assignmentGradeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get assignmentGradeCardTitle;
+
+  /// No description provided for @assignmentScoreOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} / {possible}'**
+  String assignmentScoreOutOf(String score, String possible);
+
+  /// No description provided for @assignmentLatestComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest comment'**
+  String get assignmentLatestComment;
+
+  /// No description provided for @assignmentViewSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'View submissions'**
+  String get assignmentViewSubmissions;
+
+  /// No description provided for @assignmentNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description provided.'**
+  String get assignmentNoDescription;
+
+  /// No description provided for @assignmentSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit assignment'**
+  String get assignmentSubmitAction;
+
+  /// No description provided for @assignmentOpenQuizAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open quiz'**
+  String get assignmentOpenQuizAction;
+
+  /// No description provided for @assignmentOpenToolAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tool'**
+  String get assignmentOpenToolAction;
+
+  /// No description provided for @assignmentNoOnlineSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'No online submission'**
+  String get assignmentNoOnlineSubmission;
+
+  /// No description provided for @submissionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No submissions yet'**
+  String get submissionsEmpty;
+
+  /// No description provided for @submissionsAttemptsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get submissionsAttemptsSection;
+
+  /// No description provided for @submissionsCommentsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get submissionsCommentsSection;
+
+  /// No description provided for @submissionsCommentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet'**
+  String get submissionsCommentsEmpty;
+
+  /// No description provided for @submissionAttemptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {number}'**
+  String submissionAttemptNumber(int number);
+
+  /// No description provided for @submissionAttemptUnnumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission'**
+  String get submissionAttemptUnnumbered;
+
+  /// No description provided for @submissionSubmittedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted {date}'**
+  String submissionSubmittedAt(String date);
+
+  /// No description provided for @submissionNotSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get submissionNotSubmitted;
+
+  /// No description provided for @submissionPendingGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet graded'**
+  String get submissionPendingGrade;
+
+  /// No description provided for @submissionCommentUnknownAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get submissionCommentUnknownAuthor;
+
+  /// No description provided for @submitMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission method'**
+  String get submitMethodLabel;
+
+  /// No description provided for @submitTypeUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'File upload'**
+  String get submitTypeUpload;
+
+  /// No description provided for @submitTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text entry'**
+  String get submitTypeText;
+
+  /// No description provided for @submitTypeUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Website URL'**
+  String get submitTypeUrl;
+
+  /// No description provided for @submitTypeOpenTool.
+  ///
+  /// In en, this message translates to:
+  /// **'External tool'**
+  String get submitTypeOpenTool;
+
+  /// No description provided for @submitPickFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose files'**
+  String get submitPickFiles;
+
+  /// No description provided for @submitAddMoreFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more files'**
+  String get submitAddMoreFiles;
+
+  /// No description provided for @submitNoFilesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No files selected'**
+  String get submitNoFilesSelected;
+
+  /// No description provided for @submitAllowedExtensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed file types: {extensions}'**
+  String submitAllowedExtensions(String extensions);
+
+  /// No description provided for @submitRemoveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get submitRemoveFile;
+
+  /// No description provided for @submitFileWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting...'**
+  String get submitFileWaiting;
+
+  /// No description provided for @submitFileUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading...'**
+  String get submitFileUploading;
+
+  /// No description provided for @submitFileUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get submitFileUploaded;
+
+  /// No description provided for @submitTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your response'**
+  String get submitTextLabel;
+
+  /// No description provided for @submitTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your submission here...'**
+  String get submitTextHint;
+
+  /// No description provided for @submitTextRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter some text before submitting.'**
+  String get submitTextRequired;
+
+  /// No description provided for @submitUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Website URL'**
+  String get submitUrlLabel;
+
+  /// No description provided for @submitUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://example.com'**
+  String get submitUrlHint;
+
+  /// No description provided for @submitUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid http:// or https:// URL.'**
+  String get submitUrlInvalid;
+
+  /// No description provided for @submitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submitButton;
+
+  /// No description provided for @submitSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting...'**
+  String get submitSubmitting;
+
+  /// No description provided for @submitSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment submitted'**
+  String get submitSuccess;
+
+  /// No description provided for @submitFileReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected file.'**
+  String get submitFileReadError;
 }
 
 class _AppLocalizationsDelegate

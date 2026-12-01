@@ -34,6 +34,8 @@ ModuleItem _item({
   Uri? externalUrl,
   Uri? htmlUrl,
   bool? completed,
+  String? requirementType,
+  double? requirementMinScore,
 }) {
   return ModuleItem(
     id: id,
@@ -44,6 +46,8 @@ ModuleItem _item({
     externalUrl: externalUrl,
     htmlUrl: htmlUrl,
     completed: completed,
+    requirementType: requirementType,
+    requirementMinScore: requirementMinScore,
   );
 }
 
@@ -223,6 +227,139 @@ void main() {
           moduleLocked: false,
         ),
         ModuleRequirementKey.lockedBySequence,
+      );
+    });
+
+    test('maps completion requirement types for incomplete items and preserves completed/locked states', () {
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 1,
+            type: 'Page',
+            completed: false,
+            requirementType: 'must_view',
+          ),
+          state: ModuleItemState.incomplete,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.mustView,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 2,
+            type: 'Assignment',
+            completed: false,
+            requirementType: 'must_submit',
+          ),
+          state: ModuleItemState.incomplete,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.mustSubmit,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 3,
+            type: 'Discussion',
+            completed: false,
+            requirementType: 'must_contribute',
+          ),
+          state: ModuleItemState.incomplete,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.mustContribute,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 4,
+            type: 'Quiz',
+            completed: false,
+            requirementType: 'min_score',
+            requirementMinScore: 8.5,
+          ),
+          state: ModuleItemState.incomplete,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.minScore,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 5,
+            type: 'Quiz',
+            completed: false,
+            requirementType: 'min_score',
+          ),
+          state: ModuleItemState.incomplete,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.required,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 6,
+            type: 'Page',
+            completed: false,
+            requirementType: 'must_mark_done',
+          ),
+          state: ModuleItemState.incomplete,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.mustMarkDone,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 7,
+            type: 'Page',
+            completed: true,
+            requirementType: 'must_view',
+          ),
+          state: ModuleItemState.completed,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.completed,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 8,
+            type: 'Assignment',
+            completed: false,
+            requirementType: 'must_submit',
+          ),
+          state: ModuleItemState.locked,
+          moduleLocked: true,
+        ),
+        ModuleRequirementKey.lockedByPrerequisite,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 9,
+            type: 'Assignment',
+            completed: false,
+            requirementType: 'must_submit',
+          ),
+          state: ModuleItemState.locked,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.lockedBySequence,
+      );
+      expect(
+        requirementKeyForItem(
+          _item(
+            id: 10,
+            type: 'Page',
+            requirementType: 'must_view',
+          ),
+          state: ModuleItemState.none,
+          moduleLocked: false,
+        ),
+        ModuleRequirementKey.mustView,
       );
     });
   });

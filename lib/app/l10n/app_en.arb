@@ -179,6 +179,18 @@
   },
   "modulesItemCompleted": "Completed",
   "modulesItemRequired": "Required",
+  "modulesItemMustView": "View",
+  "modulesItemMustSubmit": "Submit",
+  "modulesItemMustContribute": "Contribute",
+  "modulesItemMinScore": "Score at least {score}",
+  "@modulesItemMinScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "modulesItemMustMarkDone": "Mark as done",
   "modulesItemLockedSequence": "Complete previous items first",
   "modulesItemLocked": "Locked",
   "modulesItemPoints": "{points} pts",
@@ -211,5 +223,106 @@
   },
   "syllabusEmpty": "No syllabus available",
   "announcementsEmpty": "No announcements yet",
-  "announcementEmptyBody": "This announcement has no content."
+  "announcementEmptyBody": "This announcement has no content.",
+  "assignmentStatusNotSubmitted": "Not submitted",
+  "assignmentStatusSubmitted": "Submitted",
+  "assignmentStatusLate": "Late",
+  "assignmentStatusMissing": "Missing",
+  "assignmentStatusGraded": "Graded",
+  "assignmentStatusExcused": "Excused",
+  "assignmentsEmpty": "No assignments yet",
+  "assignmentsGroupUpcoming": "Upcoming",
+  "assignmentsGroupPast": "Past",
+  "assignmentsGroupNoDueDate": "No due date",
+  "assignmentDueAt": "Due {date}",
+  "@assignmentDueAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assignmentNoDueDate": "No due date",
+  "assignmentPoints": "{points} pts",
+  "@assignmentPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "assignmentNotGraded": "Not graded",
+  "assignmentGradeCardTitle": "Grade",
+  "assignmentScoreOutOf": "{score} / {possible}",
+  "@assignmentScoreOutOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "possible": {
+        "type": "String"
+      }
+    }
+  },
+  "assignmentLatestComment": "Latest comment",
+  "assignmentViewSubmissions": "View submissions",
+  "assignmentNoDescription": "No description provided.",
+  "assignmentSubmitAction": "Submit assignment",
+  "assignmentOpenQuizAction": "Open quiz",
+  "assignmentOpenToolAction": "Open tool",
+  "assignmentNoOnlineSubmission": "No online submission",
+  "submissionsEmpty": "No submissions yet",
+  "submissionsAttemptsSection": "Attempts",
+  "submissionsCommentsSection": "Comments",
+  "submissionsCommentsEmpty": "No comments yet",
+  "submissionAttemptNumber": "Attempt {number}",
+  "@submissionAttemptNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "submissionAttemptUnnumbered": "Submission",
+  "submissionSubmittedAt": "Submitted {date}",
+  "@submissionSubmittedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "submissionNotSubmitted": "Not submitted",
+  "submissionPendingGrade": "Not yet graded",
+  "submissionCommentUnknownAuthor": "Unknown",
+  "submitMethodLabel": "Submission method",
+  "submitTypeUpload": "File upload",
+  "submitTypeText": "Text entry",
+  "submitTypeUrl": "Website URL",
+  "submitTypeOpenTool": "External tool",
+  "submitPickFiles": "Choose files",
+  "submitAddMoreFiles": "Add more files",
+  "submitNoFilesSelected": "No files selected",
+  "submitAllowedExtensions": "Allowed file types: {extensions}",
+  "@submitAllowedExtensions": {
+    "placeholders": {
+      "extensions": {
+        "type": "String"
+      }
+    }
+  },
+  "submitRemoveFile": "Remove file",
+  "submitFileWaiting": "Waiting...",
+  "submitFileUploading": "Uploading...",
+  "submitFileUploaded": "Uploaded",
+  "submitTextLabel": "Your response",
+  "submitTextHint": "Write your submission here...",
+  "submitTextRequired": "Please enter some text before submitting.",
+  "submitUrlLabel": "Website URL",
+  "submitUrlHint": "https://example.com",
+  "submitUrlInvalid": "Enter a valid http:// or https:// URL.",
+  "submitButton": "Submit",
+  "submitSubmitting": "Submitting...",
+  "submitSuccess": "Assignment submitted",
+  "submitFileReadError": "Could not read the selected file."
 }

@@ -361,7 +361,7 @@ class _ModuleItemRow extends StatelessWidget {
       state: state,
       moduleLocked: moduleLocked,
     );
-    final reqLabel = _requirementLabel(l10n, reqKey);
+    final reqLabel = _requirementLabel(l10n, reqKey, item.requirementMinScore);
 
     final metaParts = <String>[
       ?reqLabel,
@@ -436,10 +436,21 @@ class _ModuleItemRow extends StatelessWidget {
   }
 }
 
-String? _requirementLabel(AppLocalizations l10n, ModuleRequirementKey key) {
+String? _requirementLabel(
+  AppLocalizations l10n,
+  ModuleRequirementKey key,
+  double? minScore,
+) {
   return switch (key) {
     ModuleRequirementKey.none => null,
     ModuleRequirementKey.completed => l10n.modulesItemCompleted,
+    ModuleRequirementKey.mustView => l10n.modulesItemMustView,
+    ModuleRequirementKey.mustSubmit => l10n.modulesItemMustSubmit,
+    ModuleRequirementKey.mustContribute => l10n.modulesItemMustContribute,
+    ModuleRequirementKey.minScore => minScore != null
+        ? l10n.modulesItemMinScore(_formatPoints(minScore))
+        : l10n.modulesItemRequired,
+    ModuleRequirementKey.mustMarkDone => l10n.modulesItemMustMarkDone,
     ModuleRequirementKey.required => l10n.modulesItemRequired,
     ModuleRequirementKey.lockedByPrerequisite => l10n.modulesItemLocked,
     ModuleRequirementKey.lockedBySequence => l10n.modulesItemLockedSequence,

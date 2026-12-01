@@ -418,6 +418,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modulesItemRequired => '需完成';
 
   @override
+  String get modulesItemMustView => '需查看';
+
+  @override
+  String get modulesItemMustSubmit => '需提交';
+
+  @override
+  String get modulesItemMustContribute => '需参与';
+
+  @override
+  String modulesItemMinScore(String score) {
+    return '需达到 $score 分';
+  }
+
+  @override
+  String get modulesItemMustMarkDone => '需标记完成';
+
+  @override
   String get modulesItemLockedSequence => '需先完成前置条目';
 
   @override
@@ -458,4 +475,184 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get announcementEmptyBody => '该公告暂无内容。';
+
+  @override
+  String get assignmentStatusNotSubmitted => '未提交';
+
+  @override
+  String get assignmentStatusSubmitted => '已提交';
+
+  @override
+  String get assignmentStatusLate => '迟交';
+
+  @override
+  String get assignmentStatusMissing => '缺交';
+
+  @override
+  String get assignmentStatusGraded => '已评分';
+
+  @override
+  String get assignmentStatusExcused => '免交';
+
+  @override
+  String get assignmentsEmpty => '暂无作业';
+
+  @override
+  String get assignmentsGroupUpcoming => '即将截止';
+
+  @override
+  String get assignmentsGroupPast => '已过期';
+
+  @override
+  String get assignmentsGroupNoDueDate => '无截止日期';
+
+  @override
+  String assignmentDueAt(String date) {
+    return '截止 $date';
+  }
+
+  @override
+  String get assignmentNoDueDate => '无截止日期';
+
+  @override
+  String assignmentPoints(String points) {
+    return '$points 分';
+  }
+
+  @override
+  String get assignmentNotGraded => '不计分';
+
+  @override
+  String get assignmentGradeCardTitle => '成绩';
+
+  @override
+  String assignmentScoreOutOf(String score, String possible) {
+    return '$score / $possible';
+  }
+
+  @override
+  String get assignmentLatestComment => '最新评语';
+
+  @override
+  String get assignmentViewSubmissions => '查看提交记录';
+
+  @override
+  String get assignmentNoDescription => '暂无作业说明。';
+
+  @override
+  String get assignmentSubmitAction => '提交作业';
+
+  @override
+  String get assignmentOpenQuizAction => '打开测验';
+
+  @override
+  String get assignmentOpenToolAction => '打开工具';
+
+  @override
+  String get assignmentNoOnlineSubmission => '无需在线提交';
+
+  @override
+  String get submissionsEmpty => '暂无提交记录';
+
+  @override
+  String get submissionsAttemptsSection => '提交记录';
+
+  @override
+  String get submissionsCommentsSection => '评语';
+
+  @override
+  String get submissionsCommentsEmpty => '暂无评语';
+
+  @override
+  String submissionAttemptNumber(int number) {
+    return '第 $number 次提交';
+  }
+
+  @override
+  String get submissionAttemptUnnumbered => '提交';
+
+  @override
+  String submissionSubmittedAt(String date) {
+    return '提交于 $date';
+  }
+
+  @override
+  String get submissionNotSubmitted => '未提交';
+
+  @override
+  String get submissionPendingGrade => '暂未评分';
+
+  @override
+  String get submissionCommentUnknownAuthor => '未知用户';
+
+  @override
+  String get submitMethodLabel => '提交方式';
+
+  @override
+  String get submitTypeUpload => '上传文件';
+
+  @override
+  String get submitTypeText => '文本输入';
+
+  @override
+  String get submitTypeUrl => '网址';
+
+  @override
+  String get submitTypeOpenTool => '外部工具';
+
+  @override
+  String get submitPickFiles => '选择文件';
+
+  @override
+  String get submitAddMoreFiles => '继续添加文件';
+
+  @override
+  String get submitNoFilesSelected => '尚未选择文件';
+
+  @override
+  String submitAllowedExtensions(String extensions) {
+    return '允许的文件类型：$extensions';
+  }
+
+  @override
+  String get submitRemoveFile => '移除文件';
+
+  @override
+  String get submitFileWaiting => '等待上传…';
+
+  @override
+  String get submitFileUploading => '正在上传…';
+
+  @override
+  String get submitFileUploaded => '已上传';
+
+  @override
+  String get submitTextLabel => '输入内容';
+
+  @override
+  String get submitTextHint => '在此输入作业内容…';
+
+  @override
+  String get submitTextRequired => '请先输入内容再提交。';
+
+  @override
+  String get submitUrlLabel => '网址';
+
+  @override
+  String get submitUrlHint => 'https://example.com';
+
+  @override
+  String get submitUrlInvalid => '请输入有效的 http:// 或 https:// 网址。';
+
+  @override
+  String get submitButton => '提交';
+
+  @override
+  String get submitSubmitting => '正在提交…';
+
+  @override
+  String get submitSuccess => '作业已提交';
+
+  @override
+  String get submitFileReadError => '无法读取所选文件。';
 }
