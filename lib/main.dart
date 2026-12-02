@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +22,14 @@ void _registerFontLicenses() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  fvp.registerWith();
+  // VAAPI hardware decoding renders black frames for 1080p H.264 on some
+  // Linux GPU setups (seen on AMD + NVIDIA hybrid laptops), so Linux uses
+  // FFmpeg software decoding. Other platforms keep fvp's defaults.
+  fvp.registerWith(
+    options: !kIsWeb && Platform.isLinux
+        ? {'video.decoders': ['FFmpeg']}
+        : null,
+  );
   _registerFontLicenses();
 
   final navigatorKey = GlobalKey<NavigatorState>();
