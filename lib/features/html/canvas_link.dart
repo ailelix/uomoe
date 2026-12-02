@@ -1,3 +1,5 @@
+import 'package:uomoe/core/uomoe_core.dart';
+
 /// Default Canvas hostname for The University of Manchester.
 const String defaultCanvasHost = 'canvas.manchester.ac.uk';
 
@@ -106,6 +108,11 @@ LinkTarget linkTargetFor(
 
   if (url.host.isEmpty) {
     return const Ignored();
+  }
+
+  final videoId = lectureVideoIdOf(url);
+  if (videoId != null) {
+    return AppRoute('/video/$videoId');
   }
 
   if (url.host.toLowerCase() != canvasHost.toLowerCase()) {

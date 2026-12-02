@@ -209,6 +209,34 @@ void main() {
       });
     });
 
+    group('Lecture video links', () {
+      const videoId = '00000000-097c-a479-0000-01a1103a0400';
+
+      test('maps embedded and weblounge-files URLs to /video/:videoId', () {
+        expect(
+          linkTargetFor(
+            Uri.parse('https://video.manchester.ac.uk/embedded/$videoId'),
+          ),
+          const AppRoute('/video/$videoId'),
+        );
+        expect(
+          linkTargetFor(
+            Uri.parse(
+              'https://video.manchester.ac.uk/weblounge-files/$videoId',
+            ),
+          ),
+          const AppRoute('/video/$videoId'),
+        );
+      });
+
+      test('keeps lecture portal pages in ExternalBrowser', () {
+        final portalUrl = Uri.parse(
+          'https://video.manchester.ac.uk/lectures/1e14164322202e41d38a13acbddc1be6/3b095faa-bdf9-4947-a2b6-944ef1d6c38a/',
+        );
+        expect(linkTargetFor(portalUrl), ExternalBrowser(portalUrl));
+      });
+    });
+
     group('Ignored / unsafe schemes (Review Focus 3)', () {
       test('ignores javascript: URLs', () {
         expect(

@@ -10,6 +10,7 @@ import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/html/style_filter.dart';
+import 'package:uomoe/features/video/lecture_video_card.dart';
 
 /// Provides the current Canvas OAuth access token for authenticated Canvas
 /// resources embedded in HTML (such as inline images), or `null` when signed
@@ -169,6 +170,13 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
       if (parsed != null) {
         resolvedUri = parsed.hasScheme ? parsed : _baseUrl.resolveUri(parsed);
         target = linkTargetFor(resolvedUri);
+      }
+    }
+
+    if (tag == 'iframe' && resolvedUri != null) {
+      final videoId = lectureVideoIdOf(resolvedUri);
+      if (videoId != null) {
+        return LectureVideoCard(videoId: videoId);
       }
     }
 

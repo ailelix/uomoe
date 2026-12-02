@@ -442,6 +442,38 @@ void main() {
         const ModuleNotTappable(),
       );
     });
+
+    test('routes ExternalUrl lecture recordings to /video/:videoId and keeps portal pages external', () {
+      const videoId = '00000000-097c-a479-0000-01a1103a0400';
+      expect(
+        targetForModuleItem(
+          _item(
+            id: 9,
+            type: 'ExternalUrl',
+            externalUrl: Uri.parse(
+              'https://video.manchester.ac.uk/embedded/$videoId',
+            ),
+          ),
+          courseId: 5,
+        ),
+        const ModuleNativeRoute('/video/$videoId'),
+      );
+
+      final portalUrl = Uri.parse(
+        'https://video.manchester.ac.uk/lectures/97b0f6243b3e24afc5709b5edb302d30/',
+      );
+      expect(
+        targetForModuleItem(
+          _item(
+            id: 10,
+            type: 'ExternalUrl',
+            externalUrl: portalUrl,
+          ),
+          courseId: 5,
+        ),
+        ModuleExternalBrowser(portalUrl),
+      );
+    });
   });
 
   group('sortPagesWithFrontPageFirst and announcement helpers', () {

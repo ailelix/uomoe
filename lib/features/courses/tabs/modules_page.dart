@@ -385,7 +385,7 @@ class _ModuleItemRow extends StatelessWidget {
         color: colorScheme.outline,
       ),
       ModuleItemState.none => Icon(
-        _iconForItemType(item.type),
+        _iconForItem(item, target),
         color: colorScheme.onSurfaceVariant,
       ),
     };
@@ -457,8 +457,12 @@ String? _requirementLabel(
   };
 }
 
-IconData _iconForItemType(String type) {
-  return switch (type.trim().toLowerCase()) {
+IconData _iconForItem(ModuleItem item, ModuleItemTarget target) {
+  final normalized = item.type.trim().toLowerCase();
+  if (normalized == 'externalurl' && target is ModuleNativeRoute) {
+    return Icons.play_circle_outline;
+  }
+  return switch (normalized) {
     'page' => Icons.article_outlined,
     'file' => Icons.insert_drive_file_outlined,
     'assignment' => Icons.assignment_outlined,

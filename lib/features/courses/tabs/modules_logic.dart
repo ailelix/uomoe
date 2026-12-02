@@ -264,9 +264,12 @@ ModuleItemTarget targetForModuleItem(
 
     case 'externalurl':
       final url = _resolveHttpUri(item.externalUrl ?? item.htmlUrl);
-      return url != null
-          ? ModuleExternalBrowser(url)
-          : const ModuleNotTappable();
+      if (url == null) return const ModuleNotTappable();
+      final videoId = lectureVideoIdOf(url);
+      if (videoId != null) {
+        return ModuleNativeRoute('/video/$videoId');
+      }
+      return ModuleExternalBrowser(url);
 
     default:
       return _webFallback(item.htmlUrl);
