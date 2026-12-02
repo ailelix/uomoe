@@ -10,6 +10,7 @@ import 'auth/resource_booker/rb_config.dart';
 import 'auth/resource_booker/rb_http_login.dart';
 import 'canvas/canvas_client.dart';
 import 'canvas/canvas_http.dart';
+import 'canvas_studio/canvas_studio_api.dart';
 import 'common/error_mapping.dart';
 import 'common/service.dart';
 import 'lecture_video/lecture_video_api.dart';
@@ -46,6 +47,9 @@ export 'canvas/models/page.dart';
 export 'canvas/models/planner_item.dart';
 export 'canvas/models/submission.dart';
 export 'canvas/models/user.dart';
+export 'canvas_studio/canvas_studio_api.dart'
+    show CanvasStudioApi, StudioVideo;
+export 'canvas_studio/studio_embed.dart' show StudioEmbed, studioEmbedOf;
 export 'common/errors.dart';
 export 'common/paged.dart';
 export 'common/service.dart';
@@ -72,6 +76,7 @@ class UomoeCore {
     required this.canvas,
     required this.resourceBooker,
     required this.lectureVideos,
+    required this.studio,
     required this.downloads,
   });
 
@@ -80,6 +85,7 @@ class UomoeCore {
   final CanvasClient canvas;
   final RbClient resourceBooker;
   final LectureVideoApi lectureVideos;
+  final CanvasStudioApi studio;
   final DownloadStore downloads;
 
   static Future<UomoeCore> create({
@@ -88,12 +94,17 @@ class UomoeCore {
     final storage = await CoreStorage.open();
     final browser = createPlatformLoginBrowser(navigatorKey: navigatorKey);
 
+    late final CanvasStudioApi studio;
+
     final canvasOAuthDio = Dio();
     final canvasAuth = CanvasAuth(
       sessions: storage.sessions,
       browser: browser,
       oauth: CanvasOAuthApi(canvasOAuthDio),
-      clearServiceData: () => storage.clearService(Service.canvas),
+      clearServiceData: () async {
+        await storage.clearService(Service.canvas);
+        studio.clearSessions();
+      },
     );
 
     final canvasDio = Dio(
@@ -157,6 +168,21 @@ class UomoeCore {
     )..interceptors.add(ErrorMappingInterceptor(Service.canvas));
     final lectureVideos = LectureVideoApi(lectureVideoDio);
 
+    final studioDio = Dio(
+      BaseOptions(
+        baseUrl: 'https://$studioHost',
+        followRedirects: false,
+        validateStatus: (s) => s != null && s >= 200 && s < 400,
+      ),
+    )..interceptors.add(ErrorMappingInterceptor(Service.canvas));
+    studio = CanvasStudioApi(
+      launchUrl: (courseId, toolUrl) => canvas.externalTools.sessionlessLaunchUrl(
+        courseId: courseId,
+        toolUrl: toolUrl,
+      ),
+      dio: studioDio,
+    );
+
     await Future.wait([
       canvasAuth.restore(),
       rbAuth.restore(),
@@ -168,6 +194,7 @@ class UomoeCore {
       canvas: canvas,
       resourceBooker: resourceBooker,
       lectureVideos: lectureVideos,
+      studio: studio,
       downloads: storage.downloads,
     );
   }

@@ -23,17 +23,32 @@ class ExternalToolsApi {
 
     return _http.getNetworkOnly(
       'courses/$courseId/external_tools/sessionless_launch',
-      (json) {
-        final map = asJsonMap(json);
-        final rawUrl = map['url'];
-        if (rawUrl is! String || rawUrl.isEmpty) {
-          throw const ServiceFailureException(
-            'Missing launch URL from external tool',
-          );
-        }
-        return Uri.parse(rawUrl);
-      },
+      _parseLaunchUrl,
       query: {'id': toolId},
     );
+  }
+
+  /// Resolves a one-time Canvas external tool launch URL for [toolUrl] in
+  /// [courseId].
+  Future<Uri> sessionlessLaunchUrl({
+    required int courseId,
+    required Uri toolUrl,
+  }) {
+    return _http.getNetworkOnly(
+      'courses/$courseId/external_tools/sessionless_launch',
+      _parseLaunchUrl,
+      query: {'url': toolUrl.toString()},
+    );
+  }
+
+  static Uri _parseLaunchUrl(Object? json) {
+    final map = asJsonMap(json);
+    final rawUrl = map['url'];
+    if (rawUrl is! String || rawUrl.isEmpty) {
+      throw const ServiceFailureException(
+        'Missing launch URL from external tool',
+      );
+    }
+    return Uri.parse(rawUrl);
   }
 }

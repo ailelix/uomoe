@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><title>LTI Launch</title></head>
+<body>
+  <form action="https://canvas.manchester.ac.uk/unrelated" method="get">
+    <input type="hidden" name="ignored" value="should-not-be-included">
+  </form>
+  <form action="https://uom.instructuremedia.com/lti/launch" method="post">
+    <input type="hidden" name="oauth_signature" value="FAKE">
+    <input type="hidden" name="oauth_nonce" value="n">
+    <input type="hidden" name="lti_message_type" value="basic-lti-launch-request">
+    <input type="hidden" name="custom_canvas_course_id" value="86631">
+    <input type="hidden" name="context_title" value="COMP22111 &amp; Digital Systems">
+    <input type="hidden" name="custom_empty" value="">
+  </form>
+</body>
+</html>
