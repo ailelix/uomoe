@@ -32,45 +32,44 @@ typedef RefreshCallback = Future<void> Function();
 ///
 /// Scoped by top-level branch so an inactive branch kept alive by the shell
 /// cannot answer shortcuts for the visible one.
-class RefreshRegistry extends Notifier<Map<String, List<RefreshCallback>>> {
-  @override
-  Map<String, List<RefreshCallback>> build() => const {};
+///
+/// A plain mutable object rather than a `Notifier`: panes register from
+/// `didChangeDependencies` / `dispose`, where Riverpod forbids modifying
+/// provider state, and nothing needs to rebuild when registrations change.
+class RefreshRegistry {
+  final Map<String, List<RefreshCallback>> _callbacks = {};
+
+  /// Registered callbacks for [scope], oldest first (empty when none).
+  List<RefreshCallback> callbacksFor(String scope) =>
+      List.unmodifiable(_callbacks[scope] ?? const <RefreshCallback>[]);
+
+  /// Whether no pane is registered in any scope.
+  bool get isEmpty => _callbacks.isEmpty;
 
   void register(String scope, RefreshCallback callback) {
-    final current = state[scope] ?? const <RefreshCallback>[];
+    final current = _callbacks.putIfAbsent(scope, () => []);
     if (current.any((existing) => identical(existing, callback))) return;
-    state = {
-      ...state,
-      scope: [...current, callback],
-    };
+    current.add(callback);
   }
 
   void unregister(String scope, RefreshCallback callback) {
-    final current = state[scope];
+    final current = _callbacks[scope];
     if (current == null) return;
-    final next = [
-      for (final existing in current)
-        if (!identical(existing, callback)) existing,
-    ];
-    state = {
-      for (final entry in state.entries)
-        if (entry.key != scope) entry.key: entry.value,
-      if (next.isNotEmpty) scope: next,
-    };
+    current.removeWhere((existing) => identical(existing, callback));
+    if (current.isEmpty) _callbacks.remove(scope);
   }
 
   /// Refreshes the most recently registered pane in [scope].
   Future<void> refreshActive(String scope) async {
-    final callbacks = state[scope];
+    final callbacks = _callbacks[scope];
     if (callbacks == null || callbacks.isEmpty) return;
     await callbacks.last();
   }
 }
 
-final refreshRegistryProvider =
-    NotifierProvider<RefreshRegistry, Map<String, List<RefreshCallback>>>(
-      RefreshRegistry.new,
-    );
+final refreshRegistryProvider = Provider<RefreshRegistry>(
+  (ref) => RefreshRegistry(),
+);
 
 /// Pull-to-refresh on mobile; plain content on desktop.
 ///
@@ -91,6 +90,8 @@ class PlatformRefresh extends ConsumerStatefulWidget {
 
 class _PlatformRefreshState extends ConsumerState<PlatformRefresh> {
   late final RefreshCallback _registered = _refresh;
+  // Cached because `ref` must not be used in dispose (Riverpod 3).
+  late final RefreshRegistry _registry = ref.read(refreshRegistryProvider);
   String? _scope;
 
   Future<void> _refresh() => widget.onRefresh();
@@ -104,17 +105,16 @@ class _PlatformRefreshState extends ConsumerState<PlatformRefresh> {
         ? refreshBranchForLocation(GoRouterState.of(context).uri.path)
         : null;
     if (scope == _scope) return;
-    final registry = ref.read(refreshRegistryProvider.notifier);
-    if (_scope != null) registry.unregister(_scope!, _registered);
+    if (_scope != null) _registry.unregister(_scope!, _registered);
     _scope = scope;
-    if (scope != null) registry.register(scope, _registered);
+    if (scope != null) _registry.register(scope, _registered);
   }
 
   @override
   void dispose() {
     final scope = _scope;
     if (scope != null) {
-      ref.read(refreshRegistryProvider.notifier).unregister(scope, _registered);
+      _registry.unregister(scope, _registered);
     }
     super.dispose();
   }

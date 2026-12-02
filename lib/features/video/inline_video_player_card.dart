@@ -50,13 +50,13 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
   @override
   void initState() {
     super.initState();
-    _coordinator = ref.read(videoPlaybackCoordinatorProvider.notifier);
+    _coordinator = ref.read(videoPlaybackCoordinatorProvider);
     _fullscreenNotifier = ref.read(videoFullscreenProvider.notifier);
   }
 
   @override
   void dispose() {
-    _exitFullscreen();
+    _exitFullscreen(fromDispose: true);
     final controller = _controller;
     if (controller != null) {
       _coordinator.deactivate(controller);
@@ -114,12 +114,19 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
     unawaited(setAppFullscreen(true));
   }
 
-  void _exitFullscreen() {
+  /// [fromDispose] defers the provider update: Riverpod forbids modifying
+  /// providers during widget life-cycles such as `dispose`.
+  void _exitFullscreen({bool fromDispose = false}) {
     final entry = _fullscreenEntry;
     if (entry == null) return;
     _fullscreenEntry = null;
     entry.remove();
-    _fullscreenNotifier.set(false);
+    if (fromDispose) {
+      final notifier = _fullscreenNotifier;
+      Future(() => notifier.set(false));
+    } else {
+      _fullscreenNotifier.set(false);
+    }
     unawaited(setAppFullscreen(false));
   }
 

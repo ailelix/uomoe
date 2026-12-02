@@ -62,7 +62,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   void _refreshActive() {
     final scope = refreshBranchForLocation(GoRouterState.of(context).uri.path);
-    unawaited(ref.read(refreshRegistryProvider.notifier).refreshActive(scope));
+    unawaited(ref.read(refreshRegistryProvider).refreshActive(scope));
   }
 
   Widget _withRefreshShortcuts(Widget child) {

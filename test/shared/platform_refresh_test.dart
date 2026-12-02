@@ -45,7 +45,7 @@ void main() {
 
     setUp(() {
       container = ProviderContainer();
-      registry = container.read(refreshRegistryProvider.notifier);
+      registry = container.read(refreshRegistryProvider);
     });
 
     tearDown(() => container.dispose());
@@ -93,7 +93,7 @@ void main() {
 
     test('unknown or empty scopes do nothing', () async {
       await registry.refreshActive('courses');
-      expect(container.read(refreshRegistryProvider), isEmpty);
+      expect(registry.isEmpty, isTrue);
     });
   });
 }

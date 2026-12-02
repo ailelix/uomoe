@@ -43,6 +43,8 @@ class VideoPlayerPage extends ConsumerStatefulWidget {
 class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   late final VideoPlaybackController _controller;
   late final FocusNode _focusNode;
+  // Cached because `ref` must not be used in dispose (Riverpod 3).
+  late final VideoFullscreenNotifier _fullscreenNotifier;
 
   String _title = '';
   bool _isFullscreen = false;
@@ -51,6 +53,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   void initState() {
     super.initState();
     _focusNode = FocusNode();
+    _fullscreenNotifier = ref.read(videoFullscreenProvider.notifier);
     _controller = ref.read(videoPlaybackControllerFactoryProvider)(
       widget.source,
       onLockedStudio: _handleLockedStudio,
@@ -67,8 +70,10 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     _focusNode.dispose();
-    ref.read(videoFullscreenProvider.notifier).set(false);
     if (_isFullscreen) {
+      // Deferred: Riverpod forbids modifying providers inside `dispose`.
+      final notifier = _fullscreenNotifier;
+      Future(() => notifier.set(false));
       unawaited(setAppFullscreen(false));
     }
     super.dispose();

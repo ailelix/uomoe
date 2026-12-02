@@ -18,7 +18,7 @@ void main() {
 
     setUp(() {
       container = ProviderContainer();
-      coordinator = container.read(videoPlaybackCoordinatorProvider.notifier);
+      coordinator = container.read(videoPlaybackCoordinatorProvider);
     });
 
     tearDown(() => container.dispose());
@@ -28,11 +28,11 @@ void main() {
       final second = _FakeSession();
 
       coordinator.activate(first);
-      expect(container.read(videoPlaybackCoordinatorProvider), same(first));
+      expect(coordinator.active, same(first));
       expect(first.pauseCount, 0);
 
       coordinator.activate(second);
-      expect(container.read(videoPlaybackCoordinatorProvider), same(second));
+      expect(coordinator.active, same(second));
       expect(first.pauseCount, 1);
       expect(second.pauseCount, 0);
     });
@@ -52,10 +52,10 @@ void main() {
       coordinator.activate(second);
 
       coordinator.deactivate(first);
-      expect(container.read(videoPlaybackCoordinatorProvider), same(second));
+      expect(coordinator.active, same(second));
 
       coordinator.deactivate(second);
-      expect(container.read(videoPlaybackCoordinatorProvider), isNull);
+      expect(coordinator.active, isNull);
     });
   });
 }
