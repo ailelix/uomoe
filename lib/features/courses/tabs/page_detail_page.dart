@@ -8,6 +8,8 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
+import 'package:uomoe/features/courses/module_sequence_bar.dart';
+import 'package:uomoe/features/courses/tabs/module_sequence.dart';
 import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
@@ -23,10 +25,12 @@ class PageDetailPage extends ConsumerStatefulWidget {
     super.key,
     required this.courseId,
     required this.pageUrl,
+    this.moduleItemId,
   });
 
   final int courseId;
   final String pageUrl;
+  final int? moduleItemId;
 
   @override
   ConsumerState<PageDetailPage> createState() => _PageDetailPageState();
@@ -173,6 +177,15 @@ class _PageDetailPageState extends ConsumerState<PageDetailPage> {
                             CanvasHtml(
                               html: page.body!,
                               courseId: widget.courseId,
+                            ),
+                            const SizedBox(height: 16),
+                            ModuleSequenceBar(
+                              courseId: widget.courseId,
+                              moduleItemId: widget.moduleItemId,
+                              asset: ModuleAsset(
+                                type: 'page',
+                                pageUrl: widget.pageUrl,
+                              ),
                             ),
                           ],
                         ),

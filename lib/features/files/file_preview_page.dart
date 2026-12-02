@@ -7,6 +7,8 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/courses/module_sequence_bar.dart';
+import 'package:uomoe/features/courses/tabs/module_sequence.dart';
 import 'package:uomoe/features/files/file_kind.dart';
 import 'package:uomoe/features/files/files_helpers.dart';
 import 'package:uomoe/features/files/files_providers.dart';
@@ -48,11 +50,15 @@ class FilePreviewPage extends ConsumerStatefulWidget {
     required this.fileId,
     this.canvasFile,
     this.downloadedFile,
+    this.courseId,
+    this.moduleItemId,
   });
 
   final int fileId;
   final CanvasFile? canvasFile;
   final DownloadedFile? downloadedFile;
+  final int? courseId;
+  final int? moduleItemId;
 
   @override
   ConsumerState<FilePreviewPage> createState() => _FilePreviewPageState();
@@ -454,7 +460,28 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
             ),
         ],
       ),
-      body: _buildBody(context, l10n),
+      body: _buildBodyWithSequence(context, l10n),
+    );
+  }
+
+  Widget _buildBodyWithSequence(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final body = _buildBody(context, l10n);
+    final courseId = widget.courseId;
+    final moduleItemId = widget.moduleItemId;
+    if (courseId == null || moduleItemId == null) return body;
+
+    return Column(
+      children: [
+        Expanded(child: body),
+        ModuleSequenceBar(
+          courseId: courseId,
+          moduleItemId: moduleItemId,
+          asset: ModuleAsset(type: 'file', contentId: widget.fileId),
+        ),
+      ],
     );
   }
 

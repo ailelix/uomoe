@@ -456,6 +456,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get modulesSequencePrevious => '上一项';
+
+  @override
+  String get modulesSequenceNext => '下一项';
+
+  @override
   String get pagesEmpty => '暂无页面';
 
   @override

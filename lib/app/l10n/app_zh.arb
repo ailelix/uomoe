@@ -140,6 +140,8 @@
   "modulesItemLocked": "已锁定",
   "modulesItemPoints": "{points} 分",
   "modulesItemDue": "截止 {date}",
+  "modulesSequencePrevious": "上一项",
+  "modulesSequenceNext": "下一项",
   "pagesEmpty": "暂无页面",
   "pagesFrontPageBadge": "首页",
   "pageFrontPageEmpty": "该课程未设置首页。",

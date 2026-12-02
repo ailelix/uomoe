@@ -9,6 +9,7 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
+import 'package:uomoe/features/courses/tabs/module_sequence.dart';
 import 'package:uomoe/features/courses/tabs/modules_logic.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
@@ -78,7 +79,15 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
         return;
 
       case ModuleNativeRoute(:final location):
-        unawaited(context.push(location));
+        unawaited(
+          context.push(
+            moduleItemLocation(
+              location,
+              courseId: widget.courseId,
+              moduleItemId: item.id,
+            ),
+          ),
+        );
         return;
 
       case ModuleCanvasWeb(:final url):

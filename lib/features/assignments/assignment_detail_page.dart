@@ -10,6 +10,8 @@ import 'package:uomoe/features/assignments/assignment_providers.dart';
 import 'package:uomoe/features/assignments/assignment_status.dart';
 import 'package:uomoe/features/assignments/assignment_widgets.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
+import 'package:uomoe/features/courses/module_sequence_bar.dart';
+import 'package:uomoe/features/courses/tabs/module_sequence.dart';
 import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
@@ -21,10 +23,12 @@ class AssignmentDetailPage extends ConsumerStatefulWidget {
     super.key,
     required this.courseId,
     required this.assignmentId,
+    this.moduleItemId,
   });
 
   final int courseId;
   final int assignmentId;
+  final int? moduleItemId;
 
   @override
   ConsumerState<AssignmentDetailPage> createState() =>
@@ -283,6 +287,15 @@ class _AssignmentDetailPageState extends ConsumerState<AssignmentDetailPage> {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  const SizedBox(height: 16),
+                  ModuleSequenceBar(
+                    courseId: widget.courseId,
+                    moduleItemId: widget.moduleItemId,
+                    asset: ModuleAsset(
+                      type: 'assignment',
+                      contentId: widget.assignmentId,
+                    ),
+                  ),
                 ],
               ),
             ),

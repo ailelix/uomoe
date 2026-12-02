@@ -939,6 +939,18 @@ abstract class AppLocalizations {
   /// **'Due {date}'**
   String modulesItemDue(String date);
 
+  /// Label for the previous module item at the bottom of course content.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get modulesSequencePrevious;
+
+  /// Label for the next module item at the bottom of course content.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get modulesSequenceNext;
+
   /// No description provided for @pagesEmpty.
   ///
   /// In en, this message translates to:

@@ -236,6 +236,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                                   return AssignmentDetailPage(
                                     courseId: cid,
                                     assignmentId: aid,
+                                    moduleItemId: _queryInt(
+                                      state,
+                                      'module_item_id',
+                                    ),
                                   );
                                 },
                                 routes: [
@@ -297,6 +301,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                                   return DiscussionDetailPage(
                                     courseId: cid,
                                     topicId: tid,
+                                    moduleItemId: _queryInt(
+                                      state,
+                                      'module_item_id',
+                                    ),
                                   );
                                 },
                               ),
@@ -339,6 +347,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                                   return PageDetailPage(
                                     courseId: cid,
                                     pageUrl: pageUrl,
+                                    moduleItemId: _queryInt(
+                                      state,
+                                      'module_item_id',
+                                    ),
                                   );
                                 },
                               ),
@@ -463,6 +475,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             fileId: fileId,
             canvasFile: extra is CanvasFile ? extra : null,
             downloadedFile: extra is DownloadedFile ? extra : null,
+            courseId: _queryInt(state, 'course_id'),
+            moduleItemId: _queryInt(state, 'module_item_id'),
           );
         },
       ),

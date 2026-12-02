@@ -221,6 +221,14 @@
       }
     }
   },
+  "modulesSequencePrevious": "Previous",
+  "@modulesSequencePrevious": {
+    "description": "Label for the previous module item at the bottom of course content."
+  },
+  "modulesSequenceNext": "Next",
+  "@modulesSequenceNext": {
+    "description": "Label for the next module item at the bottom of course content."
+  },
   "pagesEmpty": "No pages yet",
   "pagesFrontPageBadge": "Front page",
   "pageFrontPageEmpty": "This course does not have a front page.",

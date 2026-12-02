@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/courses/module_sequence_bar.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:video_player/video_player.dart';
@@ -651,6 +652,14 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (widget.courseId != null &&
+                        widget.moduleItemId != null) ...[
+                      const SizedBox(height: 12),
+                      ModuleSequenceBar(
+                        courseId: widget.courseId!,
+                        moduleItemId: widget.moduleItemId,
+                      ),
+                    ],
                   ],
                 ),
               ),

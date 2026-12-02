@@ -484,6 +484,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get modulesSequencePrevious => 'Previous';
+
+  @override
+  String get modulesSequenceNext => 'Next';
+
+  @override
   String get pagesEmpty => 'No pages yet';
 
   @override
