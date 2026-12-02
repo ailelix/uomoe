@@ -1,14 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
-import 'package:uomoe/features/video/video_routes.dart';
-import 'package:uomoe/features/video/video_source.dart';
+
+import 'inline_video_player_card.dart';
+import 'video_source.dart';
 
 /// Fetches and caches [LectureVideoInfo] for a recording's [videoId].
 final lectureVideoInfoProvider =
@@ -17,6 +15,8 @@ final lectureVideoInfoProvider =
     );
 
 /// Rich-text embed card for a `video.manchester.ac.uk` lecture recording.
+///
+/// Plays inline in the host page after the first tap.
 class LectureVideoCard extends ConsumerWidget {
   const LectureVideoCard({super.key, required this.videoId});
 
@@ -25,8 +25,7 @@ class LectureVideoCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
     final api = ref.watch(lectureVideoApiProvider);
@@ -39,94 +38,15 @@ class LectureVideoCard extends ConsumerWidget {
         ? l10n.lectureRecording
         : '${l10n.lectureRecording} · ${DateFormat.yMd(locale).format(addedAt)}';
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Card.outlined(
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => unawaited(
-              context.push(
-                videoLocation(
-                  LectureSource(videoId),
-                  branchRoot: videoBranchRootOf(context),
-                ),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.network(
-                        api.thumbnailUrl(videoId).toString(),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            ColoredBox(color: colorScheme.primaryContainer),
-                      ),
-                      Center(
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: const BoxDecoration(
-                            color: Color(0x99000000),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.play_arrow,
-                            color: Colors.white,
-                            size: 32,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.play_circle_outline,
-                        color: colorScheme.primary,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return InlineVideoPlayerCard(
+      source: LectureSource(videoId),
+      title: title,
+      subtitle: subtitle,
+      thumbnail: Image.network(
+        api.thumbnailUrl(videoId).toString(),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) =>
+            ColoredBox(color: colorScheme.primaryContainer),
       ),
     );
   }

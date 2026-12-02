@@ -184,13 +184,17 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
     if (tag == 'iframe' && resolvedUri != null) {
       final videoId = lectureVideoIdOf(resolvedUri);
       if (videoId != null) {
-        return LectureVideoCard(videoId: videoId);
+        return LectureVideoCard(
+          key: ValueKey('lecture-video-$videoId'),
+          videoId: videoId,
+        );
       }
       final studioEmbed = studioEmbedOf(resolvedUri);
       if (studioEmbed != null) {
         final courseId = studioEmbed.courseId ?? widget.courseId;
         if (courseId != null) {
           return StudioVideoCard(
+            key: ValueKey('studio-video-$courseId-${studioEmbed.mediaId}'),
             courseId: courseId,
             mediaId: studioEmbed.mediaId,
             startAt: studioEmbed.startAt,
