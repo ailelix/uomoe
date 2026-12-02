@@ -56,6 +56,41 @@ Future<DynamicColorSchemes?> loadDynamicColorSchemes() async {
   }
 }
 
+/// Whether [platform] uses the slightly larger desktop body text.
+bool isDesktopTextPlatform(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.linux ||
+  TargetPlatform.macOS ||
+  TargetPlatform.windows => true,
+  TargetPlatform.android ||
+  TargetPlatform.iOS ||
+  TargetPlatform.fuchsia => false,
+};
+
+/// Bumps body and label text by 1 logical pixel on desktop.
+///
+/// Titles and headlines are unchanged; web and mobile keep [base].
+TextTheme textThemeForPlatform(
+  TextTheme base, {
+  required TargetPlatform platform,
+  bool isWeb = kIsWeb,
+}) {
+  if (isWeb || !isDesktopTextPlatform(platform)) return base;
+
+  TextStyle? bump(TextStyle? style) {
+    final size = style?.fontSize;
+    if (style == null || size == null) return style;
+    return style.copyWith(fontSize: size + 1);
+  }
+
+  return base.copyWith(
+    bodyLarge: bump(base.bodyLarge),
+    bodyMedium: bump(base.bodyMedium),
+    bodySmall: bump(base.bodySmall),
+    labelLarge: bump(base.labelLarge),
+    labelMedium: bump(base.labelMedium),
+  );
+}
+
 /// Returns the static seed [Color] for [pref], or `null` for
 /// [SeedColorPref.dynamic].
 Color? seedColorOf(SeedColorPref pref) => switch (pref) {
@@ -106,12 +141,8 @@ ColorScheme neutralizeSurfaces(ColorScheme s) {
         ? const Color(0xFFC4C4C4)
         : const Color(0xFF474747),
     outline: isDark ? const Color(0xFF8E8E8E) : const Color(0xFF777777),
-    outlineVariant: isDark
-        ? const Color(0xFF444444)
-        : const Color(0xFFC7C7C7),
-    inverseSurface: isDark
-        ? const Color(0xFFE6E6E6)
-        : const Color(0xFF303030),
+    outlineVariant: isDark ? const Color(0xFF444444) : const Color(0xFFC7C7C7),
+    inverseSurface: isDark ? const Color(0xFFE6E6E6) : const Color(0xFF303030),
     onInverseSurface: isDark
         ? const Color(0xFF303030)
         : const Color(0xFFF2F2F2),
@@ -143,44 +174,67 @@ ThemeData _buildTheme({
   required FontPref font,
   required SeedColorPref seedColor,
   ColorScheme? dynamicColorScheme,
+  required TargetPlatform platform,
 }) {
   final colorScheme = colorSchemeFor(
     brightness: brightness,
     seedColor: seedColor,
     dynamicColorScheme: dynamicColorScheme,
   );
+  final typography = Typography.material2021(
+    platform: platform,
+    colorScheme: colorScheme,
+  );
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
+    typography: Typography.material2021(
+      platform: platform,
+      colorScheme: colorScheme,
+      englishLike: textThemeForPlatform(
+        typography.englishLike,
+        platform: platform,
+      ),
+      dense: textThemeForPlatform(typography.dense, platform: platform),
+      tall: textThemeForPlatform(typography.tall, platform: platform),
+    ),
     fontFamily: fontFamilyFor(font),
-    fontFamilyFallback: defaultTargetPlatform == TargetPlatform.linux
+    fontFamilyFallback: platform == TargetPlatform.linux
         ? _linuxCjkFontFallback
         : null,
   );
 }
 
 /// Builds the light Material 3 [ThemeData] for uomoe.
+///
+/// [platform] defaults to [defaultTargetPlatform]; tests pass it explicitly.
 ThemeData buildLightTheme({
   FontPref font = FontPref.notoSans,
   SeedColorPref seedColor = SeedColorPref.uomPurple,
   ColorScheme? dynamicColorScheme,
+  TargetPlatform? platform,
 }) => _buildTheme(
   brightness: Brightness.light,
   font: font,
   seedColor: seedColor,
   dynamicColorScheme: dynamicColorScheme,
+  platform: platform ?? defaultTargetPlatform,
 );
 
 /// Builds the dark Material 3 [ThemeData] for uomoe.
+///
+/// [platform] defaults to [defaultTargetPlatform]; tests pass it explicitly.
 ThemeData buildDarkTheme({
   FontPref font = FontPref.notoSans,
   SeedColorPref seedColor = SeedColorPref.uomPurple,
   ColorScheme? dynamicColorScheme,
+  TargetPlatform? platform,
 }) => _buildTheme(
   brightness: Brightness.dark,
   font: font,
   seedColor: seedColor,
   dynamicColorScheme: dynamicColorScheme,
+  platform: platform ?? defaultTargetPlatform,
 );
 
 /// Converts [ThemePref] to Flutter's [ThemeMode].

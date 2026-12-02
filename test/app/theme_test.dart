@@ -107,4 +107,76 @@ void main() {
       expect(scheme.primary, dynamicScheme.primary);
     });
   });
+
+  group('textThemeForPlatform', () {
+    final base = Typography.material2021().englishLike;
+
+    test('desktop bumps body and label text by one pixel', () {
+      for (final platform in [
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+      ]) {
+        final bumped = textThemeForPlatform(base, platform: platform);
+
+        expect(bumped.bodyLarge!.fontSize, base.bodyLarge!.fontSize! + 1);
+        expect(bumped.bodyMedium!.fontSize, base.bodyMedium!.fontSize! + 1);
+        expect(bumped.bodySmall!.fontSize, base.bodySmall!.fontSize! + 1);
+        expect(bumped.labelLarge!.fontSize, base.labelLarge!.fontSize! + 1);
+        expect(bumped.labelMedium!.fontSize, base.labelMedium!.fontSize! + 1);
+        expect(bumped.titleLarge!.fontSize, base.titleLarge!.fontSize);
+        expect(bumped.headlineSmall!.fontSize, base.headlineSmall!.fontSize);
+      }
+    });
+
+    test('mobile and web keep the base sizes', () {
+      for (final platform in [
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+        TargetPlatform.fuchsia,
+      ]) {
+        final theme = textThemeForPlatform(base, platform: platform);
+        expect(theme.bodyMedium!.fontSize, base.bodyMedium!.fontSize);
+      }
+
+      final web = textThemeForPlatform(
+        base,
+        platform: TargetPlatform.linux,
+        isWeb: true,
+      );
+      expect(web.bodyMedium!.fontSize, base.bodyMedium!.fontSize);
+    });
+
+    test(
+      'buildLightTheme and buildDarkTheme apply the platform explicitly',
+      () {
+        for (final desktop in [
+          buildLightTheme(platform: TargetPlatform.linux),
+          buildDarkTheme(platform: TargetPlatform.macOS),
+        ]) {
+          final localized = ThemeData.localize(
+            desktop,
+            desktop.typography.englishLike,
+          );
+          expect(
+            localized.textTheme.bodyMedium!.fontSize,
+            base.bodyMedium!.fontSize! + 1,
+          );
+          expect(
+            localized.textTheme.titleLarge!.fontSize,
+            base.titleLarge!.fontSize,
+          );
+        }
+
+        final mobile = ThemeData.localize(
+          buildLightTheme(platform: TargetPlatform.android),
+          Typography.material2021(platform: TargetPlatform.android).englishLike,
+        );
+        expect(
+          mobile.textTheme.bodyMedium!.fontSize,
+          base.bodyMedium!.fontSize,
+        );
+      },
+    );
+  });
 }
