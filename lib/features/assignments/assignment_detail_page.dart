@@ -16,6 +16,7 @@ import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 
 /// Assignment detail screen at `/courses/:cid/assignments/:aid` (spec §6.5.2).
 class AssignmentDetailPage extends ConsumerStatefulWidget {
@@ -39,10 +40,8 @@ class _AssignmentDetailPageState extends ConsumerState<AssignmentDetailPage> {
   bool _openingInBrowser = false;
   bool _launchingTool = false;
 
-  CourseAssignmentKey get _key => (
-    courseId: widget.courseId,
-    assignmentId: widget.assignmentId,
-  );
+  CourseAssignmentKey get _key =>
+      (courseId: widget.courseId, assignmentId: widget.assignmentId);
 
   Future<void> _handleSignInAgain() async {
     try {
@@ -146,12 +145,9 @@ class _AssignmentDetailPageState extends ConsumerState<AssignmentDetailPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          appBarTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(appBarTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          RefreshButton(onRefresh: handleRefresh),
           IconButton(
             tooltip: l10n.openInBrowser,
             onPressed: _openingInBrowser
@@ -187,7 +183,7 @@ class _AssignmentDetailPageState extends ConsumerState<AssignmentDetailPage> {
                   submission.comments.isNotEmpty ||
                   submission.history.isNotEmpty);
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -417,10 +413,7 @@ class _GradeSummaryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right,
-                color: colorScheme.onSurfaceVariant,
-              ),
+              Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
             ],
           ),
         ),
@@ -486,10 +479,7 @@ class _AssignmentBottomBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: button,
-          ),
+          child: SizedBox(width: double.infinity, child: button),
         ),
       ),
     );

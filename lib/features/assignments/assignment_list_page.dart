@@ -12,6 +12,7 @@ import 'package:uomoe/features/assignments/assignment_widgets.dart';
 import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Course Assignments list screen at `/courses/:cid/assignments` (spec §6.5).
@@ -71,6 +72,7 @@ class _AssignmentListPageState extends ConsumerState<AssignmentListPage> {
       appBar: AppBar(
         automaticallyImplyLeading: !isTwoPane,
         title: Text(l10n.routeAssignments),
+        actions: [RefreshButton(onRefresh: handleRefresh)],
       ),
       body: AsyncValueView<StreamSnapshot<List<Assignment>>>(
         value: assignmentsAsync,
@@ -82,7 +84,7 @@ class _AssignmentListPageState extends ConsumerState<AssignmentListPage> {
           final now = DateTime.now();
           final groups = groupAssignments(feed.data, now);
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: groups.isEmpty
                 ? LayoutBuilder(

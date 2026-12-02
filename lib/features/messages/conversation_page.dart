@@ -21,13 +21,11 @@ import 'package:uomoe/features/messages/messages_page.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
 import 'package:uomoe/features/video/video_routes.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 class _PickedAttachment {
-  _PickedAttachment({
-    required this.file,
-    required this.sizeBytes,
-  });
+  _PickedAttachment({required this.file, required this.sizeBytes});
 
   final PlatformFile file;
   int? sizeBytes;
@@ -39,10 +37,7 @@ class _PickedAttachment {
 /// body, and tappable attachments, plus a bottom reply bar supporting file
 /// attachments. Marks the conversation read on open (non-fatal offline).
 class ConversationPage extends ConsumerStatefulWidget {
-  const ConversationPage({
-    super.key,
-    required this.conversationId,
-  });
+  const ConversationPage({super.key, required this.conversationId});
 
   final int conversationId;
 
@@ -298,11 +293,8 @@ class _ConversationPageState extends ConsumerState<ConversationPage> {
         leading: isTwoPane
             ? null
             : BackButton(onPressed: () => _navigateBack(context)),
-        title: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [RefreshButton(onRefresh: _handleRefresh)],
       ),
       body: AsyncValueView<StreamSnapshot<ConversationDetail>>(
         value: detailAsync,
@@ -360,7 +352,7 @@ class _ConversationPageState extends ConsumerState<ConversationPage> {
                   ),
                 ),
               Expanded(
-                child: RefreshIndicator(
+                child: PlatformRefresh(
                   onRefresh: _handleRefresh,
                   child: messages.isEmpty
                       ? LayoutBuilder(
@@ -419,9 +411,7 @@ class _ConversationPageState extends ConsumerState<ConversationPage> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        border: Border(
-          top: BorderSide(color: colorScheme.outlineVariant),
-        ),
+        border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
       ),
       child: SafeArea(
         top: false,
@@ -476,9 +466,7 @@ class _ConversationPageState extends ConsumerState<ConversationPage> {
                               : _attachments[i].file.name,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        onDeleted: _sending
-                            ? null
-                            : () => _removeAttachment(i),
+                        onDeleted: _sending ? null : () => _removeAttachment(i),
                         deleteButtonTooltipMessage:
                             l10n.messagesRemoveAttachment,
                       ),
@@ -625,10 +613,7 @@ class _ConversationMessageCard extends StatelessWidget {
 }
 
 class _AttachmentChip extends StatelessWidget {
-  const _AttachmentChip({
-    required this.attachment,
-    required this.onTap,
-  });
+  const _AttachmentChip({required this.attachment, required this.onTap});
 
   final CanvasFile attachment;
   final VoidCallback onTap;
@@ -645,11 +630,7 @@ class _AttachmentChip extends StatelessWidget {
 
     return ActionChip(
       avatar: Icon(iconForFileKind(kind), size: 18),
-      label: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       onPressed: onTap,
     );
   }

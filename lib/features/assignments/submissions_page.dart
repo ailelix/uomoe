@@ -11,6 +11,7 @@ import 'package:uomoe/features/assignments/assignment_status.dart';
 import 'package:uomoe/features/assignments/assignment_widgets.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Assignment submission history and comments screen at
@@ -30,10 +31,8 @@ class SubmissionsPage extends ConsumerStatefulWidget {
 }
 
 class _SubmissionsPageState extends ConsumerState<SubmissionsPage> {
-  CourseAssignmentKey get _key => (
-    courseId: widget.courseId,
-    assignmentId: widget.assignmentId,
-  );
+  CourseAssignmentKey get _key =>
+      (courseId: widget.courseId, assignmentId: widget.assignmentId);
 
   Future<void> _handleSignInAgain() async {
     try {
@@ -55,7 +54,11 @@ class _SubmissionsPageState extends ConsumerState<SubmissionsPage> {
     final locale = Localizations.localeOf(context).toLanguageTag();
 
     final submissionAsync = ref.watch(mySubmissionProvider(_key));
-    final assignment = ref.watch(assignmentDetailProvider(_key)).asData?.value.data;
+    final assignment = ref
+        .watch(assignmentDetailProvider(_key))
+        .asData
+        ?.value
+        .data;
     final sessionState = ref
         .watch(canvasSessionProvider)
         .whenOrNull(data: (s) => s);
@@ -73,7 +76,10 @@ class _SubmissionsPageState extends ConsumerState<SubmissionsPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.routeSubmissions)),
+      appBar: AppBar(
+        title: Text(l10n.routeSubmissions),
+        actions: [RefreshButton(onRefresh: handleRefresh)],
+      ),
       body: AsyncValueView<StreamSnapshot<Submission>>(
         value: submissionAsync,
         isRefreshing: snapshot?.isRefreshing ?? false,
@@ -86,7 +92,7 @@ class _SubmissionsPageState extends ConsumerState<SubmissionsPage> {
           final comments = submission.comments;
           final now = DateTime.now();
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: attempts.isEmpty && comments.isEmpty
                 ? LayoutBuilder(
@@ -230,10 +236,7 @@ class _AttemptCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  child: Text(title, style: theme.textTheme.titleMedium),
                 ),
                 Text(
                   gradeText ?? l10n.submissionPendingGrade,
@@ -286,9 +289,8 @@ class _AttemptCard extends StatelessWidget {
                         file.displayName,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      onPressed: () => unawaited(
-                        context.push('/files/${file.id}'),
-                      ),
+                      onPressed: () =>
+                          unawaited(context.push('/files/${file.id}')),
                     ),
                 ],
               ),
@@ -349,10 +351,7 @@ class _CommentCard extends StatelessWidget {
             ),
             if (comment.comment.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(
-                comment.comment.trim(),
-                style: theme.textTheme.bodyMedium,
-              ),
+              Text(comment.comment.trim(), style: theme.textTheme.bodyMedium),
             ],
             if (comment.attachments.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -367,9 +366,8 @@ class _CommentCard extends StatelessWidget {
                         file.displayName,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      onPressed: () => unawaited(
-                        context.push('/files/${file.id}'),
-                      ),
+                      onPressed: () =>
+                          unawaited(context.push('/files/${file.id}')),
                     ),
                 ],
               ),

@@ -14,6 +14,7 @@ import 'package:uomoe/features/files/folder_page.dart';
 import 'package:uomoe/features/video/video_downloads.dart';
 import 'package:uomoe/features/video/video_routes.dart';
 import 'package:uomoe/features/video/video_source.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Settings sub-page at `/settings/downloads` listing all locally downloaded
@@ -29,6 +30,15 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
   bool _deletingAll = false;
   final Set<int> _deletingIds = {};
   final Set<String> _deletingVideoKeys = {};
+
+  Future<void> _refreshDownloads() async {
+    ref.invalidate(downloadedFilesProvider);
+    ref.invalidate(downloadedVideosProvider);
+    await Future.wait([
+      ref.read(downloadedFilesProvider.future),
+      ref.read(downloadedVideosProvider.future),
+    ]);
+  }
 
   Future<void> _confirmDeleteOne(DownloadedFile item) async {
     if (_deletingIds.contains(item.fileId)) return;
@@ -74,10 +84,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
     }
   }
 
-  Future<bool> _confirmDeleteItem(
-    String name,
-    AppLocalizations l10n,
-  ) async {
+  Future<bool> _confirmDeleteItem(String name, AppLocalizations l10n) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -105,8 +112,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
     if (_deletingAll || (files.isEmpty && videos.isEmpty)) return;
 
     final l10n = AppLocalizations.of(context)!;
-    final totalBytes =
-        totalDownloadsSize(files) + _totalVideosSize(videos);
+    final totalBytes = totalDownloadsSize(files) + _totalVideosSize(videos);
     final totalCount = files.length + videos.length;
     final totalFormatted = formatFileSize(totalBytes);
     final confirmed = await showDialog<bool>(
@@ -176,15 +182,15 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
       appBar: AppBar(
         title: Text(l10n.routeDownloads),
         actions: [
+          RefreshButton(onRefresh: _refreshDownloads),
           if (hasAnything)
             TextButton.icon(
               onPressed: _deletingAll
                   ? null
                   : () => unawaited(
-                      _confirmDeleteAll(
-                        rawFiles ?? const [],
-                        [for (final pair in validVideos) pair.$1],
-                      ),
+                      _confirmDeleteAll(rawFiles ?? const [], [
+                        for (final pair in validVideos) pair.$1,
+                      ]),
                     ),
               icon: _deletingAll
                   ? const SizedBox(
@@ -218,8 +224,10 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
     required AsyncValue<List<DownloadedVideo>> videosAsync,
     required List<(DownloadedVideo, VideoSource)> validVideos,
   }) {
-    if (downloadsAsync.isLoading && !downloadsAsync.hasValue &&
-        videosAsync.isLoading && !videosAsync.hasValue) {
+    if (downloadsAsync.isLoading &&
+        !downloadsAsync.hasValue &&
+        videosAsync.isLoading &&
+        !videosAsync.hasValue) {
       return const SkeletonListView();
     }
 
@@ -254,21 +262,15 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
     }
 
     final sortedFiles = sortDownloadsBySizeDesc(files);
-    final totalBytes = totalDownloadsSize(sortedFiles) +
+    final totalBytes =
+        totalDownloadsSize(sortedFiles) +
         _totalVideosSize([for (final pair in validVideos) pair.$1]);
     final totalFormatted = formatFileSize(totalBytes);
     final totalCount = sortedFiles.length + validVideos.length;
     final now = DateTime.now();
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        ref.invalidate(downloadedFilesProvider);
-        ref.invalidate(downloadedVideosProvider);
-        await Future.wait([
-          ref.read(downloadedFilesProvider.future),
-          ref.read(downloadedVideosProvider.future),
-        ]);
-      },
+    return PlatformRefresh(
+      onRefresh: _refreshDownloads,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 24),
@@ -425,10 +427,7 @@ class _DownloadedFileRow extends StatelessWidget {
         '${formatFileSize(item.size)} · ${_formatDownloadedDate(item.downloadedAt, now, locale)}';
 
     return ListTile(
-      leading: Icon(
-        iconForFileKind(kind),
-        color: colorScheme.onSurfaceVariant,
-      ),
+      leading: Icon(iconForFileKind(kind), color: colorScheme.onSurfaceVariant),
       title: Text(
         item.displayName,
         maxLines: 2,
@@ -496,11 +495,7 @@ class _DownloadedVideoRow extends StatelessWidget {
         Icons.play_circle_outline,
         color: colorScheme.onSurfaceVariant,
       ),
-      title: Text(
-        displayTitle,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(displayTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         subtitle,
         maxLines: 1,

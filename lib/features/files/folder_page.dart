@@ -13,6 +13,7 @@ import 'package:uomoe/features/files/file_kind.dart';
 import 'package:uomoe/features/files/files_helpers.dart';
 import 'package:uomoe/features/files/files_providers.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Material icon representing a [FileKind].
@@ -31,11 +32,7 @@ IconData iconForFileKind(FileKind kind) => switch (kind) {
 /// long-press local copy deletion, pull-to-refresh (`forceNetwork: true`),
 /// and a friendly unavailable state when Canvas responds with 403.
 class FolderPage extends ConsumerStatefulWidget {
-  const FolderPage({
-    super.key,
-    required this.courseId,
-    this.folderId,
-  });
+  const FolderPage({super.key, required this.courseId, this.folderId});
 
   final int courseId;
 
@@ -299,7 +296,8 @@ class _FolderPageState extends ConsumerState<FolderPage> {
     final isAtRoot =
         widget.folderId == null ||
         (rootFolder != null && widget.folderId == rootFolder.id);
-    final appBarTitle = !isAtRoot &&
+    final appBarTitle =
+        !isAtRoot &&
             currentKnownFolder != null &&
             currentKnownFolder.name.trim().isNotEmpty
         ? currentKnownFolder.name.trim()
@@ -329,6 +327,7 @@ class _FolderPageState extends ConsumerState<FolderPage> {
         appBar: AppBar(
           automaticallyImplyLeading: !hideLeading,
           title: Text(l10n.routeFiles),
+          actions: [RefreshButton(onRefresh: () => _handleRefresh(null))],
         ),
         body: AsyncValueView<StreamSnapshot<CanvasFolder>>(
           value: rootAsync,
@@ -384,7 +383,11 @@ class _FolderPageState extends ConsumerState<FolderPage> {
       return Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: !hideLeading,
-          title: Text(appBarTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Text(
+            appBarTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         body: Column(
           children: [
@@ -410,6 +413,9 @@ class _FolderPageState extends ConsumerState<FolderPage> {
       appBar: AppBar(
         automaticallyImplyLeading: !hideLeading,
         title: Text(appBarTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          RefreshButton(onRefresh: () => _handleRefresh(activeFolderId)),
+        ],
       ),
       body: Column(
         children: [
@@ -452,7 +458,7 @@ class _FolderPageState extends ConsumerState<FolderPage> {
                     subfoldersNext == null &&
                     filesNext == null;
 
-                return RefreshIndicator(
+                return PlatformRefresh(
                   onRefresh: () => _handleRefresh(activeFolderId),
                   child: isEmpty
                       ? LayoutBuilder(
@@ -503,10 +509,7 @@ class _FolderPageState extends ConsumerState<FolderPage> {
 }
 
 class _BreadcrumbBar extends StatelessWidget {
-  const _BreadcrumbBar({
-    required this.breadcrumbs,
-    required this.onTap,
-  });
+  const _BreadcrumbBar({required this.breadcrumbs, required this.onTap});
 
   final List<FolderBreadcrumb> breadcrumbs;
   final ValueChanged<FolderBreadcrumb> onTap;
@@ -789,15 +792,11 @@ class _FileRow extends StatelessWidget {
         : primaryKind;
     final metaParts = <String>[
       formatFileSize(file.size),
-      if (file.updatedAt != null)
-        _formatFileDate(file.updatedAt!, now, locale),
+      if (file.updatedAt != null) _formatFileDate(file.updatedAt!, now, locale),
     ];
 
     return ListTile(
-      leading: Icon(
-        iconForFileKind(kind),
-        color: colorScheme.onSurfaceVariant,
-      ),
+      leading: Icon(iconForFileKind(kind), color: colorScheme.onSurfaceVariant),
       title: Text(
         file.displayName,
         maxLines: 2,
@@ -907,8 +906,9 @@ String _localizedFilesError(AppLocalizations l10n, Object error) {
   return switch (error) {
     NeedsLoginException() => l10n.errorNeedsLogin,
     OfflineException() => l10n.errorOffline,
-    ServerRejectedException(:final statusCode) =>
-      l10n.errorServerRejected(statusCode),
+    ServerRejectedException(:final statusCode) => l10n.errorServerRejected(
+      statusCode,
+    ),
     ServiceFailureException() => l10n.errorServiceFailure,
     _ => l10n.errorUnknown,
   };

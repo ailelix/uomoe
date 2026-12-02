@@ -11,6 +11,7 @@ import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/features/courses/tabs/modules_logic.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Course Pages list tab with the course front page pinned at the top
@@ -57,6 +58,7 @@ class PagesPage extends ConsumerWidget {
       appBar: AppBar(
         automaticallyImplyLeading: !isTwoPane,
         title: Text(l10n.routePages),
+        actions: [RefreshButton(onRefresh: handleRefresh)],
       ),
       body: AsyncValueView<StreamSnapshot<List<CanvasPageSummary>>>(
         value: pagesAsync,
@@ -70,7 +72,7 @@ class PagesPage extends ConsumerWidget {
           final pages = sortPagesWithFrontPageFirst(feed.data);
           final now = DateTime.now();
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: pages.isEmpty
                 ? LayoutBuilder(

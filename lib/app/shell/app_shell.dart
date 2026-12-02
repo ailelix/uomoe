@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +10,7 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
 import 'package:uomoe/features/video/video_fullscreen.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/window_size.dart';
 
@@ -55,6 +60,24 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Badge.count(count: badgeCount, child: iconWidget);
   }
 
+  void _refreshActive() {
+    final scope = refreshBranchForLocation(GoRouterState.of(context).uri.path);
+    unawaited(ref.read(refreshRegistryProvider.notifier).refreshActive(scope));
+  }
+
+  Widget _withRefreshShortcuts(Widget child) {
+    if (!isDesktopRefreshPlatform()) return child;
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.f5): _refreshActive,
+        SingleActivator(LogicalKeyboardKey.keyR, control: !isMac, meta: isMac):
+            _refreshActive,
+      },
+      child: Focus(autofocus: true, child: child),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -87,68 +110,72 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
 
     if (windowClass == WindowClass.compact) {
-      return Scaffold(
-        body: body,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: widget.navigationShell.currentIndex,
-          onDestinationSelected: _onDestinationSelected,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.checklist),
-              label: l10n.navTodo,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.school_outlined),
-              selectedIcon: const Icon(Icons.school),
-              label: l10n.navCourses,
-            ),
-            NavigationDestination(
-              icon: _messagesIcon(Icons.forum_outlined, badgeCount),
-              selectedIcon: _messagesIcon(Icons.forum, badgeCount),
-              label: l10n.navMessages,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: l10n.navSettings,
-            ),
-          ],
+      return _withRefreshShortcuts(
+        Scaffold(
+          body: body,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: widget.navigationShell.currentIndex,
+            onDestinationSelected: _onDestinationSelected,
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.checklist),
+                label: l10n.navTodo,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.school_outlined),
+                selectedIcon: const Icon(Icons.school),
+                label: l10n.navCourses,
+              ),
+              NavigationDestination(
+                icon: _messagesIcon(Icons.forum_outlined, badgeCount),
+                selectedIcon: _messagesIcon(Icons.forum, badgeCount),
+                label: l10n.navMessages,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings),
+                label: l10n.navSettings,
+              ),
+            ],
+          ),
         ),
       );
     }
 
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: widget.navigationShell.currentIndex,
-            onDestinationSelected: _onDestinationSelected,
-            labelType: NavigationRailLabelType.all,
-            destinations: [
-              NavigationRailDestination(
-                icon: const Icon(Icons.checklist),
-                label: Text(l10n.navTodo),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.school_outlined),
-                selectedIcon: const Icon(Icons.school),
-                label: Text(l10n.navCourses),
-              ),
-              NavigationRailDestination(
-                icon: _messagesIcon(Icons.forum_outlined, badgeCount),
-                selectedIcon: _messagesIcon(Icons.forum, badgeCount),
-                label: Text(l10n.navMessages),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.settings_outlined),
-                selectedIcon: const Icon(Icons.settings),
-                label: Text(l10n.navSettings),
-              ),
-            ],
-          ),
-          const VerticalDivider(thickness: 1, width: 1),
-          Expanded(child: body),
-        ],
+    return _withRefreshShortcuts(
+      Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: widget.navigationShell.currentIndex,
+              onDestinationSelected: _onDestinationSelected,
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                NavigationRailDestination(
+                  icon: const Icon(Icons.checklist),
+                  label: Text(l10n.navTodo),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.school_outlined),
+                  selectedIcon: const Icon(Icons.school),
+                  label: Text(l10n.navCourses),
+                ),
+                NavigationRailDestination(
+                  icon: _messagesIcon(Icons.forum_outlined, badgeCount),
+                  selectedIcon: _messagesIcon(Icons.forum, badgeCount),
+                  label: Text(l10n.navMessages),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings),
+                  label: Text(l10n.navSettings),
+                ),
+              ],
+            ),
+            const VerticalDivider(thickness: 1, width: 1),
+            Expanded(child: body),
+          ],
+        ),
       ),
     );
   }

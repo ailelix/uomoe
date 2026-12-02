@@ -13,6 +13,7 @@ import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/features/courses/tabs/grades_logic.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Course Grades screen at `/courses/:cid/grades` (spec §6.5.4).
@@ -97,6 +98,7 @@ class _GradesPageState extends ConsumerState<GradesPage> {
       appBar: AppBar(
         automaticallyImplyLeading: !isTwoPane,
         title: Text(l10n.routeGrades),
+        actions: [RefreshButton(onRefresh: _handleRefresh)],
       ),
       body: AsyncValueView<StreamSnapshot<List<Assignment>>>(
         value: assignmentsAsync,
@@ -110,7 +112,7 @@ class _GradesPageState extends ConsumerState<GradesPage> {
           final sorted = sortAssignmentsByDueDate(feed.data);
           final now = DateTime.now();
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: _handleRefresh,
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),

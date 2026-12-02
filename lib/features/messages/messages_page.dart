@@ -16,6 +16,7 @@ import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/messages/messages_logic.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/segmented_toggle.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/unread_dot.dart';
@@ -52,11 +53,7 @@ class MessagesPaneScope extends InheritedWidget {
 /// - Expanded (`>= 840`): two-pane layout with [MessagesListPane] on the left
 ///   and the selected conversation, announcement, or compose view on the right.
 class MessagesShell extends StatelessWidget {
-  const MessagesShell({
-    super.key,
-    required this.location,
-    required this.child,
-  });
+  const MessagesShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
@@ -77,10 +74,7 @@ class MessagesShell extends StatelessWidget {
         children: [
           SizedBox(
             width: 360,
-            child: MessagesListPane(
-              activeLocation: location,
-              isTwoPane: true,
-            ),
+            child: MessagesListPane(activeLocation: location, isTwoPane: true),
           ),
           const VerticalDivider(thickness: 1, width: 1),
           Expanded(child: child),
@@ -329,9 +323,10 @@ class _MessagesListPaneState extends ConsumerState<MessagesListPane> {
     final courseId = courseIdForAnnouncement(announcement);
     if (courseId != null) {
       if (widget.isTwoPane) {
-        ref
-            .read(selectedMessageAnnouncementProvider.notifier)
-            .select((courseId: courseId, topicId: announcement.id));
+        ref.read(selectedMessageAnnouncementProvider.notifier).select((
+          courseId: courseId,
+          topicId: announcement.id,
+        ));
         if (widget.activeLocation != '/messages') {
           context.go('/messages');
         }
@@ -374,8 +369,19 @@ class _MessagesListPaneState extends ConsumerState<MessagesListPane> {
     final shellShowsLoginBanner =
         sessionState == SessionState.needsInteractiveLogin;
 
+    Future<void> handleRefresh() {
+      if (timelineMode) return _handleRefreshTimeline();
+      if (selectedSegment == MessagesSegment.announcements) {
+        return _handleRefreshAnnouncements();
+      }
+      return _handleRefreshInbox(_inboxPagedScope);
+    }
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navMessages)),
+      appBar: AppBar(
+        title: Text(l10n.navMessages),
+        actions: [RefreshButton(onRefresh: handleRefresh)],
+      ),
       floatingActionButton: showFab
           ? FloatingActionButton.extended(
               onPressed: _openCompose,
@@ -470,8 +476,8 @@ class _MessagesListPaneState extends ConsumerState<MessagesListPane> {
     final firstPageAsync = ref.watch(conversationsFirstPageProvider(scope));
     final locallyRead = ref.watch(locallyReadConversationsProvider);
     final currentUserId = ref.watch(canvasAuthProvider).userId;
-    final selectedConversationId = widget.isTwoPane &&
-            widget.activeLocation != null
+    final selectedConversationId =
+        widget.isTwoPane && widget.activeLocation != null
         ? parseConversationIdFromLocation(widget.activeLocation!)
         : null;
 
@@ -553,7 +559,7 @@ class _MessagesListPaneState extends ConsumerState<MessagesListPane> {
               final now = DateTime.now();
               final locale = Localizations.localeOf(context).toLanguageTag();
 
-              return RefreshIndicator(
+              return PlatformRefresh(
                 onRefresh: () => _handleRefreshInbox(scope),
                 child: conversations.isEmpty && nextCursor == null
                     ? LayoutBuilder(
@@ -766,7 +772,7 @@ class _MessagesListPaneState extends ConsumerState<MessagesListPane> {
           ),
         if (error is OfflineException) OfflineChip(updatedAt: cachedAt),
         Expanded(
-          child: RefreshIndicator(
+          child: PlatformRefresh(
             onRefresh: _handleRefreshTimeline,
             child: entries.isEmpty && nextCursor == null
                 ? LayoutBuilder(
@@ -909,7 +915,9 @@ class _ConversationListTile extends StatelessWidget {
       leading: showLeadingIcon
           ? Icon(
               Icons.mail,
-              color: unread ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              color: unread
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant,
             )
           : null,
       title: Row(
@@ -1143,8 +1151,9 @@ String localizedMessageError(AppLocalizations l10n, Object error) {
   return switch (error) {
     NeedsLoginException() => l10n.errorNeedsLogin,
     OfflineException() => l10n.errorOffline,
-    ServerRejectedException(:final statusCode) =>
-      l10n.errorServerRejected(statusCode),
+    ServerRejectedException(:final statusCode) => l10n.errorServerRejected(
+      statusCode,
+    ),
     ServiceFailureException() => l10n.errorServiceFailure,
     _ => l10n.errorUnknown,
   };

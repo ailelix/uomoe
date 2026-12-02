@@ -14,6 +14,7 @@ import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Course Page detail screen rendering HTML via [CanvasHtml] (spec §6.5, §6.10).
@@ -39,7 +40,8 @@ class PageDetailPage extends ConsumerStatefulWidget {
 class _PageDetailPageState extends ConsumerState<PageDetailPage> {
   bool _openingInBrowser = false;
 
-  CoursePageKey get _key => (courseId: widget.courseId, pageUrl: widget.pageUrl);
+  CoursePageKey get _key =>
+      (courseId: widget.courseId, pageUrl: widget.pageUrl);
 
   Future<void> _handleSignInAgain() async {
     try {
@@ -112,12 +114,9 @@ class _PageDetailPageState extends ConsumerState<PageDetailPage> {
       appBar: AppBar(
         automaticallyImplyLeading:
             !(isTwoPane && widget.pageUrl == 'front_page'),
-        title: Text(
-          appBarTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(appBarTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          RefreshButton(onRefresh: handleRefresh),
           IconButton(
             tooltip: l10n.openInBrowser,
             onPressed: _openingInBrowser
@@ -143,7 +142,7 @@ class _PageDetailPageState extends ConsumerState<PageDetailPage> {
           final page = feed.data;
           final body = page?.body?.trim();
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: page == null
                 ? _ScrollableEmpty(
@@ -151,45 +150,42 @@ class _PageDetailPageState extends ConsumerState<PageDetailPage> {
                     message: l10n.pageFrontPageEmpty,
                   )
                 : (body == null || body.isEmpty)
-                    ? _ScrollableEmpty(
-                        icon: Icons.article_outlined,
-                        message: l10n.pageEmptyBody,
-                      )
-                    : SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (page.updatedAt != null) ...[
-                              Text(
-                                l10n.pageUpdatedAt(
-                                  DateFormat.yMMMd(locale)
-                                      .add_Hm()
-                                      .format(page.updatedAt!.toLocal()),
-                                ),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            CanvasHtml(
-                              html: page.body!,
-                              courseId: widget.courseId,
+                ? _ScrollableEmpty(
+                    icon: Icons.article_outlined,
+                    message: l10n.pageEmptyBody,
+                  )
+                : SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (page.updatedAt != null) ...[
+                          Text(
+                            l10n.pageUpdatedAt(
+                              DateFormat.yMMMd(locale)
+                                  .add_Hm()
+                                  .format(page.updatedAt!.toLocal()),
                             ),
-                            const SizedBox(height: 16),
-                            ModuleSequenceBar(
-                              courseId: widget.courseId,
-                              moduleItemId: widget.moduleItemId,
-                              asset: ModuleAsset(
-                                type: 'page',
-                                pageUrl: widget.pageUrl,
-                              ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
                             ),
-                          ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        CanvasHtml(html: page.body!, courseId: widget.courseId),
+                        const SizedBox(height: 16),
+                        ModuleSequenceBar(
+                          courseId: widget.courseId,
+                          moduleItemId: widget.moduleItemId,
+                          asset: ModuleAsset(
+                            type: 'page',
+                            pageUrl: widget.pageUrl,
+                          ),
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
           );
         },
       ),

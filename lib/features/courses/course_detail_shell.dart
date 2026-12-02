@@ -11,6 +11,7 @@ import 'package:uomoe/features/courses/course_tab_target.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/window_size.dart';
 
@@ -83,6 +84,13 @@ class CourseDetailShell extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                actions: [
+                  RefreshButton(
+                    onRefresh: () => ref
+                        .read(courseDetailActionsProvider.notifier)
+                        .refreshCourseAndTabs(courseId),
+                  ),
+                ],
               ),
               body: _CourseTabListBody(
                 courseId: courseId,
@@ -162,6 +170,13 @@ class _CourseDetailRootPaneState extends ConsumerState<CourseDetailRootPane> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+          actions: [
+            RefreshButton(
+              onRefresh: () => ref
+                  .read(courseDetailActionsProvider.notifier)
+                  .refreshCourseAndTabs(widget.courseId),
+            ),
+          ],
         ),
         body: _CourseTabListBody(
           courseId: widget.courseId,
@@ -473,7 +488,7 @@ class _CourseTabListBodyState extends ConsumerState<_CourseTabListBody> {
               )
             : null;
 
-        return RefreshIndicator(
+        return PlatformRefresh(
           onRefresh: handleRefresh,
           child: tabs.isEmpty
               ? LayoutBuilder(
@@ -564,10 +579,7 @@ class _CourseTabRow extends StatelessWidget {
         color: colorScheme.onSurfaceVariant,
       );
     } else if (!isTwoPane) {
-      trailing = Icon(
-        Icons.chevron_right,
-        color: colorScheme.onSurfaceVariant,
-      );
+      trailing = Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant);
     }
 
     return Padding(
@@ -582,11 +594,7 @@ class _CourseTabRow extends StatelessWidget {
             ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))
             : null,
         leading: Icon(_iconForTab(tab, target)),
-        title: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: trailing,
         onTap: onTap,
       ),
@@ -614,11 +622,7 @@ IconData _iconForTab(CourseTab tab, TabTarget target) {
   };
 }
 
-String _resolveCourseTitle(
-  WidgetRef ref,
-  int courseId,
-  AppLocalizations l10n,
-) {
+String _resolveCourseTitle(WidgetRef ref, int courseId, AppLocalizations l10n) {
   final detailCourse = ref.watch(courseDetailProvider(courseId)).asData?.value;
   if (detailCourse != null && detailCourse.data.name.trim().isNotEmpty) {
     return detailCourse.data.name.trim();
@@ -669,8 +673,9 @@ void _showTabLaunchError(BuildContext context, Object error) {
   final message = switch (error) {
     NeedsLoginException() => l10n.errorNeedsLogin,
     OfflineException() => l10n.errorOffline,
-    ServerRejectedException(:final statusCode) =>
-      l10n.errorServerRejected(statusCode),
+    ServerRejectedException(:final statusCode) => l10n.errorServerRejected(
+      statusCode,
+    ),
     ServiceFailureException() => l10n.errorServiceFailure,
     _ => l10n.errorOpenLink,
   };

@@ -6,6 +6,7 @@
   "navMessages": "消息",
   "navSettings": "设置",
   "retry": "重试",
+  "refresh": "刷新",
   "needsLoginBannerTitle": "Canvas 登录已过期",
   "needsLoginBannerAction": "重新登录",
   "errorNeedsLogin": "登录已过期，请重新登录。",

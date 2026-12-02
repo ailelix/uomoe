@@ -6,6 +6,7 @@
   "navMessages": "Messages",
   "navSettings": "Settings",
   "retry": "Retry",
+  "refresh": "Refresh",
   "needsLoginBannerTitle": "Canvas session expired",
   "needsLoginBannerAction": "Sign in again",
   "errorNeedsLogin": "Your session has expired. Please sign in again.",

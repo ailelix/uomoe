@@ -14,6 +14,7 @@ import 'package:uomoe/features/courses/tabs/modules_logic.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Course Modules tab implementing spec §6.5.1:
@@ -137,6 +138,7 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
       appBar: AppBar(
         automaticallyImplyLeading: !isTwoPane,
         title: Text(l10n.routeModules),
+        actions: [RefreshButton(onRefresh: handleRefresh)],
       ),
       body: AsyncValueView<StreamSnapshot<List<CanvasModule>>>(
         value: modulesAsync,
@@ -149,7 +151,7 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
           final now = DateTime.now();
           final expandedIds = _resolvedExpandedIds(modules, now);
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: modules.isEmpty
                 ? LayoutBuilder(
@@ -389,10 +391,7 @@ class _ModuleItemRow extends StatelessWidget {
         Icons.radio_button_unchecked,
         color: colorScheme.onSurfaceVariant,
       ),
-      ModuleItemState.locked => Icon(
-        Icons.lock,
-        color: colorScheme.outline,
-      ),
+      ModuleItemState.locked => Icon(Icons.lock, color: colorScheme.outline),
       ModuleItemState.none => Icon(
         _iconForItem(item, target),
         color: colorScheme.onSurfaceVariant,
@@ -422,9 +421,7 @@ class _ModuleItemRow extends StatelessWidget {
         item.title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: isLocked
-            ? TextStyle(color: colorScheme.onSurfaceVariant)
-            : null,
+        style: isLocked ? TextStyle(color: colorScheme.onSurfaceVariant) : null,
       ),
       subtitle: metaParts.isNotEmpty
           ? Text(
@@ -456,9 +453,10 @@ String? _requirementLabel(
     ModuleRequirementKey.mustView => l10n.modulesItemMustView,
     ModuleRequirementKey.mustSubmit => l10n.modulesItemMustSubmit,
     ModuleRequirementKey.mustContribute => l10n.modulesItemMustContribute,
-    ModuleRequirementKey.minScore => minScore != null
-        ? l10n.modulesItemMinScore(_formatPoints(minScore))
-        : l10n.modulesItemRequired,
+    ModuleRequirementKey.minScore =>
+      minScore != null
+          ? l10n.modulesItemMinScore(_formatPoints(minScore))
+          : l10n.modulesItemRequired,
     ModuleRequirementKey.mustMarkDone => l10n.modulesItemMustMarkDone,
     ModuleRequirementKey.required => l10n.modulesItemRequired,
     ModuleRequirementKey.lockedByPrerequisite => l10n.modulesItemLocked,

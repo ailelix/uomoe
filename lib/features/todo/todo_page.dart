@@ -13,6 +13,7 @@ import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/todo/todo_grouping.dart';
 import 'package:uomoe/features/todo/todo_providers.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Top-level Todo page showing Canvas planner items grouped by due date
@@ -40,6 +41,10 @@ class _TodoPageState extends ConsumerState<TodoPage> {
         _collapsedGroups.remove(group);
       }
     });
+  }
+
+  Future<void> _refresh() {
+    return ref.read(todoActionsProvider.notifier).refresh();
   }
 
   Future<void> _handleSignInAgain() async {
@@ -124,9 +129,7 @@ class _TodoPageState extends ConsumerState<TodoPage> {
           action: SnackBarAction(
             label: l10n.todoUndo,
             onPressed: () {
-              unawaited(
-                _undoCompletion(item, targetComplete: !markedComplete),
-              );
+              unawaited(_undoCompletion(item, targetComplete: !markedComplete));
             },
           ),
         ),
@@ -227,8 +230,9 @@ class _TodoPageState extends ConsumerState<TodoPage> {
     final message = switch (error) {
       NeedsLoginException() => l10n.errorNeedsLogin,
       OfflineException() => l10n.errorOffline,
-      ServerRejectedException(:final statusCode) =>
-        l10n.errorServerRejected(statusCode),
+      ServerRejectedException(:final statusCode) => l10n.errorServerRejected(
+        statusCode,
+      ),
       ServiceFailureException() => l10n.errorServiceFailure,
       _ => l10n.errorUnknown,
     };
@@ -277,6 +281,7 @@ class _TodoPageState extends ConsumerState<TodoPage> {
       appBar: AppBar(
         title: Text(l10n.navTodo),
         actions: [
+          RefreshButton(onRefresh: _refresh),
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == _menuShowCompleted) {
@@ -297,15 +302,15 @@ class _TodoPageState extends ConsumerState<TodoPage> {
         value: plannerAsync,
         isRefreshing: snapshot?.isRefreshing ?? false,
         cachedAt: snapshot?.updatedAt,
-        onRetry: () => ref.read(todoActionsProvider.notifier).refresh(),
+        onRetry: _refresh,
         onSignIn: shellShowsLoginBanner ? null : _handleSignInAgain,
         data: (feed) {
           final now = DateTime.now();
           final items = _applyOptimisticOverrides(feed, pendingOverrides);
           final groups = groupTodos(items, now, showCompleted: showCompleted);
 
-          return RefreshIndicator(
-            onRefresh: () => ref.read(todoActionsProvider.notifier).refresh(),
+          return PlatformRefresh(
+            onRefresh: _refresh,
             child: groups.isEmpty
                 ? LayoutBuilder(
                     builder: (context, constraints) => SingleChildScrollView(
@@ -417,17 +422,9 @@ class _TodoPageState extends ConsumerState<TodoPage> {
             ? colorScheme.onSurfaceVariant
             : (isOverdue ? colorScheme.error : colorScheme.onSurfaceVariant),
       ),
-      title: Text(
-        item.title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: hasCourseName
-          ? Text(
-              courseName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            )
+          ? Text(courseName, maxLines: 1, overflow: TextOverflow.ellipsis)
           : null,
       trailing: isOpening
           ? const SizedBox(
@@ -567,9 +564,8 @@ String _formatDueTime(
   required String locale,
 }) {
   return switch (group) {
-    TodoGroup.today || TodoGroup.tomorrow => DateFormat.Hm(
-      locale,
-    ).format(localDue),
+    TodoGroup.today ||
+    TodoGroup.tomorrow => DateFormat.Hm(locale).format(localDue),
     TodoGroup.thisWeek => DateFormat.E(locale).add_Hm().format(localDue),
     TodoGroup.overdue || TodoGroup.later =>
       localDue.year == now.year
@@ -581,7 +577,9 @@ String _formatDueTime(
 Uri? _resolveCanvasHtmlUrl(Uri? htmlUrl) {
   if (htmlUrl == null) return null;
   if (!htmlUrl.hasScheme) {
-    if (!htmlUrl.hasAuthority && htmlUrl.path.isEmpty && htmlUrl.query.isEmpty) {
+    if (!htmlUrl.hasAuthority &&
+        htmlUrl.path.isEmpty &&
+        htmlUrl.query.isEmpty) {
       return null;
     }
     return Uri.https(defaultCanvasHost, '/').resolveUri(htmlUrl);

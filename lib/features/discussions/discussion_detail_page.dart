@@ -16,6 +16,7 @@ import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/html/plain_text_html.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 
 /// Discussion (and linked announcement topic) detail screen at
 /// `/courses/:cid/discussions/:tid` (spec §6.5.3, §6.10).
@@ -221,12 +222,9 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          appBarTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(appBarTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          RefreshButton(onRefresh: _handleRefresh),
           IconButton(
             tooltip: l10n.openInBrowser,
             onPressed: _openingInBrowser
@@ -263,7 +261,7 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
           return Column(
             children: [
               Expanded(
-                child: RefreshIndicator(
+                child: PlatformRefresh(
                   onRefresh: _handleRefresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -647,10 +645,7 @@ class _ReplyRowTile extends StatelessWidget {
           ? Container(
               decoration: BoxDecoration(
                 border: Border(
-                  left: BorderSide(
-                    color: colorScheme.outlineVariant,
-                    width: 2,
-                  ),
+                  left: BorderSide(color: colorScheme.outlineVariant, width: 2),
                 ),
               ),
               padding: const EdgeInsets.only(left: 12),
@@ -788,8 +783,7 @@ class _BottomReplyArea extends StatelessWidget {
                               valueListenable: controller,
                               builder: (context, value, _) {
                                 final canSend =
-                                    !submitting &&
-                                    value.text.trim().isNotEmpty;
+                                    !submitting && value.text.trim().isNotEmpty;
                                 return IconButton.filled(
                                   tooltip: l10n.discussionReplySend,
                                   onPressed: canSend
@@ -823,8 +817,9 @@ String _localizedError(AppLocalizations l10n, Object error) {
   return switch (error) {
     NeedsLoginException() => l10n.errorNeedsLogin,
     OfflineException() => l10n.errorOffline,
-    ServerRejectedException(:final statusCode) =>
-      l10n.errorServerRejected(statusCode),
+    ServerRejectedException(:final statusCode) => l10n.errorServerRejected(
+      statusCode,
+    ),
     ServiceFailureException() => l10n.errorServiceFailure,
     _ => l10n.errorUnknown,
   };

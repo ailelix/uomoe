@@ -14,6 +14,7 @@ import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/unread_dot.dart';
 
@@ -48,7 +49,7 @@ class AnnouncementListView extends StatelessWidget {
     final sorted = sortAnnouncementsNewestFirst(announcements);
     final now = DateTime.now();
 
-    return RefreshIndicator(
+    return PlatformRefresh(
       onRefresh: onRefresh,
       child: sorted.isEmpty
           ? LayoutBuilder(
@@ -157,6 +158,7 @@ class AnnouncementsTabPage extends ConsumerWidget {
       appBar: AppBar(
         automaticallyImplyLeading: !isTwoPane,
         title: Text(l10n.routeAnnouncements),
+        actions: [RefreshButton(onRefresh: handleRefresh)],
       ),
       body: AsyncValueView<StreamSnapshot<List<Announcement>>>(
         value: announcementsAsync,
@@ -174,7 +176,9 @@ class AnnouncementsTabPage extends ConsumerWidget {
           onRefresh: handleRefresh,
           onTap: (announcement) {
             unawaited(
-              context.push('/courses/$courseId/announcements/${announcement.id}'),
+              context.push(
+                '/courses/$courseId/announcements/${announcement.id}',
+              ),
             );
           },
         ),
@@ -210,7 +214,8 @@ class _AnnouncementDetailPageState
   CourseTopicKey? _markedReadKey;
   bool _openingInBrowser = false;
 
-  CourseTopicKey get _key => (courseId: widget.courseId, topicId: widget.topicId);
+  CourseTopicKey get _key =>
+      (courseId: widget.courseId, topicId: widget.topicId);
 
   @override
   void initState() {
@@ -298,6 +303,7 @@ class _AnnouncementDetailPageState
         automaticallyImplyLeading: widget.automaticallyImplyLeading,
         title: Text(l10n.routeAnnouncementDetail),
         actions: [
+          RefreshButton(onRefresh: handleRefresh),
           IconButton(
             tooltip: l10n.openInBrowser,
             onPressed: _openingInBrowser
@@ -330,7 +336,7 @@ class _AnnouncementDetailPageState
           ];
           final body = topic.messageHtml?.trim();
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -338,10 +344,7 @@ class _AnnouncementDetailPageState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    topic.title,
-                    style: theme.textTheme.headlineSmall,
-                  ),
+                  Text(topic.title, style: theme.textTheme.headlineSmall),
                   if (metaParts.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(

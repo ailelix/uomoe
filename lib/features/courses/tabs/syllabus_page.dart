@@ -11,6 +11,7 @@ import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 /// Course Syllabus tab rendering `syllabus_body` via [CanvasHtml]
@@ -79,6 +80,7 @@ class _SyllabusPageState extends ConsumerState<SyllabusPage> {
         automaticallyImplyLeading: !isTwoPane,
         title: Text(l10n.routeSyllabus),
         actions: [
+          RefreshButton(onRefresh: handleRefresh),
           IconButton(
             tooltip: l10n.openInBrowser,
             onPressed: _openingInBrowser
@@ -103,7 +105,7 @@ class _SyllabusPageState extends ConsumerState<SyllabusPage> {
         data: (feed) {
           final body = feed.data?.trim();
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: handleRefresh,
             child: body == null || body.isEmpty
                 ? LayoutBuilder(

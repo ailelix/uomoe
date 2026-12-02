@@ -13,6 +13,7 @@ import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/segmented_toggle.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/unread_dot.dart';
@@ -44,9 +45,7 @@ class _CourseListPageState extends ConsumerState<CourseListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final layout = ref.watch(
-      appSettingsProvider.select((s) => s.courseLayout),
-    );
+    final layout = ref.watch(appSettingsProvider.select((s) => s.courseLayout));
     final overrides = ref.watch(
       appSettingsProvider.select((s) => s.courseOverrides),
     );
@@ -58,9 +57,26 @@ class _CourseListPageState extends ConsumerState<CourseListPage> {
         sessionState == SessionState.needsInteractiveLogin;
 
     final snapshot = coursesAsync.hasValue ? coursesAsync.requireValue : null;
+    final feedData = coursesAsync.asData?.value;
+    final visibleCourseIds = feedData == null
+        ? const <int>{}
+        : orderedVisibleCourses(
+            all: feedData.courses,
+            favoriteIds: feedData.favoriteIds,
+            overrides: overrides,
+          ).map((course) => course.id).toSet();
+
+    Future<void> handleRefresh() {
+      return ref
+          .read(coursesActionsProvider.notifier)
+          .refresh(visibleCourseIds: visibleCourseIds);
+    }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navCourses)),
+      appBar: AppBar(
+        title: Text(l10n.navCourses),
+        actions: [RefreshButton(onRefresh: handleRefresh)],
+      ),
       body: AsyncValueView<CoursesFeedSnapshot>(
         value: coursesAsync,
         isRefreshing: snapshot?.isRefreshing ?? false,
@@ -73,12 +89,6 @@ class _CourseListPageState extends ConsumerState<CourseListPage> {
             favoriteIds: feed.favoriteIds,
             overrides: overrides,
           );
-
-          Future<void> handleRefresh() {
-            return ref
-                .read(coursesActionsProvider.notifier)
-                .refresh(visibleCourseIds: visibleCourses.map((c) => c.id));
-          }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +113,7 @@ class _CourseListPageState extends ConsumerState<CourseListPage> {
                 ),
               ),
               Expanded(
-                child: RefreshIndicator(
+                child: PlatformRefresh(
                   onRefresh: handleRefresh,
                   child: visibleCourses.isEmpty
                       ? _EmptyCoursesScrollView(
@@ -196,11 +206,7 @@ class _CourseListRow extends StatelessWidget {
           color: colors.background,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(
-          Icons.school_outlined,
-          size: 20,
-          color: colors.foreground,
-        ),
+        child: Icon(Icons.school_outlined, size: 20, color: colors.foreground),
       ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,11 +221,7 @@ class _CourseListRow extends StatelessWidget {
                 color: colorScheme.primary,
               ),
             ),
-          Text(
-            course.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+          Text(course.name, maxLines: 2, overflow: TextOverflow.ellipsis),
         ],
       ),
       subtitle: term != null
@@ -237,10 +239,7 @@ class _CourseListRow extends StatelessWidget {
         children: [
           _CourseUnreadDot(courseId: course.id),
           const SizedBox(width: 4),
-          Icon(
-            Icons.chevron_right,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
         ],
       ),
       onTap: () => context.go('/courses/${course.id}'),
@@ -255,10 +254,9 @@ class _CourseCardGridView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(
-      1.0,
-      2.0,
-    );
+    final textScale = MediaQuery.textScalerOf(context)
+        .scale(1.0)
+        .clamp(1.0, 2.0);
     const headerHeight = 96.0;
     final textAreaHeight = (88.0 * textScale).ceilToDouble();
     final cardExtent = headerHeight + textAreaHeight;
@@ -276,10 +274,8 @@ class _CourseCardGridView extends StatelessWidget {
             mainAxisExtent: cardExtent,
           ),
           itemCount: courses.length,
-          itemBuilder: (context, index) => _CourseCard(
-            course: courses[index],
-            headerHeight: headerHeight,
-          ),
+          itemBuilder: (context, index) =>
+              _CourseCard(course: courses[index], headerHeight: headerHeight),
         );
       },
     );
@@ -287,10 +283,7 @@ class _CourseCardGridView extends StatelessWidget {
 }
 
 class _CourseCard extends StatelessWidget {
-  const _CourseCard({
-    required this.course,
-    required this.headerHeight,
-  });
+  const _CourseCard({required this.course, required this.headerHeight});
 
   final Course course;
   final double headerHeight;
@@ -409,10 +402,7 @@ class _CourseBannerMedia extends ConsumerWidget {
 }
 
 class _CourseColorBlock extends StatelessWidget {
-  const _CourseColorBlock({
-    required this.background,
-    required this.foreground,
-  });
+  const _CourseColorBlock({required this.background, required this.foreground});
 
   final Color background;
   final Color foreground;

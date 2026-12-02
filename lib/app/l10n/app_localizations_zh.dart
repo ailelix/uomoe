@@ -30,6 +30,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get retry => '重试';
 
   @override
+  String get refresh => '刷新';
+
+  @override
   String get needsLoginBannerTitle => 'Canvas 登录已过期';
 
   @override

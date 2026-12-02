@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get needsLoginBannerTitle => 'Canvas session expired';
 
   @override

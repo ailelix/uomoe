@@ -12,6 +12,7 @@ import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/features/discussions/discussion_providers.dart';
 import 'package:uomoe/features/discussions/reply_tree.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/unread_dot.dart';
 
@@ -160,6 +161,7 @@ class _DiscussionListPageState extends ConsumerState<DiscussionListPage> {
       appBar: AppBar(
         automaticallyImplyLeading: !isTwoPane,
         title: Text(l10n.routeDiscussions),
+        actions: [RefreshButton(onRefresh: _handleRefresh)],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => unawaited(_openNewDiscussion()),
@@ -180,7 +182,7 @@ class _DiscussionListPageState extends ConsumerState<DiscussionListPage> {
               : firstPage.next;
           final now = DateTime.now();
 
-          return RefreshIndicator(
+          return PlatformRefresh(
             onRefresh: _handleRefresh,
             child: topics.isEmpty && nextCursor == null
                 ? LayoutBuilder(
@@ -474,8 +476,9 @@ String _localizedDiscussionError(AppLocalizations l10n, Object error) {
   return switch (error) {
     NeedsLoginException() => l10n.errorNeedsLogin,
     OfflineException() => l10n.errorOffline,
-    ServerRejectedException(:final statusCode) =>
-      l10n.errorServerRejected(statusCode),
+    ServerRejectedException(:final statusCode) => l10n.errorServerRejected(
+      statusCode,
+    ),
     ServiceFailureException() => l10n.errorServiceFailure,
     _ => l10n.errorUnknown,
   };
