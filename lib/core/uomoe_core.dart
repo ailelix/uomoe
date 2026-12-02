@@ -12,6 +12,8 @@ import 'canvas/canvas_client.dart';
 import 'canvas/canvas_http.dart';
 import 'common/error_mapping.dart';
 import 'common/service.dart';
+import 'lecture_video/lecture_video_api.dart';
+import 'lecture_video/lecture_video_id.dart';
 import 'resource_booker/rb_client.dart';
 import 'resource_booker/rb_http.dart';
 import 'storage/core_storage.dart';
@@ -47,6 +49,10 @@ export 'canvas/models/user.dart';
 export 'common/errors.dart';
 export 'common/paged.dart';
 export 'common/service.dart';
+export 'lecture_video/embed_page_parser.dart' show parseEmbedPage;
+export 'lecture_video/lecture_video_api.dart' show LectureVideoApi;
+export 'lecture_video/lecture_video_id.dart' show lectureVideoIdOf;
+export 'lecture_video/lecture_video_models.dart';
 export 'resource_booker/models/booking.dart' hide europeLondonOffsetAt;
 export 'resource_booker/models/booking_form.dart';
 export 'resource_booker/models/booking_type.dart';
@@ -65,6 +71,7 @@ class UomoeCore {
     required this.resourceBookerAuth,
     required this.canvas,
     required this.resourceBooker,
+    required this.lectureVideos,
     required this.downloads,
   });
 
@@ -72,6 +79,7 @@ class UomoeCore {
   final RbAuth resourceBookerAuth;
   final CanvasClient canvas;
   final RbClient resourceBooker;
+  final LectureVideoApi lectureVideos;
   final DownloadStore downloads;
 
   static Future<UomoeCore> create({
@@ -140,6 +148,15 @@ class UomoeCore {
       RbHttp(dio: rbDio, config: rbAuth.config),
     );
 
+    final lectureVideoDio = Dio(
+      BaseOptions(
+        baseUrl: 'https://$lectureVideoHost',
+        followRedirects: false,
+        validateStatus: (s) => s != null && s >= 200 && s < 400,
+      ),
+    )..interceptors.add(ErrorMappingInterceptor(Service.canvas));
+    final lectureVideos = LectureVideoApi(lectureVideoDio);
+
     await Future.wait([
       canvasAuth.restore(),
       rbAuth.restore(),
@@ -150,6 +167,7 @@ class UomoeCore {
       resourceBookerAuth: rbAuth,
       canvas: canvas,
       resourceBooker: resourceBooker,
+      lectureVideos: lectureVideos,
       downloads: storage.downloads,
     );
   }

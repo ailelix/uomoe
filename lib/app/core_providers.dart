@@ -27,6 +27,11 @@ final downloadStoreProvider = Provider<DownloadStore>(
   (ref) => ref.watch(uomoeCoreProvider).downloads,
 );
 
+/// Provides [LectureVideoApi] from [uomoeCoreProvider].
+final lectureVideoApiProvider = Provider<LectureVideoApi>(
+  (ref) => ref.watch(uomoeCoreProvider).lectureVideos,
+);
+
 /// Stream of Canvas [SessionState], seeded immediately with the current state
 /// before forwarding subsequent transitions from `canvasAuth.states`.
 final canvasSessionProvider = StreamProvider<SessionState>((ref) {
