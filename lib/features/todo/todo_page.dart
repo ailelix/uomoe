@@ -522,7 +522,7 @@ class _TodoGroupHeader extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                collapsed ? Icons.expand_more : Icons.expand_less,
+                collapsed ? Icons.chevron_right : Icons.expand_more,
                 size: 20,
                 color: color,
               ),
