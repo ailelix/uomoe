@@ -474,6 +474,43 @@ void main() {
         ModuleExternalBrowser(portalUrl),
       );
     });
+
+    test('routes ExternalTool Studio embeds to /studio/:courseId/:mediaId and keeps non-Studio ExternalTool in CanvasWeb',
+        () {
+      const mediaId = '5e05fb7d-a94a-4b78-a6d6-c874adef298b-14107';
+      expect(
+        targetForModuleItem(
+          _item(
+            id: 11,
+            type: 'ExternalTool',
+            externalUrl: Uri.parse(
+              'https://uom.instructuremedia.com/lti/launch?custom_arc_launch_type=bare_embed&custom_arc_media_id=$mediaId&custom_arc_start_at=0',
+            ),
+            htmlUrl: Uri.parse(
+              'https://canvas.manchester.ac.uk/courses/86639/modules/items/11',
+            ),
+          ),
+          courseId: 86639,
+        ),
+        const ModuleNativeRoute('/studio/86639/$mediaId'),
+      );
+
+      final nonStudioHtml = Uri.parse(
+        'https://canvas.manchester.ac.uk/courses/86639/modules/items/12',
+      );
+      expect(
+        targetForModuleItem(
+          _item(
+            id: 12,
+            type: 'ExternalTool',
+            externalUrl: Uri.parse('https://example.com/lti/tool'),
+            htmlUrl: nonStudioHtml,
+          ),
+          courseId: 86639,
+        ),
+        ModuleCanvasWeb(nonStudioHtml),
+      );
+    });
   });
 
   group('sortPagesWithFrontPageFirst and announcement helpers', () {

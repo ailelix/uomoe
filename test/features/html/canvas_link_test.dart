@@ -237,6 +237,35 @@ void main() {
       });
     });
 
+    group('Canvas Studio links', () {
+      const mediaId = '5e05fb7d-a94a-4b78-a6d6-c874adef298b-14107';
+
+      test('maps Canvas Studio retrieve URL to /studio/:courseId/:mediaId', () {
+        final retrieveUrl = Uri.parse(
+          'https://canvas.manchester.ac.uk/courses/86631/external_tools/retrieve?display=borderless&url=https%3A%2F%2Fuom.instructuremedia.com%2Flti%2Flaunch%3Fcustom_arc_launch_type%3Dbare_embed%26custom_arc_media_id%3D5e05fb7d-a94a-4b78-a6d6-c874adef298b-14107%26custom_arc_start_at%3D0',
+        );
+        expect(
+          linkTargetFor(retrieveUrl),
+          const AppRoute('/studio/86631/$mediaId'),
+        );
+
+        final withStartAt = Uri.parse(
+          'https://canvas.manchester.ac.uk/courses/86631/external_tools/retrieve?display=borderless&url=https%3A%2F%2Fuom.instructuremedia.com%2Flti%2Flaunch%3Fcustom_arc_media_id%3D$mediaId%26custom_arc_start_at%3D95',
+        );
+        expect(
+          linkTargetFor(withStartAt),
+          const AppRoute('/studio/86631/$mediaId?t=95'),
+        );
+      });
+
+      test('keeps non-Studio retrieve URLs in CanvasWeb', () {
+        final otherRetrieve = Uri.parse(
+          'https://canvas.manchester.ac.uk/courses/86631/external_tools/retrieve?display=borderless&url=https%3A%2F%2Fexample.com%2Ftool',
+        );
+        expect(linkTargetFor(otherRetrieve), CanvasWeb(otherRetrieve));
+      });
+    });
+
     group('Ignored / unsafe schemes (Review Focus 3)', () {
       test('ignores javascript: URLs', () {
         expect(

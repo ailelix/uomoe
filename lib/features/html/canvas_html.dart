@@ -11,6 +11,7 @@ import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/html/style_filter.dart';
 import 'package:uomoe/features/video/lecture_video_card.dart';
+import 'package:uomoe/features/video/studio_video_card.dart';
 
 /// Provides the current Canvas OAuth access token for authenticated Canvas
 /// resources embedded in HTML (such as inline images), or `null` when signed
@@ -177,6 +178,17 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
       final videoId = lectureVideoIdOf(resolvedUri);
       if (videoId != null) {
         return LectureVideoCard(videoId: videoId);
+      }
+      final studioEmbed = studioEmbedOf(resolvedUri);
+      if (studioEmbed != null) {
+        final courseId = studioEmbed.courseId ?? widget.courseId;
+        if (courseId != null) {
+          return StudioVideoCard(
+            courseId: courseId,
+            mediaId: studioEmbed.mediaId,
+            startAt: studioEmbed.startAt,
+          );
+        }
       }
     }
 

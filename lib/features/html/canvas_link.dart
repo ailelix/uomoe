@@ -1,4 +1,5 @@
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/video/video_source.dart';
 
 /// Default Canvas hostname for The University of Manchester.
 const String defaultCanvasHost = 'canvas.manchester.ac.uk';
@@ -113,6 +114,17 @@ LinkTarget linkTargetFor(
   final videoId = lectureVideoIdOf(url);
   if (videoId != null) {
     return AppRoute('/video/$videoId');
+  }
+
+  final studioEmbed = studioEmbedOf(url);
+  if (studioEmbed != null && studioEmbed.courseId != null) {
+    return AppRoute(
+      StudioSource(
+        courseId: studioEmbed.courseId!,
+        mediaId: studioEmbed.mediaId,
+        startAt: studioEmbed.startAt,
+      ).route,
+    );
   }
 
   if (url.host.toLowerCase() != canvasHost.toLowerCase()) {

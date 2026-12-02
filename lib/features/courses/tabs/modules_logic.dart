@@ -1,5 +1,6 @@
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
+import 'package:uomoe/features/video/video_source.dart';
 
 /// Visual completion / lock state of a [ModuleItem] (spec §6.5.1).
 enum ModuleItemState {
@@ -260,6 +261,19 @@ ModuleItemTarget targetForModuleItem(
       return _webFallback(item.htmlUrl);
 
     case 'externaltool':
+      final url = _resolveHttpUri(item.externalUrl ?? item.htmlUrl);
+      if (url != null) {
+        final embed = studioEmbedOf(url);
+        if (embed != null) {
+          return ModuleNativeRoute(
+            StudioSource(
+              courseId: embed.courseId ?? courseId,
+              mediaId: embed.mediaId,
+              startAt: embed.startAt,
+            ).route,
+          );
+        }
+      }
       return _webFallback(item.htmlUrl ?? item.externalUrl);
 
     case 'externalurl':

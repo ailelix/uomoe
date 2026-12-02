@@ -459,7 +459,8 @@ String? _requirementLabel(
 
 IconData _iconForItem(ModuleItem item, ModuleItemTarget target) {
   final normalized = item.type.trim().toLowerCase();
-  if (normalized == 'externalurl' && target is ModuleNativeRoute) {
+  if ((normalized == 'externalurl' || normalized == 'externaltool') &&
+      target is ModuleNativeRoute) {
     return Icons.play_circle_outline;
   }
   return switch (normalized) {
