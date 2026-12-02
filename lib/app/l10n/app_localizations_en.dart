@@ -386,6 +386,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todoGroupLater => 'Later';
 
   @override
+  String todoGroupWithCount(String group, int count) {
+    return '$group · $count';
+  }
+
+  @override
   String get todoMarkedComplete => 'Completed';
 
   @override

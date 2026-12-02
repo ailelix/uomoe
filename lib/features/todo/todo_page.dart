@@ -30,6 +30,18 @@ class _TodoPageState extends ConsumerState<TodoPage> {
   String? _openingItemKey;
   final Map<String, PlannerOverride> _pendingDismissOverrides = {};
 
+  /// Groups whose items are hidden. Overdue starts collapsed; state is
+  /// intentionally in-memory only.
+  final Set<TodoGroup> _collapsedGroups = {TodoGroup.overdue};
+
+  void _toggleGroup(TodoGroup group) {
+    setState(() {
+      if (!_collapsedGroups.add(group)) {
+        _collapsedGroups.remove(group);
+      }
+    });
+  }
+
   Future<void> _handleSignInAgain() async {
     try {
       await ref.read(canvasAuthProvider).login();
@@ -328,9 +340,11 @@ class _TodoPageState extends ConsumerState<TodoPage> {
     required bool showCompleted,
   }) {
     final l10n = AppLocalizations.of(context)!;
+    final counts = {for (final (group, items) in groups) group: items.length};
     final rows = <_TodoListEntry>[];
     for (final (group, groupItems) in groups) {
       rows.add(_GroupHeaderEntry(group));
+      if (_collapsedGroups.contains(group)) continue;
       for (final item in groupItems) {
         rows.add(_TodoItemEntry(group, item));
       }
@@ -346,6 +360,9 @@ class _TodoPageState extends ConsumerState<TodoPage> {
           _GroupHeaderEntry(:final group) => _TodoGroupHeader(
             title: _groupLabel(l10n, group),
             isOverdue: group == TodoGroup.overdue,
+            count: counts[group] ?? 0,
+            collapsed: _collapsedGroups.contains(group),
+            onToggle: () => _toggleGroup(group),
           ),
           _TodoItemEntry(:final group, :final item) => _buildTodoRow(
             context,
@@ -472,21 +489,52 @@ final class _TodoItemEntry extends _TodoListEntry {
 }
 
 class _TodoGroupHeader extends StatelessWidget {
-  const _TodoGroupHeader({required this.title, required this.isOverdue});
+  const _TodoGroupHeader({
+    required this.title,
+    required this.isOverdue,
+    required this.count,
+    required this.collapsed,
+    required this.onToggle,
+  });
 
   final String title;
   final bool isOverdue;
+  final int count;
+  final bool collapsed;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        title,
-        style: theme.textTheme.labelLarge?.copyWith(
-          color: isOverdue ? colorScheme.error : colorScheme.primary,
+    final color = isOverdue ? colorScheme.error : colorScheme.primary;
+    final label = collapsed
+        ? AppLocalizations.of(context)!.todoGroupWithCount(title, count)
+        : title;
+
+    return Semantics(
+      button: true,
+      expanded: !collapsed,
+      child: InkWell(
+        onTap: onToggle,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 16, 4),
+          child: Row(
+            children: [
+              Icon(
+                collapsed ? Icons.expand_more : Icons.expand_less,
+                size: 20,
+                color: color,
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

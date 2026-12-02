@@ -771,6 +771,12 @@ abstract class AppLocalizations {
   /// **'Later'**
   String get todoGroupLater;
 
+  /// Collapsed todo group header with the number of hidden items.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} · {count}'**
+  String todoGroupWithCount(String group, int count);
+
   /// No description provided for @todoMarkedComplete.
   ///
   /// In en, this message translates to:

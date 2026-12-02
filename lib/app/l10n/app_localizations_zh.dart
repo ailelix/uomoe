@@ -359,6 +359,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todoGroupLater => '更晚';
 
   @override
+  String todoGroupWithCount(String group, int count) {
+    return '$group · $count';
+  }
+
+  @override
   String get todoMarkedComplete => '已完成';
 
   @override

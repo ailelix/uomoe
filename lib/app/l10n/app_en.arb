@@ -147,6 +147,18 @@
   "todoGroupTomorrow": "Tomorrow",
   "todoGroupThisWeek": "This week",
   "todoGroupLater": "Later",
+  "todoGroupWithCount": "{group} · {count}",
+  "@todoGroupWithCount": {
+    "description": "Collapsed todo group header with the number of hidden items.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "todoMarkedComplete": "Completed",
   "todoMarkedIncomplete": "Marked incomplete",
   "todoUndo": "Undo",
