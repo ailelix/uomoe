@@ -7,6 +7,7 @@ import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
+import 'package:uomoe/features/video/video_routes.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Opens a resolved [LinkTarget] in the appropriate destination:
@@ -28,7 +29,14 @@ Future<void> openLinkTarget(
       return;
 
     case AppRoute(:final location):
-      unawaited(context.push(location));
+      unawaited(
+        context.push(
+          branchAwareVideoLocation(
+            location,
+            branchRoot: videoBranchRootOf(context),
+          ),
+        ),
+      );
       return;
 
     case CanvasWeb(:final url):

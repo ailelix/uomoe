@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/video/video_routes.dart';
+import 'package:uomoe/features/video/video_source.dart';
 
 /// Fetches and caches [LectureVideoInfo] for a recording's [videoId].
 final lectureVideoInfoProvider =
@@ -44,7 +46,14 @@ class LectureVideoCard extends ConsumerWidget {
         child: Card.outlined(
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => unawaited(context.push('/video/$videoId')),
+            onTap: () => unawaited(
+              context.push(
+                videoLocation(
+                  LectureSource(videoId),
+                  branchRoot: videoBranchRootOf(context),
+                ),
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,

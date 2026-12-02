@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 
+import 'video_routes.dart';
 import 'video_source.dart';
 
 /// Rich-text embed card for a Canvas Studio video. Does not make any network
@@ -25,11 +26,10 @@ class StudioVideoCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final route = StudioSource(
-      courseId: courseId,
-      mediaId: mediaId,
-      startAt: startAt,
-    ).route;
+    final route = videoLocation(
+      StudioSource(courseId: courseId, mediaId: mediaId, startAt: startAt),
+      branchRoot: videoBranchRootOf(context),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),

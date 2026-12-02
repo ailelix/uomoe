@@ -456,7 +456,7 @@ void main() {
           ),
           courseId: 5,
         ),
-        const ModuleNativeRoute('/video/$videoId'),
+        const ModuleNativeRoute('/courses/video/$videoId'),
       );
 
       final portalUrl = Uri.parse(
@@ -492,7 +492,7 @@ void main() {
           ),
           courseId: 86639,
         ),
-        const ModuleNativeRoute('/studio/86639/$mediaId'),
+        const ModuleNativeRoute('/courses/studio/86639/$mediaId'),
       );
 
       final nonStudioHtml = Uri.parse(

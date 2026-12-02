@@ -16,15 +16,27 @@ import 'fullscreen.dart';
 import 'player_controls.dart';
 import 'player_logic.dart';
 import 'video_downloads.dart';
+import 'video_fullscreen.dart';
 import 'video_prefs.dart';
 import 'video_source.dart';
 
 /// Native video player page for lecture recordings, Canvas Studio embeds, and
 /// locally downloaded videos.
 class VideoPlayerPage extends ConsumerStatefulWidget {
-  const VideoPlayerPage({super.key, required this.source});
+  const VideoPlayerPage({
+    super.key,
+    required this.source,
+    this.courseId,
+    this.moduleItemId,
+  });
 
   final VideoSource? source;
+
+  /// Course that owns the video, when opened from course content.
+  final int? courseId;
+
+  /// Module item that linked here, used for Previous/Next navigation.
+  final int? moduleItemId;
 
   @override
   ConsumerState<VideoPlayerPage> createState() => _VideoPlayerPageState();
@@ -93,6 +105,9 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     });
 
     unawaited(_loadVideo());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
   }
 
   @override
@@ -107,6 +122,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     }
     _focusNode.dispose();
     _downloadButtonFocusNode.dispose();
+    ref.read(videoFullscreenProvider.notifier).set(false);
     if (_isFullscreen) {
       unawaited(setAppFullscreen(false));
     }
@@ -441,6 +457,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   Future<void> _setFullscreen(bool on) async {
     if (_isFullscreen == on) return;
     setState(() => _isFullscreen = on);
+    ref.read(videoFullscreenProvider.notifier).set(on);
     await setAppFullscreen(on);
     _showControlsAndRestartTimer();
   }
@@ -539,7 +556,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
           child: CircularProgressIndicator(
             value: progress > 0 ? progress : null,
             strokeWidth: 2.5,
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
       );
@@ -574,88 +591,94 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       autofocus: true,
       onKeyEvent: _handleKeyEvent,
       child: Scaffold(
-        backgroundColor: Colors.black,
         appBar: _isFullscreen
             ? null
             : AppBar(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
-                title: Text(title),
+                title: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 actions: [?downloadAction],
               ),
-        body: _buildBody(l10n, source),
+        body: _isFullscreen
+            ? _buildFullscreenBody(l10n, source)
+            : _buildEmbeddedBody(l10n, source, title),
       ),
     );
   }
 
-  Widget _buildBody(AppLocalizations l10n, VideoSource? source) {
-    if (_loading) {
-      return const Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      );
-    }
+  Widget _buildEmbeddedBody(
+    AppLocalizations l10n,
+    VideoSource? source,
+    String title,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final subtitle = source is StudioSource
+        ? l10n.studioVideo
+        : l10n.lectureRecording;
 
-    if (_hasError || _controller == null || source == null) {
-      final LinkTarget? browserTarget = switch (source) {
-        LectureSource(:final videoId) => ExternalBrowser(
-          Uri.parse('https://video.manchester.ac.uk/embedded/$videoId'),
-        ),
-        StudioSource(:final courseId, :final mediaId) => CanvasWeb(
-          studioWebUrl(courseId, mediaId),
-        ),
-        null => null,
-      };
-
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                color: Colors.white70,
-                size: 48,
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1280),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: _buildVideoSurface(l10n, source),
+                ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.videoLoadFailed,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
-                textAlign: TextAlign.center,
-              ),
-              if (source != null) ...[
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
+            ),
+          ),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1280),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FilledButton(
-                      onPressed: () {
-                        _retried = false;
-                        _wantsToPlay = true;
-                        unawaited(_loadVideo());
-                        _focusNode.requestFocus();
-                      },
-                      child: Text(l10n.videoRetry),
-                    ),
-                    if (browserTarget != null)
-                      OutlinedButton(
-                        onPressed: () {
-                          unawaited(openLinkTarget(context, ref, browserTarget));
-                        },
-                        child: Text(l10n.videoOpenInBrowser),
+                    Text(title, style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
+                    ),
                   ],
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFullscreenBody(AppLocalizations l10n, VideoSource? source) {
+    return ColoredBox(
+      color: Colors.black,
+      child: SizedBox.expand(child: _buildVideoSurface(l10n, source)),
+    );
+  }
+
+  Widget _buildVideoSurface(AppLocalizations l10n, VideoSource? source) {
+    final controller = _controller;
+    final showVideo =
+        !_loading && !_hasError && controller != null && source != null;
+    if (!showVideo) {
+      return ColoredBox(
+        color: Colors.black,
+        child: _buildStatusSurface(l10n, source),
       );
     }
 
-    final controller = _controller!;
     final value = controller.value;
     final aspectRatio = value.aspectRatio > 0 ? value.aspectRatio : 16 / 9;
     final showControls = _controlsVisible || !value.isPlaying;
@@ -665,97 +688,163 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
 
     return MouseRegion(
       onHover: (_) => _showControlsAndRestartTimer(),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Center(
-            child: AspectRatio(
-              aspectRatio: aspectRatio,
-              child: VideoPlayer(controller),
+      child: ColoredBox(
+        color: Colors.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: AspectRatio(
+                aspectRatio: aspectRatio,
+                child: VideoPlayer(controller),
+              ),
             ),
-          ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTapDown: (details) => _lastTapKind = details.kind,
-                onTap: () {
-                  if (_lastTapKind == PointerDeviceKind.mouse) {
-                    unawaited(_togglePlay());
-                  } else {
-                    _toggleControlsFromTouch();
-                  }
-                },
-                onDoubleTapDown: (details) {
-                  _lastDoubleTapKind = details.kind;
-                  _lastDoubleTapPosition = details.localPosition;
-                },
-                onDoubleTap: () {
-                  if (_lastDoubleTapKind == PointerDeviceKind.mouse) return;
-                  final delta =
-                      _lastDoubleTapPosition.dx < constraints.maxWidth / 2
-                          ? -buttonSeekStep
-                          : buttonSeekStep;
-                  unawaited(_seekBy(delta));
-                },
-              );
-            },
-          ),
-          if (showCaption)
-            Positioned(
-              left: 24,
-              right: 24,
-              bottom: showControls ? 112 : 24,
-              child: IgnorePointer(
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0x99000000),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      captionText,
-                      textAlign: TextAlign.center,
-                      textScaler: MediaQuery.textScalerOf(context),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTapDown: (details) => _lastTapKind = details.kind,
+                  onTap: () {
+                    if (_lastTapKind == PointerDeviceKind.mouse) {
+                      unawaited(_togglePlay());
+                    } else {
+                      _toggleControlsFromTouch();
+                    }
+                  },
+                  onDoubleTapDown: (details) {
+                    _lastDoubleTapKind = details.kind;
+                    _lastDoubleTapPosition = details.localPosition;
+                  },
+                  onDoubleTap: () {
+                    if (_lastDoubleTapKind == PointerDeviceKind.mouse) return;
+                    final delta =
+                        _lastDoubleTapPosition.dx < constraints.maxWidth / 2
+                            ? -buttonSeekStep
+                            : buttonSeekStep;
+                    unawaited(_seekBy(delta));
+                  },
+                );
+              },
+            ),
+            if (showCaption)
+              Positioned(
+                left: 24,
+                right: 24,
+                bottom: showControls ? 112 : 24,
+                child: IgnorePointer(
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0x99000000),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        captionText,
+                        textAlign: TextAlign.center,
+                        textScaler: MediaQuery.textScalerOf(context),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: PlayerControls(
+                value: value,
+                visible: showControls,
+                showVolume: isDesktopVideoPlatform,
+                volume: _volume,
+                speed: _speed,
+                captionsAvailable: _captionsAvailable,
+                captionsEnabled: _captionsEnabled,
+                isFullscreen: _isFullscreen,
+                onTogglePlay: () => unawaited(_togglePlay()),
+                onSeekTo: (target) => unawaited(_seekTo(target)),
+                onSeekBy: (delta) => unawaited(_seekBy(delta)),
+                onVolumeChanged: (v) => unawaited(_setVolume(v)),
+                onToggleMute: () => unawaited(_toggleMute()),
+                onSpeedChanged: (s) => unawaited(_setSpeed(s)),
+                onToggleCaptions: () => unawaited(_toggleCaptions()),
+                onToggleFullscreen: () =>
+                    unawaited(_setFullscreen(!_isFullscreen)),
+                onUserInteraction: _showControlsAndRestartTimer,
+                onRestoreFocus: () => _focusNode.requestFocus(),
+              ),
             ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: PlayerControls(
-              value: value,
-              visible: showControls,
-              showVolume: isDesktopVideoPlatform,
-              volume: _volume,
-              speed: _speed,
-              captionsAvailable: _captionsAvailable,
-              captionsEnabled: _captionsEnabled,
-              isFullscreen: _isFullscreen,
-              onTogglePlay: () => unawaited(_togglePlay()),
-              onSeekTo: (target) => unawaited(_seekTo(target)),
-              onSeekBy: (delta) => unawaited(_seekBy(delta)),
-              onVolumeChanged: (v) => unawaited(_setVolume(v)),
-              onToggleMute: () => unawaited(_toggleMute()),
-              onSpeedChanged: (s) => unawaited(_setSpeed(s)),
-              onToggleCaptions: () => unawaited(_toggleCaptions()),
-              onToggleFullscreen: () => unawaited(_setFullscreen(!_isFullscreen)),
-              onUserInteraction: _showControlsAndRestartTimer,
-              onRestoreFocus: () => _focusNode.requestFocus(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusSurface(AppLocalizations l10n, VideoSource? source) {
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
+    }
+
+    final LinkTarget? browserTarget = switch (source) {
+      LectureSource(:final videoId) => ExternalBrowser(
+        Uri.parse('https://video.manchester.ac.uk/embedded/$videoId'),
+      ),
+      StudioSource(:final courseId, :final mediaId) => CanvasWeb(
+        studioWebUrl(courseId, mediaId),
+      ),
+      null => null,
+    };
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white70, size: 48),
+            const SizedBox(height: 16),
+            Text(
+              l10n.videoLoadFailed,
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+              textAlign: TextAlign.center,
             ),
-          ),
-        ],
+            if (source != null) ...[
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton(
+                    onPressed: () {
+                      _retried = false;
+                      _wantsToPlay = true;
+                      unawaited(_loadVideo());
+                      _focusNode.requestFocus();
+                    },
+                    child: Text(l10n.videoRetry),
+                  ),
+                  if (browserTarget != null)
+                    OutlinedButton(
+                      onPressed: () {
+                        unawaited(openLinkTarget(context, ref, browserTarget));
+                      },
+                      child: Text(l10n.videoOpenInBrowser),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

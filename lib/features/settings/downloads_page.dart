@@ -12,6 +12,7 @@ import 'package:uomoe/features/files/files_helpers.dart';
 import 'package:uomoe/features/files/files_providers.dart';
 import 'package:uomoe/features/files/folder_page.dart';
 import 'package:uomoe/features/video/video_downloads.dart';
+import 'package:uomoe/features/video/video_routes.dart';
 import 'package:uomoe/features/video/video_source.dart';
 import 'package:uomoe/shared/state_views.dart';
 
@@ -361,7 +362,12 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                         theme: theme,
                         colorScheme: colorScheme,
                         onTap: () => unawaited(
-                          context.push(validVideos[i].$2.route),
+                          context.push(
+                            videoLocation(
+                              validVideos[i].$2,
+                              branchRoot: videoBranchRootOf(context),
+                            ),
+                          ),
                         ),
                         onDelete: (displayTitle) => unawaited(
                           _confirmDeleteVideo(validVideos[i].$1, displayTitle),

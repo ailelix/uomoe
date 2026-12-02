@@ -217,7 +217,7 @@ void main() {
           linkTargetFor(
             Uri.parse('https://video.manchester.ac.uk/embedded/$videoId'),
           ),
-          const AppRoute('/video/$videoId'),
+          const AppRoute('/courses/video/$videoId'),
         );
         expect(
           linkTargetFor(
@@ -225,7 +225,17 @@ void main() {
               'https://video.manchester.ac.uk/weblounge-files/$videoId',
             ),
           ),
-          const AppRoute('/video/$videoId'),
+          const AppRoute('/courses/video/$videoId'),
+        );
+      });
+
+      test('routes videos into the requesting shell branch', () {
+        expect(
+          linkTargetFor(
+            Uri.parse('https://video.manchester.ac.uk/embedded/$videoId'),
+            videoBranchRoot: '/messages',
+          ),
+          const AppRoute('/messages/video/$videoId'),
         );
       });
 
@@ -246,7 +256,7 @@ void main() {
         );
         expect(
           linkTargetFor(retrieveUrl),
-          const AppRoute('/studio/86631/$mediaId'),
+          const AppRoute('/courses/studio/86631/$mediaId'),
         );
 
         final withStartAt = Uri.parse(
@@ -254,7 +264,7 @@ void main() {
         );
         expect(
           linkTargetFor(withStartAt),
-          const AppRoute('/studio/86631/$mediaId?t=95'),
+          const AppRoute('/courses/studio/86631/$mediaId?t=95'),
         );
       });
 

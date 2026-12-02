@@ -47,6 +47,74 @@ final rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
   (ref) => GlobalKey<NavigatorState>(),
 );
 
+int? _queryInt(GoRouterState state, String name) {
+  final raw = state.uri.queryParameters[name];
+  return raw == null ? null : int.tryParse(raw);
+}
+
+/// Video/studio routes embedded in a shell branch so the navigation rail or
+/// bottom bar stays visible and Back returns to the opening page.
+List<RouteBase> _videoRoutesForBranch(String branchRoot) {
+  return [
+    GoRoute(
+      path: '$branchRoot/video/:videoId',
+      builder: (context, state) {
+        final videoId = state.pathParameters['videoId'] ?? '';
+        return VideoPlayerPage(
+          source: videoId.isEmpty ? null : LectureSource(videoId),
+          courseId: _queryInt(state, 'course_id'),
+          moduleItemId: _queryInt(state, 'module_item_id'),
+        );
+      },
+    ),
+    GoRoute(
+      path: '$branchRoot/studio/:courseId/:mediaId',
+      builder: (context, state) {
+        final courseId = int.tryParse(state.pathParameters['courseId'] ?? '');
+        final mediaId = state.pathParameters['mediaId'] ?? '';
+        if (courseId == null || mediaId.isEmpty) {
+          return const VideoPlayerPage(source: null);
+        }
+        final rawT = state.uri.queryParameters['t'];
+        final startSeconds = rawT == null ? null : int.tryParse(rawT);
+        final startAt = startSeconds != null && startSeconds > 0
+            ? Duration(seconds: startSeconds)
+            : Duration.zero;
+        return VideoPlayerPage(
+          source: StudioSource(
+            courseId: courseId,
+            mediaId: mediaId,
+            startAt: startAt,
+          ),
+          courseId: courseId,
+          moduleItemId: _queryInt(state, 'module_item_id'),
+        );
+      },
+    ),
+  ];
+}
+
+String _legacyVideoRedirect(GoRouterState state) {
+  final videoId = state.pathParameters['videoId'] ?? '';
+  return Uri(
+    path: '/courses/video/$videoId',
+    queryParameters: state.uri.queryParameters.isEmpty
+        ? null
+        : state.uri.queryParameters,
+  ).toString();
+}
+
+String _legacyStudioRedirect(GoRouterState state) {
+  final courseId = state.pathParameters['courseId'] ?? '';
+  final mediaId = state.pathParameters['mediaId'] ?? '';
+  return Uri(
+    path: '/courses/studio/$courseId/$mediaId',
+    queryParameters: state.uri.queryParameters.isEmpty
+        ? null
+        : state.uri.queryParameters,
+  ).toString();
+}
+
 int? _parseCourseId(GoRouterState state) {
   final rawParam = state.pathParameters['cid'];
   if (rawParam != null) {
@@ -110,7 +178,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             AppShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
+            initialLocation: '/todo',
             routes: [
+              ..._videoRoutesForBranch('/todo'),
               GoRoute(
                 path: '/todo',
                 builder: (context, state) => const TodoPage(),
@@ -118,7 +188,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            initialLocation: '/courses',
             routes: [
+              ..._videoRoutesForBranch('/courses'),
               GoRoute(
                 path: '/courses',
                 builder: (context, state) => const CourseListPage(),
@@ -319,7 +391,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            initialLocation: '/messages',
             routes: [
+              ..._videoRoutesForBranch('/messages'),
               ShellRoute(
                 builder: (context, state, child) =>
                     MessagesShell(location: state.uri.path, child: child),
@@ -348,7 +422,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            initialLocation: '/settings',
             routes: [
+              ..._videoRoutesForBranch('/settings'),
               GoRoute(
                 path: '/settings',
                 builder: (context, state) => const SettingsPage(),
@@ -390,36 +466,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      // Legacy top-level paths redirect into the courses branch so existing
+      // deep links and old test targets keep resolving.
       GoRoute(
         path: '/video/:videoId',
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) {
-          final videoId = state.pathParameters['videoId']!;
-          return VideoPlayerPage(source: LectureSource(videoId));
-        },
+        redirect: (context, state) => _legacyVideoRedirect(state),
       ),
       GoRoute(
         path: '/studio/:courseId/:mediaId',
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) {
-          final courseId = int.tryParse(state.pathParameters['courseId'] ?? '');
-          final mediaId = state.pathParameters['mediaId'] ?? '';
-          if (courseId == null || mediaId.isEmpty) {
-            return const VideoPlayerPage(source: null);
-          }
-          final rawT = state.uri.queryParameters['t'];
-          final startSeconds = rawT == null ? null : int.tryParse(rawT);
-          final startAt = startSeconds != null && startSeconds > 0
-              ? Duration(seconds: startSeconds)
-              : Duration.zero;
-          return VideoPlayerPage(
-            source: StudioSource(
-              courseId: courseId,
-              mediaId: mediaId,
-              startAt: startAt,
-            ),
-          );
-        },
+        redirect: (context, state) => _legacyStudioRedirect(state),
       ),
       GoRoute(
         path: '/web',

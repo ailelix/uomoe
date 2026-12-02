@@ -7,7 +7,12 @@ sealed class VideoSource {
 
   String get downloadKey;
   String get progressKey;
-  String get route;
+
+  /// Branch-relative app route, e.g. `video/<id>` or
+  /// `studio/<courseId>/<mediaId>`; combine with a shell branch root via
+  /// `videoLocation`.
+  String get subRoute;
+
   Duration get startAt;
 }
 
@@ -24,7 +29,7 @@ final class LectureSource extends VideoSource {
   String get progressKey => videoId;
 
   @override
-  String get route => '/video/$videoId';
+  String get subRoute => 'video/$videoId';
 
   @override
   Duration get startAt => Duration.zero;
@@ -62,8 +67,8 @@ final class StudioSource extends VideoSource {
   String get progressKey => downloadKey;
 
   @override
-  String get route {
-    final base = '/studio/$courseId/$mediaId';
+  String get subRoute {
+    final base = 'studio/$courseId/$mediaId';
     return startAt > Duration.zero ? '$base?t=${startAt.inSeconds}' : base;
   }
 

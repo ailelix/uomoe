@@ -12,7 +12,7 @@ void main() {
 
       expect(source.downloadKey, 'lecture-$lectureId');
       expect(source.progressKey, lectureId);
-      expect(source.route, '/video/$lectureId');
+      expect(source.subRoute, 'video/$lectureId');
       expect(source.startAt, Duration.zero);
     });
 
@@ -20,7 +20,7 @@ void main() {
       const noStart = StudioSource(courseId: 86631, mediaId: 'abc-1');
       expect(noStart.downloadKey, 'studio-86631-abc-1');
       expect(noStart.progressKey, 'studio-86631-abc-1');
-      expect(noStart.route, '/studio/86631/abc-1');
+      expect(noStart.subRoute, 'studio/86631/abc-1');
       expect(noStart.startAt, Duration.zero);
 
       const withStart = StudioSource(
@@ -28,7 +28,7 @@ void main() {
         mediaId: 'abc-1',
         startAt: Duration(seconds: 95),
       );
-      expect(withStart.route, '/studio/86631/abc-1?t=95');
+      expect(withStart.subRoute, 'studio/86631/abc-1?t=95');
     });
   });
 

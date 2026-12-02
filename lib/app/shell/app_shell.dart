@@ -5,6 +5,7 @@ import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
+import 'package:uomoe/features/video/video_fullscreen.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/window_size.dart';
 
@@ -59,11 +60,17 @@ class _AppShellState extends ConsumerState<AppShell> {
     final l10n = AppLocalizations.of(context)!;
     final windowClass = windowClassFor(MediaQuery.sizeOf(context).width);
     final badgeCount = ref.watch(messagesBadgeCountProvider);
+    final videoFullscreen = ref.watch(videoFullscreenProvider);
     final sessionState = ref
         .watch(canvasSessionProvider)
         .whenOrNull(data: (state) => state);
     final showNeedsLoginBanner =
         sessionState == SessionState.needsInteractiveLogin;
+
+    // The video player fills the window: no rail, bottom bar, or banners.
+    if (videoFullscreen) {
+      return Scaffold(body: widget.navigationShell);
+    }
 
     final body = Column(
       children: [

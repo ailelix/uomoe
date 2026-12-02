@@ -1,5 +1,6 @@
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
+import 'package:uomoe/features/video/video_routes.dart';
 import 'package:uomoe/features/video/video_source.dart';
 
 /// Visual completion / lock state of a [ModuleItem] (spec §6.5.1).
@@ -266,11 +267,14 @@ ModuleItemTarget targetForModuleItem(
         final embed = studioEmbedOf(url);
         if (embed != null) {
           return ModuleNativeRoute(
-            StudioSource(
-              courseId: embed.courseId ?? courseId,
-              mediaId: embed.mediaId,
-              startAt: embed.startAt,
-            ).route,
+            videoLocation(
+              StudioSource(
+                courseId: embed.courseId ?? courseId,
+                mediaId: embed.mediaId,
+                startAt: embed.startAt,
+              ),
+              branchRoot: '/courses',
+            ),
           );
         }
       }
@@ -281,7 +285,9 @@ ModuleItemTarget targetForModuleItem(
       if (url == null) return const ModuleNotTappable();
       final videoId = lectureVideoIdOf(url);
       if (videoId != null) {
-        return ModuleNativeRoute('/video/$videoId');
+        return ModuleNativeRoute(
+          videoLocation(LectureSource(videoId), branchRoot: '/courses'),
+        );
       }
       return ModuleExternalBrowser(url);
 

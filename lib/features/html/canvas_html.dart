@@ -12,6 +12,7 @@ import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/html/style_filter.dart';
 import 'package:uomoe/features/video/lecture_video_card.dart';
 import 'package:uomoe/features/video/studio_video_card.dart';
+import 'package:uomoe/features/video/video_routes.dart';
 
 /// Provides the current Canvas OAuth access token for authenticated Canvas
 /// resources embedded in HTML (such as inline images), or `null` when signed
@@ -83,7 +84,10 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
     if (parsed == null) return true;
 
     final resolved = parsed.hasScheme ? parsed : _baseUrl.resolveUri(parsed);
-    final target = linkTargetFor(resolved);
+    final target = linkTargetFor(
+      resolved,
+      videoBranchRoot: videoBranchRootOf(context),
+    );
     await openLinkTarget(context, ref, target);
     return true;
   }
@@ -170,7 +174,10 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
       final parsed = Uri.tryParse(rawSrc);
       if (parsed != null) {
         resolvedUri = parsed.hasScheme ? parsed : _baseUrl.resolveUri(parsed);
-        target = linkTargetFor(resolvedUri);
+        target = linkTargetFor(
+          resolvedUri,
+          videoBranchRoot: videoBranchRootOf(context),
+        );
       }
     }
 

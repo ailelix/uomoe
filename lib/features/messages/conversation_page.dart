@@ -19,6 +19,7 @@ import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/messages/messages_logic.dart';
 import 'package:uomoe/features/messages/messages_page.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
+import 'package:uomoe/features/video/video_routes.dart';
 import 'package:uomoe/shared/async_value_view.dart';
 import 'package:uomoe/shared/state_views.dart';
 
@@ -256,7 +257,13 @@ class _ConversationPageState extends ConsumerState<ConversationPage> {
     }
     final url = attachment.url;
     if (url != null) {
-      unawaited(openLinkTarget(context, ref, linkTargetFor(url)));
+      unawaited(
+        openLinkTarget(
+          context,
+          ref,
+          linkTargetFor(url, videoBranchRoot: videoBranchRootOf(context)),
+        ),
+      );
     }
   }
 

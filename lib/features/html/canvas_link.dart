@@ -1,4 +1,5 @@
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/video/video_routes.dart';
 import 'package:uomoe/features/video/video_source.dart';
 
 /// Default Canvas hostname for The University of Manchester.
@@ -89,6 +90,7 @@ bool _isNumericId(String segment) => _numericIdPattern.hasMatch(segment);
 LinkTarget linkTargetFor(
   Uri url, {
   String canvasHost = defaultCanvasHost,
+  String videoBranchRoot = '/courses',
 }) {
   if (!url.hasScheme) {
     // Empty or pure fragment-only references (e.g. '' or '#section') are
@@ -113,17 +115,22 @@ LinkTarget linkTargetFor(
 
   final videoId = lectureVideoIdOf(url);
   if (videoId != null) {
-    return AppRoute('/video/$videoId');
+    return AppRoute(
+      videoLocation(LectureSource(videoId), branchRoot: videoBranchRoot),
+    );
   }
 
   final studioEmbed = studioEmbedOf(url);
   if (studioEmbed != null && studioEmbed.courseId != null) {
     return AppRoute(
-      StudioSource(
-        courseId: studioEmbed.courseId!,
-        mediaId: studioEmbed.mediaId,
-        startAt: studioEmbed.startAt,
-      ).route,
+      videoLocation(
+        StudioSource(
+          courseId: studioEmbed.courseId!,
+          mediaId: studioEmbed.mediaId,
+          startAt: studioEmbed.startAt,
+        ),
+        branchRoot: videoBranchRoot,
+      ),
     );
   }
 
