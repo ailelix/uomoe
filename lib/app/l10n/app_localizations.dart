@@ -1713,6 +1713,12 @@ abstract class AppLocalizations {
   /// **'Deleted all downloaded files'**
   String get downloadsDeletedAll;
 
+  /// No description provided for @downloadsVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get downloadsVideos;
+
   /// No description provided for @messagesSegmentInbox.
   ///
   /// In en, this message translates to:
@@ -1959,6 +1965,12 @@ abstract class AppLocalizations {
   /// **'Lecture recording'**
   String get lectureRecording;
 
+  /// No description provided for @studioVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas Studio video'**
+  String get studioVideo;
+
   /// No description provided for @videoOpenInBrowser.
   ///
   /// In en, this message translates to:
@@ -2000,6 +2012,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit full screen'**
   String get videoExitFullscreen;
+
+  /// No description provided for @videoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get videoDownload;
+
+  /// No description provided for @videoCancelDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get videoCancelDownload;
+
+  /// No description provided for @videoDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get videoDownloaded;
+
+  /// No description provided for @videoDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get videoDownloadFailed;
 }
 
 class _AppLocalizationsDelegate

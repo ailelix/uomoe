@@ -36,6 +36,7 @@ import 'package:uomoe/features/settings/manage_courses_page.dart';
 import 'package:uomoe/features/settings/settings_page.dart';
 import 'package:uomoe/features/todo/todo_page.dart';
 import 'package:uomoe/features/video/video_player_page.dart';
+import 'package:uomoe/features/video/video_source.dart';
 import 'package:uomoe/features/webview/web_page.dart';
 
 /// Root navigator key shared between `UomoeCore.create` (for the login browser)
@@ -394,7 +395,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final videoId = state.pathParameters['videoId']!;
-          return VideoPlayerPage(videoId: videoId);
+          return VideoPlayerPage(source: LectureSource(videoId));
+        },
+      ),
+      GoRoute(
+        path: '/studio/:courseId/:mediaId',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final courseId = int.tryParse(state.pathParameters['courseId'] ?? '');
+          final mediaId = state.pathParameters['mediaId'] ?? '';
+          if (courseId == null || mediaId.isEmpty) {
+            return const VideoPlayerPage(source: null);
+          }
+          final rawT = state.uri.queryParameters['t'];
+          final startSeconds = rawT == null ? null : int.tryParse(rawT);
+          final startAt = startSeconds != null && startSeconds > 0
+              ? Duration(seconds: startSeconds)
+              : Duration.zero;
+          return VideoPlayerPage(
+            source: StudioSource(
+              courseId: courseId,
+              mediaId: mediaId,
+              startAt: startAt,
+            ),
+          );
         },
       ),
       GoRoute(

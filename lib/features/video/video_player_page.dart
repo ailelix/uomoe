@@ -3,6 +3,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
@@ -14,13 +15,16 @@ import 'package:video_player/video_player.dart';
 import 'fullscreen.dart';
 import 'player_controls.dart';
 import 'player_logic.dart';
+import 'video_downloads.dart';
 import 'video_prefs.dart';
+import 'video_source.dart';
 
-/// Native lecture video player page at `/video/:videoId`.
+/// Native video player page for lecture recordings, Canvas Studio embeds, and
+/// locally downloaded videos.
 class VideoPlayerPage extends ConsumerStatefulWidget {
-  const VideoPlayerPage({super.key, required this.videoId});
+  const VideoPlayerPage({super.key, required this.source});
 
-  final String videoId;
+  final VideoSource? source;
 
   @override
   ConsumerState<VideoPlayerPage> createState() => _VideoPlayerPageState();
@@ -31,11 +35,16 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   static const _progressSaveInterval = Duration(seconds: 5);
 
   late final FocusNode _focusNode;
-  late final LectureVideoApi _api;
+  late final FocusNode _downloadButtonFocusNode;
+  late final LectureVideoApi _lectureApi;
+  late final CanvasStudioApi _studioApi;
+  late final VideoDownloadStore _videoDownloads;
   late final VideoPrefs _prefs;
 
   VideoPlayerController? _controller;
-  LectureVideo? _video;
+  String _title = '';
+  Future<String> Function()? _loadCaptionsText;
+  bool _isLocal = false;
   bool _loading = true;
   bool _hasError = false;
   bool _retried = false;
@@ -64,7 +73,10 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   void initState() {
     super.initState();
     _focusNode = FocusNode();
-    _api = ref.read(lectureVideoApiProvider);
+    _downloadButtonFocusNode = FocusNode(canRequestFocus: false);
+    _lectureApi = ref.read(lectureVideoApiProvider);
+    _studioApi = ref.read(canvasStudioApiProvider);
+    _videoDownloads = ref.read(videoDownloadStoreProvider);
     _prefs = ref.read(videoPrefsProvider);
     _speed = _prefs.speed;
     _captionsEnabled = _prefs.captions;
@@ -94,6 +106,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       unawaited(controller.dispose());
     }
     _focusNode.dispose();
+    _downloadButtonFocusNode.dispose();
     if (_isFullscreen) {
       unawaited(setAppFullscreen(false));
     }
@@ -108,19 +121,79 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       await oldController.dispose();
     }
 
+    final source = widget.source;
+    if (source == null) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _hasError = true;
+      });
+      return;
+    }
+
     if (!mounted) return;
     setState(() {
       _loading = true;
       _hasError = false;
       _reResolving = false;
       _captionsLoaded = false;
+      _isLocal = false;
+      _loadCaptionsText = null;
     });
 
     try {
-      final video = await _api.resolve(widget.videoId);
+      final local = await _videoDownloads.find(source.downloadKey);
       if (!mounted) return;
 
-      final controller = VideoPlayerController.networkUrl(video.streamUrl);
+      final String title;
+      final VideoPlayerController controller;
+      final Future<String> Function()? loadCaptions;
+      final bool isLocal;
+
+      if (local != null) {
+        isLocal = true;
+        title = local.title;
+        controller = VideoPlayerController.file(local.video);
+        final captionsFile = local.captions;
+        loadCaptions =
+            captionsFile == null ? null : () => captionsFile.readAsString();
+      } else {
+        isLocal = false;
+        switch (source) {
+          case LectureSource(:final videoId):
+            final video = await _lectureApi.resolve(videoId);
+            if (!mounted) return;
+            title = video.title;
+            controller = VideoPlayerController.networkUrl(video.streamUrl);
+            final captionsUrl = video.captionsUrl;
+            loadCaptions = captionsUrl == null
+                ? null
+                : () => _lectureApi.captions(captionsUrl);
+
+          case StudioSource(:final courseId, :final mediaId):
+            final video = await _studioApi.resolve(courseId, mediaId);
+            if (!mounted) return;
+            if (video.locked) {
+              await openLinkTarget(
+                context,
+                ref,
+                CanvasWeb(studioWebUrl(courseId, mediaId)),
+              );
+              if (mounted) {
+                context.pop();
+              }
+              return;
+            }
+            title = video.title;
+            controller = VideoPlayerController.networkUrl(video.streamUrl);
+            final captionsUrl = video.captionsUrl;
+            loadCaptions = captionsUrl == null
+                ? null
+                : () => _studioApi.captionsVtt(captionsUrl);
+        }
+      }
+
+      _isLocal = isLocal;
       await controller.initialize();
       if (!mounted) {
         await controller.dispose();
@@ -132,16 +205,16 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
         await controller.setVolume(_volume);
       }
 
-      final seekPos = _pendingSeekPosition ?? _initialResumePosition(controller);
+      final seekPos =
+          _pendingSeekPosition ?? _initialResumePosition(controller, source);
       _pendingSeekPosition = null;
       if (seekPos != null) {
         await controller.seekTo(seekPos);
       }
 
-      final captionsUrl = video.captionsUrl;
-      var captionsAvailable = captionsUrl != null;
-      if (captionsAvailable && _captionsEnabled) {
-        captionsAvailable = await _applyCaptions(controller, captionsUrl);
+      var captionsAvailable = loadCaptions != null;
+      if (loadCaptions != null && _captionsEnabled) {
+        captionsAvailable = await _applyCaptions(controller, loadCaptions);
       }
 
       controller.addListener(_onControllerChanged);
@@ -156,7 +229,8 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       }
 
       setState(() {
-        _video = video;
+        _title = title;
+        _loadCaptionsText = loadCaptions;
         _controller = controller;
         _captionsAvailable = captionsAvailable;
         _loading = false;
@@ -169,21 +243,32 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     }
   }
 
-  Duration? _initialResumePosition(VideoPlayerController controller) {
-    final saved = _prefs.progress(widget.videoId);
-    if (saved == null) return null;
-    return resumePosition(
-      saved: saved.position,
-      duration: controller.value.duration,
-    );
+  Duration? _initialResumePosition(
+    VideoPlayerController controller,
+    VideoSource source,
+  ) {
+    final saved = _prefs.progress(source.progressKey);
+    if (saved != null) {
+      return resumePosition(
+        saved: saved.position,
+        duration: controller.value.duration,
+      );
+    }
+    final duration = controller.value.duration;
+    if (source.startAt > Duration.zero &&
+        duration > Duration.zero &&
+        source.startAt < duration) {
+      return source.startAt;
+    }
+    return null;
   }
 
   Future<bool> _applyCaptions(
     VideoPlayerController controller,
-    Uri captionsUrl,
+    Future<String> Function() loadCaptions,
   ) async {
     try {
-      final vttText = await _api.captions(captionsUrl);
+      final vttText = await loadCaptions();
       if (!mounted) return false;
       await controller.setClosedCaptionFile(
         Future.value(WebVTTCaptionFile(vttText)),
@@ -218,7 +303,9 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   }
 
   Future<void> _handleFailure() async {
-    if (shouldReResolve(alreadyRetried: _retried)) {
+    if (!_isLocal &&
+        widget.source != null &&
+        shouldReResolve(alreadyRetried: _retried)) {
       _retried = true;
       await _loadVideo();
       return;
@@ -231,16 +318,17 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   }
 
   void _saveProgress() {
+    final source = widget.source;
     final controller = _controller;
-    if (controller == null) return;
+    if (source == null || controller == null) return;
     final value = controller.value;
     if (!value.isInitialized || value.duration <= Duration.zero) return;
 
     if (isFinished(position: value.position, duration: value.duration)) {
-      unawaited(_prefs.clearProgress(widget.videoId));
+      unawaited(_prefs.clearProgress(source.progressKey));
     } else {
       unawaited(
-        _prefs.saveProgress(widget.videoId, value.position, value.duration),
+        _prefs.saveProgress(source.progressKey, value.position, value.duration),
       );
     }
   }
@@ -332,15 +420,15 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   Future<void> _toggleCaptions() async {
     if (!_captionsAvailable) return;
     final controller = _controller;
-    final captionsUrl = _video?.captionsUrl;
-    if (controller == null || captionsUrl == null) return;
+    final loadCaptions = _loadCaptionsText;
+    if (controller == null || loadCaptions == null) return;
 
     final next = !_captionsEnabled;
     setState(() => _captionsEnabled = next);
     await _prefs.setCaptions(next);
 
     if (next && !_captionsLoaded) {
-      final ok = await _applyCaptions(controller, captionsUrl);
+      final ok = await _applyCaptions(controller, loadCaptions);
       if (!ok && mounted) {
         setState(() {
           _captionsAvailable = false;
@@ -355,6 +443,22 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     setState(() => _isFullscreen = on);
     await setAppFullscreen(on);
     _showControlsAndRestartTimer();
+  }
+
+  Future<void> _startDownload(
+    VideoSource source,
+    String title,
+    AppLocalizations l10n,
+  ) async {
+    try {
+      await ref.read(videoDownloadsProvider.notifier).start(source, title);
+    } catch (_) {
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.videoDownloadFailed)));
+    }
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -400,12 +504,70 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     }
   }
 
+  Widget? _buildDownloadAction(
+    AppLocalizations l10n,
+    VideoSource? source,
+    String title,
+  ) {
+    if (source == null) return null;
+
+    final progress = ref.watch(videoDownloadsProvider)[source.downloadKey];
+    final downloadedList = ref.watch(downloadedVideosProvider).asData?.value;
+    final isDownloaded = _isLocal ||
+        (downloadedList?.any((v) => v.key == source.downloadKey) ?? false);
+
+    if (isDownloaded) {
+      return IconButton(
+        focusNode: _downloadButtonFocusNode,
+        icon: const Icon(Icons.download_done),
+        tooltip: l10n.videoDownloaded,
+        onPressed: null,
+      );
+    }
+
+    if (progress != null) {
+      return IconButton(
+        focusNode: _downloadButtonFocusNode,
+        tooltip: l10n.videoCancelDownload,
+        onPressed: () {
+          ref.read(videoDownloadsProvider.notifier).cancel(source.downloadKey);
+          _focusNode.requestFocus();
+        },
+        icon: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(
+            value: progress > 0 ? progress : null,
+            strokeWidth: 2.5,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    if (_hasError) return null;
+
+    return IconButton(
+      focusNode: _downloadButtonFocusNode,
+      icon: const Icon(Icons.download_outlined),
+      tooltip: l10n.videoDownload,
+      onPressed: _loading
+          ? null
+          : () {
+              _focusNode.requestFocus();
+              unawaited(_startDownload(source, title, l10n));
+            },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final title = (_video?.title.isNotEmpty ?? false)
-        ? _video!.title
-        : l10n.lectureRecording;
+    final source = widget.source;
+    final fallbackTitle =
+        source is StudioSource ? l10n.studioVideo : l10n.lectureRecording;
+    final title = _title.isNotEmpty ? _title : fallbackTitle;
+    final downloadAction = _buildDownloadAction(l10n, source, title);
 
     return Focus(
       focusNode: _focusNode,
@@ -419,20 +581,31 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                 backgroundColor: Colors.black,
                 foregroundColor: Colors.white,
                 title: Text(title),
+                actions: [?downloadAction],
               ),
-        body: _buildBody(l10n),
+        body: _buildBody(l10n, source),
       ),
     );
   }
 
-  Widget _buildBody(AppLocalizations l10n) {
+  Widget _buildBody(AppLocalizations l10n, VideoSource? source) {
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: Colors.white),
       );
     }
 
-    if (_hasError || _controller == null) {
+    if (_hasError || _controller == null || source == null) {
+      final LinkTarget? browserTarget = switch (source) {
+        LectureSource(:final videoId) => ExternalBrowser(
+          Uri.parse('https://video.manchester.ac.uk/embedded/$videoId'),
+        ),
+        StudioSource(:final courseId, :final mediaId) => CanvasWeb(
+          studioWebUrl(courseId, mediaId),
+        ),
+        null => null,
+      };
+
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -450,39 +623,32 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                 style: const TextStyle(color: Colors.white, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  FilledButton(
-                    onPressed: () {
-                      _retried = false;
-                      _wantsToPlay = true;
-                      unawaited(_loadVideo());
-                      _focusNode.requestFocus();
-                    },
-                    child: Text(l10n.videoRetry),
-                  ),
-                  OutlinedButton(
-                    onPressed: () {
-                      unawaited(
-                        openLinkTarget(
-                          context,
-                          ref,
-                          ExternalBrowser(
-                            Uri.parse(
-                              'https://video.manchester.ac.uk/embedded/${widget.videoId}',
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                    child: Text(l10n.videoOpenInBrowser),
-                  ),
-                ],
-              ),
+              if (source != null) ...[
+                const SizedBox(height: 20),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    FilledButton(
+                      onPressed: () {
+                        _retried = false;
+                        _wantsToPlay = true;
+                        unawaited(_loadVideo());
+                        _focusNode.requestFocus();
+                      },
+                      child: Text(l10n.videoRetry),
+                    ),
+                    if (browserTarget != null)
+                      OutlinedButton(
+                        onPressed: () {
+                          unawaited(openLinkTarget(context, ref, browserTarget));
+                        },
+                        child: Text(l10n.videoOpenInBrowser),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

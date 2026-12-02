@@ -471,6 +471,7 @@
     }
   },
   "downloadsDeletedAll": "Deleted all downloaded files",
+  "downloadsVideos": "Videos",
   "messagesSegmentInbox": "Inbox",
   "messagesSegmentInboxCount": "Inbox ({count})",
   "@messagesSegmentInboxCount": {
@@ -526,11 +527,16 @@
   "messagesComposeSent": "Message sent",
   "messagesFileReadError": "Could not read the selected file.",
   "lectureRecording": "Lecture recording",
+  "studioVideo": "Canvas Studio video",
   "videoOpenInBrowser": "Open in browser",
   "videoRetry": "Retry",
   "videoLoadFailed": "Couldn't load this recording",
   "videoCaptions": "Captions",
   "videoSpeed": "Speed",
   "videoFullscreen": "Full screen",
-  "videoExitFullscreen": "Exit full screen"
+  "videoExitFullscreen": "Exit full screen",
+  "videoDownload": "Download",
+  "videoCancelDownload": "Cancel download",
+  "videoDownloaded": "Downloaded",
+  "videoDownloadFailed": "Download failed"
 }

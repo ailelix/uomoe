@@ -884,6 +884,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadsDeletedAll => '已删除全部已下载文件';
 
   @override
+  String get downloadsVideos => '视频';
+
+  @override
   String get messagesSegmentInbox => '收件箱';
 
   @override
@@ -1011,6 +1014,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lectureRecording => '课程录像';
 
   @override
+  String get studioVideo => 'Canvas Studio 视频';
+
+  @override
   String get videoOpenInBrowser => '在浏览器中打开';
 
   @override
@@ -1030,4 +1036,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoExitFullscreen => '退出全屏';
+
+  @override
+  String get videoDownload => '下载';
+
+  @override
+  String get videoCancelDownload => '取消下载';
+
+  @override
+  String get videoDownloaded => '已下载';
+
+  @override
+  String get videoDownloadFailed => '下载失败';
 }

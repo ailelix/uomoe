@@ -935,6 +935,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadsDeletedAll => 'Deleted all downloaded files';
 
   @override
+  String get downloadsVideos => 'Videos';
+
+  @override
   String get messagesSegmentInbox => 'Inbox';
 
   @override
@@ -1066,6 +1069,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lectureRecording => 'Lecture recording';
 
   @override
+  String get studioVideo => 'Canvas Studio video';
+
+  @override
   String get videoOpenInBrowser => 'Open in browser';
 
   @override
@@ -1085,4 +1091,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoExitFullscreen => 'Exit full screen';
+
+  @override
+  String get videoDownload => 'Download';
+
+  @override
+  String get videoCancelDownload => 'Cancel download';
+
+  @override
+  String get videoDownloaded => 'Downloaded';
+
+  @override
+  String get videoDownloadFailed => 'Download failed';
 }
