@@ -150,7 +150,13 @@ class UomoeApp extends ConsumerWidget {
       themeMode: themeModeFor(settings.theme),
       locale: localeFor(settings.locale),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Not AppLocalizations.localizationsDelegates: gen-l10n wires in
+      // flutter_localizations' Material delegate, whose MaterialLocalizations
+      // type differs from material_ui's, so non-English locales would crash.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       localeResolutionCallback: (locale, supportedLocales) {
         if (locale != null) {
           for (final supported in supportedLocales) {
