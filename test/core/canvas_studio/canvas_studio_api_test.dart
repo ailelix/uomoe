@@ -382,4 +382,91 @@ void main() {
       throwsA(isA<NeedsLoginException>()),
     );
   });
+
+  test(
+      'step 2 follows Canvas 302 with ephemeral CookieJar and strips cookies for Studio/CDN steps',
+      () async {
+    // Hop 1: 302 with Set-Cookie + relative Location on canvas.manchester.ac.uk
+    adapter.enqueue(
+      const FakeResponse(
+        302,
+        headers: {
+          'set-cookie': ['canvas_session=x; path=/; secure; HttpOnly'],
+          'location': ['/courses/86631/external_tools/sessionless_launch?verifier=v2'],
+        },
+      ),
+    );
+    // Hop 2: 200 form HTML, then steps 3..7
+    adapter.enqueue(FakeResponse(200, body: launchFormHtml));
+    adapter.enqueue(
+      const FakeResponse(
+        302,
+        headers: {
+          'location': ['https://uom.instructuremedia.com/lti-app/x?lti_params=LP'],
+        },
+      ),
+    );
+    adapter.enqueue(FakeResponse(200, body: launchParamsBody()));
+    enqueuePerspectiveAndStream();
+
+    final video = await api.resolve(courseId, mediaId);
+
+    expect(video.title, 'COMP22111-2026-Video-1-Introduction');
+    expect(adapter.requests, hasLength(7));
+
+    // Hop 1 has no cookie; Hop 2 goes to resolved Canvas URL and carries Cookie.
+    expect(adapter.requests[0].headers['cookie'], isNull);
+    expect(
+      adapter.requests[1].uri,
+      Uri.parse(
+        'https://canvas.manchester.ac.uk/courses/86631/external_tools/sessionless_launch?verifier=v2',
+      ),
+    );
+    expect(adapter.requests[1].headers['cookie'], 'canvas_session=x');
+
+    // Step 3 (Studio POST) and steps 4..7 carry no Cookie header.
+    for (final req in adapter.requests.skip(2)) {
+      expect(req.headers.containsKey('Cookie'), isFalse);
+      expect(req.headers.containsKey('cookie'), isFalse);
+    }
+  });
+
+  test('step 2 throws ServiceFailureException on redirect to a non-Canvas host',
+      () async {
+    adapter.enqueue(
+      const FakeResponse(
+        302,
+        headers: {
+          'location': ['https://evil.example.com/login'],
+        },
+      ),
+    );
+
+    await expectLater(
+      api.resolve(courseId, mediaId),
+      throwsA(isA<ServiceFailureException>()),
+    );
+  });
+
+  test('step 2 throws ServiceFailureException when redirects exceed 5 hops',
+      () async {
+    for (var i = 0; i < 6; i++) {
+      adapter.enqueue(
+        FakeResponse(
+          302,
+          headers: {
+            'location': [
+              'https://canvas.manchester.ac.uk/courses/86631/external_tools/sessionless_launch?hop=$i',
+            ],
+          },
+        ),
+      );
+    }
+
+    await expectLater(
+      api.resolve(courseId, mediaId),
+      throwsA(isA<ServiceFailureException>()),
+    );
+    expect(adapter.requests, hasLength(6));
+  });
 }

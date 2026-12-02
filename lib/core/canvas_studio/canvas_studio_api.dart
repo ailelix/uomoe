@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:io' show Cookie, HttpHeaders;
 
+import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 
+import '../auth/canvas/canvas_constants.dart';
 import '../canvas/models/json_helpers.dart';
 import '../common/error_mapping.dart';
 import '../common/errors.dart';
@@ -61,6 +64,7 @@ class CanvasStudioApi {
   }) : _clock = clock ?? DateTime.now;
 
   static const _sessionTtl = Duration(minutes: 55);
+  static const _maxLaunchRedirects = 5;
   static final _bareLaunchToolUrl = Uri.https(studioHost, '/lti/launch');
 
   final Future<Uri> Function(int courseId, Uri toolUrl) _launchUrl;
@@ -132,14 +136,9 @@ class CanvasStudioApi {
     // Step 1 uses Canvas OAuth via _launchUrl; NeedsLoginException propagates.
     final oneTimeLaunchUrl = await _launchUrl(courseId, _bareLaunchToolUrl);
 
-    // Step 2: GET one-time verifier URL (no Canvas auth, no cookies).
-    final formResponse = await _runMapped(
-      () => _dio.getUri<String>(
-        oneTimeLaunchUrl,
-        options: Options(responseType: ResponseType.plain),
-      ),
-    );
-    final form = parseLtiForm(formResponse.data ?? '');
+    // Step 2: GET one-time verifier URL using an ephemeral in-memory cookie jar
+    // scoped strictly to canvas.manchester.ac.uk, following at most 5 redirects.
+    final form = await _fetchLaunchForm(oneTimeLaunchUrl);
 
     // Step 3: POST form urlencoded without following redirects, extract lti_params.
     final launchResponse = await _runMapped(
@@ -209,6 +208,84 @@ class CanvasStudioApi {
       lockSeekForward: paramsMap['embed_lock_seek_forward'] == true,
       lockSpeed: paramsMap['embed_lock_speed'] == true,
       createdAt: _clock(),
+    );
+  }
+
+  Future<LtiForm> _fetchLaunchForm(Uri initialUrl) async {
+    if (initialUrl.host.toLowerCase() != canvasDomain) {
+      throw const ServiceFailureException(
+        'Unexpected host for Studio sessionless launch URL',
+      );
+    }
+
+    final jar = CookieJar();
+    var currentUri = initialUrl;
+
+    for (var redirect = 0; redirect <= _maxLaunchRedirects; redirect++) {
+      final cookies = await jar.loadForRequest(currentUri);
+      final cookieHeader = cookies.isEmpty
+          ? null
+          : cookies.map((c) => '${c.name}=${c.value}').join('; ');
+
+      final response = await _runMapped(
+        () => _dio.getUri<String>(
+          currentUri,
+          options: Options(
+            responseType: ResponseType.plain,
+            headers: cookieHeader == null
+                ? null
+                : {HttpHeaders.cookieHeader: cookieHeader},
+          ),
+        ),
+      );
+
+      final rawSetCookies = response.headers[HttpHeaders.setCookieHeader];
+      if (rawSetCookies != null && rawSetCookies.isNotEmpty) {
+        final parsed = <Cookie>[];
+        for (final raw in rawSetCookies) {
+          try {
+            parsed.add(Cookie.fromSetCookieValue(raw));
+          } catch (_) {
+            // Ignore malformed Set-Cookie header.
+          }
+        }
+        if (parsed.isNotEmpty) {
+          await jar.saveFromResponse(currentUri, parsed);
+        }
+      }
+
+      final status = response.statusCode ?? 0;
+      if (status >= 300 && status < 400) {
+        if (redirect == _maxLaunchRedirects) {
+          throw const ServiceFailureException(
+            'Too many redirects during Studio LTI launch',
+          );
+        }
+        final rawLocation = response.headers
+            .value(HttpHeaders.locationHeader)
+            ?.trim();
+        if (rawLocation == null || rawLocation.isEmpty) {
+          throw const ServiceFailureException(
+            'Missing redirect location during Studio LTI launch',
+          );
+        }
+        final nextUri = currentUri.resolve(rawLocation);
+        final scheme = nextUri.scheme.toLowerCase();
+        if ((scheme != 'http' && scheme != 'https') ||
+            nextUri.host.toLowerCase() != canvasDomain) {
+          throw const ServiceFailureException(
+            'Unexpected redirect host during Studio LTI launch',
+          );
+        }
+        currentUri = nextUri;
+        continue;
+      }
+
+      return parseLtiForm(response.data ?? '');
+    }
+
+    throw const ServiceFailureException(
+      'Too many redirects during Studio LTI launch',
     );
   }
 
