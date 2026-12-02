@@ -14,25 +14,25 @@ void main() {
         'text-decoration': 'underline',
       };
 
-      expect(
-        filteredInlineStyles(input),
-        {
-          'font-weight': 'bold',
-          'text-decoration': 'underline',
-        },
-      );
+      expect(filteredInlineStyles(input), {
+        'font-weight': 'bold',
+        'text-decoration': 'underline',
+      });
     });
 
-    test('keeps formatting properties like font-style, text-align, and margins', () {
-      final input = {
-        'font-style': 'italic',
-        'text-decoration-line': 'line-through',
-        'text-align': 'center',
-        'margin-left': '16px',
-      };
+    test(
+      'keeps formatting properties like font-style, text-align, and margins',
+      () {
+        final input = {
+          'font-style': 'italic',
+          'text-decoration-line': 'line-through',
+          'text-align': 'center',
+          'margin-left': '16px',
+        };
 
-      expect(filteredInlineStyles(input), input);
-    });
+        expect(filteredInlineStyles(input), input);
+      },
+    );
 
     test('returns an empty map for empty input and does not mutate input', () {
       final input = {'color': 'red'};
@@ -55,6 +55,25 @@ void main() {
           'background-image': 'url(https://example.com/a.png)',
         },
       );
+    });
+
+    test('turns height into min-height on table elements only', () {
+      for (final tag in ['table', 'tr', 'TD', 'th', 'tbody']) {
+        expect(
+          filteredInlineStyles(const {
+            'height': '155px',
+            'width': '20%',
+          }, tag: tag),
+          {'min-height': '155px', 'width': '20%'},
+          reason: tag,
+        );
+      }
+      expect(filteredInlineStyles(const {'height': '155px'}, tag: 'div'), {
+        'height': '155px',
+      });
+      expect(filteredInlineStyles(const {'height': '155px'}), {
+        'height': '155px',
+      });
     });
   });
 }

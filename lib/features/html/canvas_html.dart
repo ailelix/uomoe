@@ -43,11 +43,7 @@ const Set<String> _embeddedMediaTags = {
 /// and replacing embedded media with "Open in browser" placeholder cards
 /// (spec §6.10).
 class CanvasHtml extends ConsumerStatefulWidget {
-  const CanvasHtml({
-    super.key,
-    required this.html,
-    this.courseId,
-  });
+  const CanvasHtml({super.key, required this.html, this.courseId});
 
   final String html;
   final int? courseId;
@@ -96,7 +92,10 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
   ) {
     final rawStyle = element.attributes.remove('style');
     final filtered = rawStyle != null
-        ? filteredInlineStyles(parseInlineStyleAttribute(rawStyle))
+        ? filteredInlineStyles(
+            parseInlineStyleAttribute(rawStyle),
+            tag: element.localName,
+          )
         : const <String, String>{};
 
     final colorScheme = theme.colorScheme;
@@ -126,28 +125,28 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
         tagStyles['margin'] = '8px 0';
         tagStyles['color'] = _cssColor(colorScheme.onSurfaceVariant);
       case 'pre':
-        tagStyles['background-color'] =
-            _cssColor(colorScheme.surfaceContainerHighest);
+        tagStyles['background-color'] = _cssColor(
+          colorScheme.surfaceContainerHighest,
+        );
         tagStyles['color'] = _cssColor(colorScheme.onSurface);
         tagStyles['padding'] = '12px';
         tagStyles['border-radius'] = '8px';
       case 'code':
-        tagStyles['background-color'] =
-            _cssColor(colorScheme.surfaceContainerHighest);
+        tagStyles['background-color'] = _cssColor(
+          colorScheme.surfaceContainerHighest,
+        );
         tagStyles['color'] = _cssColor(colorScheme.onSurface);
       case 'mark':
-        tagStyles['background-color'] =
-            _cssColor(colorScheme.tertiaryContainer);
+        tagStyles['background-color'] = _cssColor(
+          colorScheme.tertiaryContainer,
+        );
         tagStyles['color'] = _cssColor(colorScheme.onTertiaryContainer);
       case 'hr':
         tagStyles['border-top'] =
             '1px solid ${_cssColor(colorScheme.outlineVariant)}';
     }
 
-    final merged = <String, String>{
-      ...tagStyles,
-      ...filtered,
-    };
+    final merged = <String, String>{...tagStyles, ...filtered};
 
     if (element.localName == 'img') {
       merged['max-width'] = '100%';
@@ -179,7 +178,8 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
       _ => Icons.open_in_browser,
     };
 
-    final displayHost = resolvedUri != null &&
+    final displayHost =
+        resolvedUri != null &&
             (resolvedUri.scheme == 'http' || resolvedUri.scheme == 'https') &&
             resolvedUri.host.isNotEmpty
         ? resolvedUri.host
@@ -201,10 +201,8 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
     final tokenAsync = ref.watch(canvasAccessTokenProvider);
     _syncTokenState(tokenAsync);
 
-    final baseTextStyle =
-        (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
-      color: colorScheme.onSurface,
-    );
+    final baseTextStyle = (theme.textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(color: colorScheme.onSurface);
 
     return HtmlWidget(
       widget.html,
@@ -345,6 +343,16 @@ class _CanvasWidgetFactory extends WidgetFactory {
         ..remove('face')
         ..remove('size');
     }
+    // Filter inline styles here rather than only in customStylesBuilder: table
+    // ops read a cell's `style` attribute while visiting it, before the custom
+    // styles builder runs for that cell.
+    final rawStyle = element.attributes['style'];
+    if (rawStyle != null) {
+      element.attributes['style'] = filteredInlineStyles(
+        parseInlineStyleAttribute(rawStyle),
+        tag: element.localName,
+      ).entries.map((e) => '${e.key}: ${e.value}').join('; ');
+    }
     super.parse(tree);
   }
 
@@ -396,6 +404,17 @@ class _CanvasWidgetFactory extends WidgetFactory {
         ),
       );
     }
-    return super.buildImageWidget(tree, src);
+    final built = super.buildImageWidget(tree, src);
+    if (built is! Image) return built;
+    // The renderer uses BoxFit.fill, which distorts images whose box (e.g. a
+    // table cell) has a different aspect ratio; keep the aspect instead.
+    return Image(
+      image: built.image,
+      fit: BoxFit.contain,
+      errorBuilder: built.errorBuilder,
+      loadingBuilder: built.loadingBuilder,
+      excludeFromSemantics: built.excludeFromSemantics,
+      semanticLabel: built.semanticLabel,
+    );
   }
 }

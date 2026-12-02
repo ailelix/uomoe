@@ -6,15 +6,38 @@ const Set<String> _blockedStyleProperties = {
   'font-size',
 };
 
+const Set<String> _tableTags = {
+  'table',
+  'caption',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'td',
+  'th',
+};
+
 /// Drops inline CSS properties that fight the app theme and dark mode
 /// (`color`, `background`, `background-color`, `font-family`, `font-size`,
 /// matched case-insensitively) while preserving semantic formatting such as
 /// `font-weight`, `font-style`, and `text-decoration` (spec §6.10).
-Map<String, String> filteredInlineStyles(Map<String, String> styles) {
+///
+/// For table elements ([tag]), `height` becomes `min-height`: browsers treat
+/// table heights as a minimum and grow to fit content, but the HTML renderer
+/// would fix the box height and let content overflow unmeasured, which
+/// breaks scrolling and squashes images.
+Map<String, String> filteredInlineStyles(
+  Map<String, String> styles, {
+  String? tag,
+}) {
+  final isTable = tag != null && _tableTags.contains(tag.toLowerCase());
   final result = <String, String>{};
   for (final entry in styles.entries) {
     final normalizedKey = entry.key.trim().toLowerCase();
-    if (!_blockedStyleProperties.contains(normalizedKey)) {
+    if (_blockedStyleProperties.contains(normalizedKey)) continue;
+    if (isTable && normalizedKey == 'height') {
+      result['min-height'] = entry.value;
+    } else {
       result[entry.key] = entry.value;
     }
   }
