@@ -30,6 +30,9 @@ dependencies:
   flutter_inappwebview: ^6.1.5
   desktop_webview_window: ^0.4.3
   dynamic_color: ^2.1.0
+  video_player: ^2.14.1
+  fvp: ^0.40.0
+  window_manager: ^0.7.2
 
 dev_dependencies:
   flutter_test:

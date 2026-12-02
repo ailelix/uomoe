@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fvp/fvp.dart' as fvp;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uomoe/app/app.dart';
@@ -19,6 +20,7 @@ void _registerFontLicenses() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  fvp.registerWith();
   _registerFontLicenses();
 
   final navigatorKey = GlobalKey<NavigatorState>();
