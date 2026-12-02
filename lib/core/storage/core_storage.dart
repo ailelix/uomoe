@@ -8,6 +8,7 @@ import 'canvas_cache.dart';
 import 'download_store.dart';
 import 'secure_store.dart';
 import 'session_store.dart';
+import 'video_download_store.dart';
 
 /// Facade over all on-device storage used by `core`.
 class CoreStorage {
@@ -15,6 +16,7 @@ class CoreStorage {
     required this.sessions,
     required this.canvasCache,
     required this.downloads,
+    required this.videoDownloads,
   });
 
   @visibleForTesting
@@ -22,11 +24,13 @@ class CoreStorage {
     required this.sessions,
     required this.canvasCache,
     required this.downloads,
+    required this.videoDownloads,
   });
 
   final SessionStore sessions;
   final CanvasCache canvasCache;
   final DownloadStore downloads;
+  final VideoDownloadStore videoDownloads;
 
   static Future<CoreStorage> open({SecureStore? secureStore}) async {
     final support = await getApplicationSupportDirectory();
@@ -36,6 +40,9 @@ class CoreStorage {
       sessions: SessionStore(secureStore ?? FlutterSecureStore()),
       canvasCache: CanvasCache(Directory('$coreRoot${sep}cache')),
       downloads: DownloadStore(Directory('$coreRoot${sep}downloads')),
+      videoDownloads: VideoDownloadStore(
+        Directory('$coreRoot${sep}video_downloads'),
+      ),
     );
   }
 
@@ -44,6 +51,7 @@ class CoreStorage {
     if (service == Service.canvas) {
       await canvasCache.clear();
       await downloads.clear();
+      await videoDownloads.clear();
     }
   }
 }

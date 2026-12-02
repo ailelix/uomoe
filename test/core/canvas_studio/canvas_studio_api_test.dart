@@ -469,4 +469,47 @@ void main() {
     );
     expect(adapter.requests, hasLength(6));
   });
+
+  test('download saves video and converts SRT captions into VideoDownloadStore',
+      () async {
+    final tempDir = await Directory.systemTemp.createTemp('studio_dl_test_');
+    addTearDown(() => tempDir.delete(recursive: true));
+    final store = VideoDownloadStore(tempDir);
+
+    enqueueSessionHandshake();
+    enqueuePerspectiveAndStream();
+    adapter.enqueue(
+      const FakeResponse(
+        200,
+        body: '1\n00:00:01,000 --> 00:00:02,500\nHi\n',
+      ),
+    );
+    adapter.enqueue(const FakeResponse.bytes(200, [1, 2, 3]));
+
+    final downloaded = await api.download(store, courseId, mediaId);
+    expect(downloaded.key, studioDownloadKey(courseId, mediaId));
+    expect(downloaded.title, 'COMP22111-2026-Video-1-Introduction');
+    expect(await downloaded.video.readAsBytes(), [1, 2, 3]);
+    expect(
+      await downloaded.captions!.readAsString(),
+      'WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\nHi\n',
+    );
+  });
+
+  test('download saves Studio video without captions when captions return 404',
+      () async {
+    final tempDir = await Directory.systemTemp.createTemp('studio_dl_test_');
+    addTearDown(() => tempDir.delete(recursive: true));
+    final store = VideoDownloadStore(tempDir);
+
+    enqueueSessionHandshake();
+    enqueuePerspectiveAndStream();
+    adapter.enqueue(const FakeResponse(404, body: 'Not found'));
+    adapter.enqueue(const FakeResponse.bytes(200, [1, 2, 3]));
+
+    final downloaded = await api.download(store, courseId, mediaId);
+    expect(downloaded.key, studioDownloadKey(courseId, mediaId));
+    expect(await downloaded.video.readAsBytes(), [1, 2, 3]);
+    expect(downloaded.captions, isNull);
+  });
 }

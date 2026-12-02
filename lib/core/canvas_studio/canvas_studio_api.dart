@@ -9,6 +9,7 @@ import '../canvas/models/json_helpers.dart';
 import '../common/error_mapping.dart';
 import '../common/errors.dart';
 import '../common/service.dart';
+import '../storage/video_download_store.dart';
 import 'lti_form.dart';
 import 'srt_to_vtt.dart';
 
@@ -104,6 +105,42 @@ class CanvasStudioApi {
       ),
     );
     return srtToVtt(response.data ?? '');
+  }
+
+  /// Resolves [mediaId] inside [courseId] and saves its mp4 stream and
+  /// optional WebVTT captions into [store]. Caption fetch errors do not fail
+  /// the download.
+  Future<DownloadedVideo> download(
+    VideoDownloadStore store,
+    int courseId,
+    String mediaId, {
+    void Function(int received, int total)? onProgress,
+    CancelToken? cancel,
+  }) async {
+    final video = await resolve(courseId, mediaId);
+    String? captionsText;
+    final captionsUrl = video.captionsUrl;
+    if (captionsUrl != null) {
+      try {
+        captionsText = await captionsVtt(captionsUrl);
+      } catch (_) {
+        // Missing or failing captions should not block offline video download.
+      }
+    }
+
+    return store.save(
+      studioDownloadKey(courseId, mediaId),
+      video.title,
+      (target) => _runMapped(
+        () => _dio.download(
+          video.streamUrl.toString(),
+          target.path,
+          onReceiveProgress: onProgress,
+          cancelToken: cancel,
+        ),
+      ),
+      captionsVtt: captionsText,
+    );
   }
 
   Future<_StudioCourseSession> _sessionFor(

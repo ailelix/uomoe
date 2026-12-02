@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../common/error_mapping.dart';
 import '../common/errors.dart';
 import '../common/service.dart';
+import '../storage/video_download_store.dart';
 import 'embed_page_parser.dart';
 import 'lecture_video_id.dart';
 import 'lecture_video_models.dart';
@@ -79,6 +80,40 @@ class LectureVideoApi {
       ),
     );
     return response.data ?? '';
+  }
+
+  /// Resolves [videoId] and saves its mp4 stream and optional WebVTT captions
+  /// into [store]. Caption fetch errors do not fail the download.
+  Future<DownloadedVideo> download(
+    VideoDownloadStore store,
+    String videoId, {
+    void Function(int received, int total)? onProgress,
+    CancelToken? cancel,
+  }) async {
+    final video = await resolve(videoId);
+    String? captionsText;
+    final captionsUrl = video.captionsUrl;
+    if (captionsUrl != null) {
+      try {
+        captionsText = await captions(captionsUrl);
+      } catch (_) {
+        // Missing or failing captions should not block offline video download.
+      }
+    }
+
+    return store.save(
+      lectureDownloadKey(videoId),
+      video.title,
+      (target) => _runMapped(
+        () => _dio.download(
+          video.streamUrl.toString(),
+          target.path,
+          onReceiveProgress: onProgress,
+          cancelToken: cancel,
+        ),
+      ),
+      captionsVtt: captionsText,
+    );
   }
 
   /// Builds the unauthenticated preview thumbnail URL for [videoId].

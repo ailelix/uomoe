@@ -27,6 +27,11 @@ final downloadStoreProvider = Provider<DownloadStore>(
   (ref) => ref.watch(uomoeCoreProvider).downloads,
 );
 
+/// Provides [VideoDownloadStore] from [uomoeCoreProvider].
+final videoDownloadStoreProvider = Provider<VideoDownloadStore>(
+  (ref) => ref.watch(uomoeCoreProvider).videoDownloads,
+);
+
 /// Provides [LectureVideoApi] from [uomoeCoreProvider].
 final lectureVideoApiProvider = Provider<LectureVideoApi>(
   (ref) => ref.watch(uomoeCoreProvider).lectureVideos,

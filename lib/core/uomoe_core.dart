@@ -19,6 +19,7 @@ import 'resource_booker/rb_client.dart';
 import 'resource_booker/rb_http.dart';
 import 'storage/core_storage.dart';
 import 'storage/download_store.dart';
+import 'storage/video_download_store.dart';
 
 export 'auth/canvas/canvas_auth.dart' show CanvasAuth;
 export 'auth/resource_booker/rb_auth.dart' show RbAuth;
@@ -66,6 +67,12 @@ export 'resource_booker/models/profile.dart';
 export 'resource_booker/models/resource.dart';
 export 'resource_booker/rb_client.dart' show RbClient;
 export 'storage/download_store.dart' show DownloadStore, DownloadedFile;
+export 'storage/video_download_store.dart'
+    show
+        DownloadedVideo,
+        VideoDownloadStore,
+        lectureDownloadKey,
+        studioDownloadKey;
 
 /// Public entry point owning authentication, storage, and API clients for
 /// Canvas and Resource Booker.
@@ -78,6 +85,7 @@ class UomoeCore {
     required this.lectureVideos,
     required this.studio,
     required this.downloads,
+    required this.videoDownloads,
   });
 
   final CanvasAuth canvasAuth;
@@ -87,6 +95,7 @@ class UomoeCore {
   final LectureVideoApi lectureVideos;
   final CanvasStudioApi studio;
   final DownloadStore downloads;
+  final VideoDownloadStore videoDownloads;
 
   static Future<UomoeCore> create({
     required GlobalKey<NavigatorState> navigatorKey,
@@ -196,6 +205,7 @@ class UomoeCore {
       lectureVideos: lectureVideos,
       studio: studio,
       downloads: storage.downloads,
+      videoDownloads: storage.videoDownloads,
     );
   }
 }

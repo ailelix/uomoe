@@ -145,4 +145,49 @@ void main() {
       ),
     );
   });
+
+  test('download saves video and captions into VideoDownloadStore', () async {
+    final tempDir = await Directory.systemTemp.createTemp('lecture_dl_test_');
+    addTearDown(() => tempDir.delete(recursive: true));
+    final store = VideoDownloadStore(tempDir);
+
+    const stream =
+        'https://distribution.prod.media.its.manchester.ac.uk/x.mp4?Expires=1796243660&Signature=FAKE&Key-Pair-Id=K';
+    const vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHello\n';
+
+    adapter.enqueue(FakeResponse(200, body: fullHtml));
+    adapter.enqueue(
+      const FakeResponse(302, headers: {'location': [stream]}),
+    );
+    adapter.enqueue(const FakeResponse(200, body: vtt));
+    adapter.enqueue(const FakeResponse.bytes(200, [1, 2, 3]));
+
+    final downloaded = await api.download(store, id);
+    expect(downloaded.key, lectureDownloadKey(id));
+    expect(downloaded.title, 'COMP22111 - 06-Oct');
+    expect(await downloaded.video.readAsBytes(), [1, 2, 3]);
+    expect(await downloaded.captions!.readAsString(), vtt);
+  });
+
+  test('download saves video without captions when captions return 404',
+      () async {
+    final tempDir = await Directory.systemTemp.createTemp('lecture_dl_test_');
+    addTearDown(() => tempDir.delete(recursive: true));
+    final store = VideoDownloadStore(tempDir);
+
+    const stream =
+        'https://distribution.prod.media.its.manchester.ac.uk/x.mp4?Expires=1796243660&Signature=FAKE&Key-Pair-Id=K';
+
+    adapter.enqueue(FakeResponse(200, body: fullHtml));
+    adapter.enqueue(
+      const FakeResponse(302, headers: {'location': [stream]}),
+    );
+    adapter.enqueue(const FakeResponse(404, body: 'Not found'));
+    adapter.enqueue(const FakeResponse.bytes(200, [1, 2, 3]));
+
+    final downloaded = await api.download(store, id);
+    expect(downloaded.key, lectureDownloadKey(id));
+    expect(await downloaded.video.readAsBytes(), [1, 2, 3]);
+    expect(downloaded.captions, isNull);
+  });
 }
