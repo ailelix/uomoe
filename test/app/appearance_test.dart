@@ -132,7 +132,10 @@ void main() {
         seedColor: SeedColorPref.dynamic,
         dynamicColorScheme: dynamicLight,
       );
-      expect(resolved, dynamicLight);
+      expect(resolved.primary, dynamicLight.primary);
+      expect(resolved.secondary, dynamicLight.secondary);
+      expect(resolved.tertiary, dynamicLight.tertiary);
+      expect(resolved.surface, const Color(0xFFFFFFFF));
     });
 
     test('dynamic preference falls back to uomPurple when unavailable', () {
@@ -145,7 +148,8 @@ void main() {
         seedColor: SeedColorPref.dynamic,
         dynamicColorScheme: null,
       );
-      expect(resolved, expectedFallback);
+      expect(resolved.primary, expectedFallback.primary);
+      expect(resolved.surface, const Color(0xFF121212));
     });
   });
 

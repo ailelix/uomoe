@@ -75,20 +75,67 @@ String? fontFamilyFor(FontPref pref) => switch (pref) {
   FontPref.system => null,
 };
 
+/// Replaces seed-tinted surface and outline colours with neutral greys while
+/// preserving the scheme's accent colours.
+///
+/// Elevated surfaces are also untinted (`surfaceTint` transparent) so app bars
+/// and cards stay neutral instead of picking up the primary colour.
+ColorScheme neutralizeSurfaces(ColorScheme s) {
+  final isDark = s.brightness == Brightness.dark;
+  return s.copyWith(
+    surface: isDark ? const Color(0xFF121212) : const Color(0xFFFFFFFF),
+    surfaceBright: isDark ? const Color(0xFF383838) : const Color(0xFFFFFFFF),
+    surfaceDim: isDark ? const Color(0xFF121212) : const Color(0xFFE0E0E0),
+    surfaceContainerLowest: isDark
+        ? const Color(0xFF0D0D0D)
+        : const Color(0xFFFFFFFF),
+    surfaceContainerLow: isDark
+        ? const Color(0xFF1A1A1A)
+        : const Color(0xFFF7F7F7),
+    surfaceContainer: isDark
+        ? const Color(0xFF1E1E1E)
+        : const Color(0xFFF2F2F2),
+    surfaceContainerHigh: isDark
+        ? const Color(0xFF282828)
+        : const Color(0xFFECECEC),
+    surfaceContainerHighest: isDark
+        ? const Color(0xFF333333)
+        : const Color(0xFFE6E6E6),
+    onSurface: isDark ? const Color(0xFFE6E6E6) : const Color(0xFF1C1C1C),
+    onSurfaceVariant: isDark
+        ? const Color(0xFFC4C4C4)
+        : const Color(0xFF474747),
+    outline: isDark ? const Color(0xFF8E8E8E) : const Color(0xFF777777),
+    outlineVariant: isDark
+        ? const Color(0xFF444444)
+        : const Color(0xFFC7C7C7),
+    inverseSurface: isDark
+        ? const Color(0xFFE6E6E6)
+        : const Color(0xFF303030),
+    onInverseSurface: isDark
+        ? const Color(0xFF303030)
+        : const Color(0xFFF2F2F2),
+    surfaceTint: Colors.transparent,
+  );
+}
+
 /// Resolves the effective [ColorScheme] for [brightness] and [seedColor].
 ///
 /// If [seedColor] is [SeedColorPref.dynamic] and [dynamicColorScheme] is `null`
-/// (unavailable at runtime), falls back to [uomoeSeedColor].
+/// (unavailable at runtime), falls back to [uomoeSeedColor]. Seeded and dynamic
+/// schemes both have their surfaces neutralized via [neutralizeSurfaces].
 ColorScheme colorSchemeFor({
   required Brightness brightness,
   required SeedColorPref seedColor,
   ColorScheme? dynamicColorScheme,
 }) {
   if (seedColor == SeedColorPref.dynamic && dynamicColorScheme != null) {
-    return dynamicColorScheme;
+    return neutralizeSurfaces(dynamicColorScheme);
   }
   final seed = seedColorOf(seedColor) ?? uomoeSeedColor;
-  return ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+  return neutralizeSurfaces(
+    ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
+  );
 }
 
 ThemeData _buildTheme({
