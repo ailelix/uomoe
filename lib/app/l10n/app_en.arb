@@ -524,5 +524,13 @@
   "messagesComposeSend": "Send",
   "messagesComposeSending": "Sending…",
   "messagesComposeSent": "Message sent",
-  "messagesFileReadError": "Could not read the selected file."
+  "messagesFileReadError": "Could not read the selected file.",
+  "lectureRecording": "Lecture recording",
+  "videoOpenInBrowser": "Open in browser",
+  "videoRetry": "Retry",
+  "videoLoadFailed": "Couldn't load this recording",
+  "videoCaptions": "Captions",
+  "videoSpeed": "Speed",
+  "videoFullscreen": "Full screen",
+  "videoExitFullscreen": "Exit full screen"
 }

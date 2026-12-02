@@ -1061,4 +1061,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messagesFileReadError => 'Could not read the selected file.';
+
+  @override
+  String get lectureRecording => 'Lecture recording';
+
+  @override
+  String get videoOpenInBrowser => 'Open in browser';
+
+  @override
+  String get videoRetry => 'Retry';
+
+  @override
+  String get videoLoadFailed => 'Couldn\'t load this recording';
+
+  @override
+  String get videoCaptions => 'Captions';
+
+  @override
+  String get videoSpeed => 'Speed';
+
+  @override
+  String get videoFullscreen => 'Full screen';
+
+  @override
+  String get videoExitFullscreen => 'Exit full screen';
 }

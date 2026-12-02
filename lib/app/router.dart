@@ -35,6 +35,7 @@ import 'package:uomoe/features/settings/downloads_page.dart';
 import 'package:uomoe/features/settings/manage_courses_page.dart';
 import 'package:uomoe/features/settings/settings_page.dart';
 import 'package:uomoe/features/todo/todo_page.dart';
+import 'package:uomoe/features/video/video_player_page.dart';
 import 'package:uomoe/features/webview/web_page.dart';
 
 /// Root navigator key shared between `UomoeCore.create` (for the login browser)
@@ -386,6 +387,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             canvasFile: extra is CanvasFile ? extra : null,
             downloadedFile: extra is DownloadedFile ? extra : null,
           );
+        },
+      ),
+      GoRoute(
+        path: '/video/:videoId',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final videoId = state.pathParameters['videoId']!;
+          return VideoPlayerPage(videoId: videoId);
         },
       ),
       GoRoute(

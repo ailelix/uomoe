@@ -308,5 +308,13 @@
   "messagesComposeSend": "发送",
   "messagesComposeSending": "正在发送…",
   "messagesComposeSent": "私信已发送",
-  "messagesFileReadError": "无法读取所选文件。"
+  "messagesFileReadError": "无法读取所选文件。",
+  "lectureRecording": "课程录像",
+  "videoOpenInBrowser": "在浏览器中打开",
+  "videoRetry": "重试",
+  "videoLoadFailed": "无法加载这个录像",
+  "videoCaptions": "字幕",
+  "videoSpeed": "倍速",
+  "videoFullscreen": "全屏",
+  "videoExitFullscreen": "退出全屏"
 }

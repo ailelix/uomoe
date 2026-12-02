@@ -1952,6 +1952,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not read the selected file.'**
   String get messagesFileReadError;
+
+  /// No description provided for @lectureRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture recording'**
+  String get lectureRecording;
+
+  /// No description provided for @videoOpenInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get videoOpenInBrowser;
+
+  /// No description provided for @videoRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get videoRetry;
+
+  /// No description provided for @videoLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this recording'**
+  String get videoLoadFailed;
+
+  /// No description provided for @videoCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Captions'**
+  String get videoCaptions;
+
+  /// No description provided for @videoSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get videoSpeed;
+
+  /// No description provided for @videoFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get videoFullscreen;
+
+  /// No description provided for @videoExitFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get videoExitFullscreen;
 }
 
 class _AppLocalizationsDelegate

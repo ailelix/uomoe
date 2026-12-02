@@ -1006,4 +1006,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get messagesFileReadError => '无法读取所选文件。';
+
+  @override
+  String get lectureRecording => '课程录像';
+
+  @override
+  String get videoOpenInBrowser => '在浏览器中打开';
+
+  @override
+  String get videoRetry => '重试';
+
+  @override
+  String get videoLoadFailed => '无法加载这个录像';
+
+  @override
+  String get videoCaptions => '字幕';
+
+  @override
+  String get videoSpeed => '倍速';
+
+  @override
+  String get videoFullscreen => '全屏';
+
+  @override
+  String get videoExitFullscreen => '退出全屏';
 }
