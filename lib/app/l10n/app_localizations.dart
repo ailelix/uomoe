@@ -1878,7 +1878,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'This discussion couldn't be loaded in the app. Open it in Canvas to continue.'**
+  /// **'This discussion couldn\'t be loaded in the app. Open it in Canvas to continue.'**
   String get discussionUnavailableBody;
 
   /// No description provided for @discussionNewTitleLabel.
