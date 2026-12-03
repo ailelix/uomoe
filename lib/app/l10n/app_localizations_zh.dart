@@ -208,6 +208,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookingNeedsLoginTitle => 'Resource Booker 会话已过期';
 
   @override
+  String get bookingMyBookings => '我的预订';
+
+  @override
+  String get bookingTypeUnavailable => '此预订类型当前不可用。';
+
+  @override
   String get settingsSectionAccount => '账号';
 
   @override

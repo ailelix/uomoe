@@ -232,6 +232,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingNeedsLoginTitle => 'Resource Booker session expired';
 
   @override
+  String get bookingMyBookings => 'My bookings';
+
+  @override
+  String get bookingTypeUnavailable =>
+      'This booking type is currently unavailable.';
+
+  @override
   String get settingsSectionAccount => 'Account';
 
   @override

@@ -62,6 +62,8 @@
   "optionalResourceBookerTitle": "Resource Booker",
   "optionalResourceBookerDescription": "用平面图和实时空闲情况预订自习室和教室。",
   "bookingNeedsLoginTitle": "Resource Booker 会话已过期",
+  "bookingMyBookings": "我的预订",
+  "bookingTypeUnavailable": "此预订类型当前不可用。",
   "settingsSectionAccount": "账号",
   "settingsAccountCanvas": "Canvas",
   "settingsAccountResourceBooker": "Resource Booker",

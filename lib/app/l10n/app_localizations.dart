@@ -471,6 +471,18 @@ abstract class AppLocalizations {
   /// **'Resource Booker session expired'**
   String get bookingNeedsLoginTitle;
 
+  /// No description provided for @bookingMyBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'My bookings'**
+  String get bookingMyBookings;
+
+  /// No description provided for @bookingTypeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking type is currently unavailable.'**
+  String get bookingTypeUnavailable;
+
   /// No description provided for @settingsSectionAccount.
   ///
   /// In en, this message translates to:

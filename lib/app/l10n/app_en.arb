@@ -97,6 +97,8 @@
   "optionalResourceBookerTitle": "Resource Booker",
   "optionalResourceBookerDescription": "Book study rooms and teaching rooms with floor plans and live availability.",
   "bookingNeedsLoginTitle": "Resource Booker session expired",
+  "bookingMyBookings": "My bookings",
+  "bookingTypeUnavailable": "This booking type is currently unavailable.",
   "settingsSectionAccount": "Account",
   "settingsAccountCanvas": "Canvas",
   "settingsAccountResourceBooker": "Resource Booker",
