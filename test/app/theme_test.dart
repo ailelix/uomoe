@@ -111,7 +111,7 @@ void main() {
   group('textThemeForPlatform', () {
     final base = Typography.material2021().englishLike;
 
-    test('desktop bumps body and label text by one pixel', () {
+    test('desktop bumps body and label text by one pixel, bodySmall by two', () {
       for (final platform in [
         TargetPlatform.linux,
         TargetPlatform.macOS,
@@ -121,7 +121,7 @@ void main() {
 
         expect(bumped.bodyLarge!.fontSize, base.bodyLarge!.fontSize! + 1);
         expect(bumped.bodyMedium!.fontSize, base.bodyMedium!.fontSize! + 1);
-        expect(bumped.bodySmall!.fontSize, base.bodySmall!.fontSize! + 1);
+        expect(bumped.bodySmall!.fontSize, base.bodySmall!.fontSize! + 2);
         expect(bumped.labelLarge!.fontSize, base.labelLarge!.fontSize! + 1);
         expect(bumped.labelMedium!.fontSize, base.labelMedium!.fontSize! + 1);
         expect(bumped.titleLarge!.fontSize, base.titleLarge!.fontSize);

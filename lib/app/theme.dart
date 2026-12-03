@@ -66,7 +66,8 @@ bool isDesktopTextPlatform(TargetPlatform platform) => switch (platform) {
   TargetPlatform.fuchsia => false,
 };
 
-/// Bumps body and label text by 1 logical pixel on desktop.
+/// Bumps body and label text by 1 logical pixel on desktop, and the smallest
+/// body text ([TextTheme.bodySmall]) by 2 so captions stay readable.
 ///
 /// Titles and headlines are unchanged; web and mobile keep [base].
 TextTheme textThemeForPlatform(
@@ -76,16 +77,16 @@ TextTheme textThemeForPlatform(
 }) {
   if (isWeb || !isDesktopTextPlatform(platform)) return base;
 
-  TextStyle? bump(TextStyle? style) {
+  TextStyle? bump(TextStyle? style, [double by = 1]) {
     final size = style?.fontSize;
     if (style == null || size == null) return style;
-    return style.copyWith(fontSize: size + 1);
+    return style.copyWith(fontSize: size + by);
   }
 
   return base.copyWith(
     bodyLarge: bump(base.bodyLarge),
     bodyMedium: bump(base.bodyMedium),
-    bodySmall: bump(base.bodySmall),
+    bodySmall: bump(base.bodySmall, 2),
     labelLarge: bump(base.labelLarge),
     labelMedium: bump(base.labelMedium),
   );
