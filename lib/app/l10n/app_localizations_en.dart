@@ -347,6 +347,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingRoomLabel => 'Room';
 
   @override
+  String get bookingNoBookings => 'No upcoming bookings';
+
+  @override
+  String get bookingCancelTitle => 'Cancel booking?';
+
+  @override
+  String get bookingCancelBody => 'This will cancel the booking.';
+
+  @override
+  String get bookingCancelReason => 'Reason (optional)';
+
+  @override
+  String get bookingCancelConfirm => 'Cancel booking';
+
+  @override
+  String get bookingCancelled => 'Booking cancelled';
+
+  @override
   String get settingsSectionAccount => 'Account';
 
   @override

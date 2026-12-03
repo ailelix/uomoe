@@ -42,8 +42,10 @@ void main() {
   });
 
   group('optionalFeatures', () {
-    test('registry is empty in v1', () {
-      expect(optionalFeatures, isEmpty);
+    test('registry contains Resource Booker', () {
+      final ids = optionalFeatures.map((feature) => feature.id);
+      expect(ids, contains(kResourceBookerFeatureId));
+      expect(ids.toSet().length, ids.length);
     });
   });
 }

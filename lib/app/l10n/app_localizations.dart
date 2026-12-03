@@ -657,6 +657,42 @@ abstract class AppLocalizations {
   /// **'Room'**
   String get bookingRoomLabel;
 
+  /// No description provided for @bookingNoBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming bookings'**
+  String get bookingNoBookings;
+
+  /// No description provided for @bookingCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel booking?'**
+  String get bookingCancelTitle;
+
+  /// No description provided for @bookingCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will cancel the booking.'**
+  String get bookingCancelBody;
+
+  /// No description provided for @bookingCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get bookingCancelReason;
+
+  /// No description provided for @bookingCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel booking'**
+  String get bookingCancelConfirm;
+
+  /// No description provided for @bookingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking cancelled'**
+  String get bookingCancelled;
+
   /// No description provided for @settingsSectionAccount.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
@@ -191,14 +192,17 @@ class _BookingTypeContentState extends ConsumerState<_BookingTypeContent> {
     BuildContext context,
     TimelineRow row,
     TimeRange selection,
-  ) {
-    return showBookingConfirm(
+  ) async {
+    final created = await showBookingConfirm(
       context,
       type: widget.data.type,
       resource: row.resource,
       capacity: row.capacity,
       range: selection,
     );
+    if (created == null || !context.mounted) return;
+    ref.invalidate(myBookingsProvider);
+    context.go('/booking/mine?highlight=$created');
   }
 
   @override
@@ -233,21 +237,24 @@ class _BookingTypeContentState extends ConsumerState<_BookingTypeContent> {
     final location = locations[locationIndex];
 
     final initial = defaultSelection(grid, now);
-    if (_day == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _day == null) {
-          setState(() {
-            _day = initial.day;
-            _selection = initial.range;
-          });
-        }
-      });
-    }
     var day = _day ?? initial.day;
     if (!dateDays.contains(day) && dateDays.isNotEmpty) {
       day = dateDays.first;
     }
-    final selection = _selection ?? initial.range;
+    final initialSelection = day == initial.day
+        ? initial.range
+        : _firstRange(grid, day);
+    final selection = _selection ?? initialSelection;
+    if (_day == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _day == null) {
+          setState(() {
+            _day = day;
+            _selection = selection;
+          });
+        }
+      });
+    }
 
     FloorPlanFloor? floor;
     List<MappedRoom> mapRooms = const [];
@@ -611,6 +618,7 @@ class _BookingTypeContentState extends ConsumerState<_BookingTypeContent> {
           ],
         );
       } else {
+        _sheetController = null;
         content = Row(
           children: [
             Expanded(child: mapPane(floor)),
@@ -620,6 +628,7 @@ class _BookingTypeContentState extends ConsumerState<_BookingTypeContent> {
         );
       }
     } else {
+      _sheetController = null;
       content = timelinePane();
     }
 

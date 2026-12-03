@@ -318,6 +318,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookingRoomLabel => '房间';
 
   @override
+  String get bookingNoBookings => '暂无即将到来的预订';
+
+  @override
+  String get bookingCancelTitle => '取消预订？';
+
+  @override
+  String get bookingCancelBody => '此操作将取消该预订。';
+
+  @override
+  String get bookingCancelReason => '理由（选填）';
+
+  @override
+  String get bookingCancelConfirm => '取消预订';
+
+  @override
+  String get bookingCancelled => '预订已取消';
+
+  @override
   String get settingsSectionAccount => '账号';
 
   @override
