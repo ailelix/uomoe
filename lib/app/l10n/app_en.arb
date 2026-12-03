@@ -123,6 +123,55 @@
   },
   "bookingLocation": "Location",
   "bookingFloor": "Floor",
+  "bookingConfirmTitle": "Confirm booking",
+  "bookingDefaultTitle": "Study",
+  "bookingTitleLabel": "Title",
+  "bookingTitleRequired": "Enter a booking title",
+  "bookingInfoTitle": "Booking notes",
+  "bookingSubmit": "Book",
+  "bookingSlotTaken": "This slot was just booked. Pick another time.",
+  "bookingGenericError": "Could not create the booking. Please try again.",
+  "bookingFormLoadFailed": "Could not load the booking form.",
+  "bookingWarningsTitle": "Booking warnings",
+  "bookingWarningsBody": "The server returned these warnings. Continue anyway?",
+  "bookingWarningsContinue": "Continue",
+  "bookingWebFallbackTitle": "Fill this form on the website",
+  "bookingWebFallbackBody": "This booking type uses a form field the app cannot display. Open Resource Booker in your browser to complete the booking.",
+  "bookingOpenInWeb": "Open in browser",
+  "bookingFieldRequired": "{field} is required",
+  "@bookingFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingFieldRange": "{field} must be between {min} and {max}",
+  "@bookingFieldRange": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingFieldInvalid": "{field} is invalid",
+  "@bookingFieldInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDateLabel": "Date",
+  "bookingTimeLabel": "Time",
+  "bookingCapacityLabel": "Capacity",
+  "bookingRoomLabel": "Room",
   "settingsSectionAccount": "Account",
   "settingsAccountCanvas": "Canvas",
   "settingsAccountResourceBooker": "Resource Booker",

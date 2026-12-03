@@ -245,6 +245,79 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookingFloor => '楼层';
 
   @override
+  String get bookingConfirmTitle => '确认预订';
+
+  @override
+  String get bookingDefaultTitle => 'Study';
+
+  @override
+  String get bookingTitleLabel => '标题';
+
+  @override
+  String get bookingTitleRequired => '请输入预订标题';
+
+  @override
+  String get bookingInfoTitle => '预订须知';
+
+  @override
+  String get bookingSubmit => '预订';
+
+  @override
+  String get bookingSlotTaken => '这段时间刚被订走了，请选择其他时间。';
+
+  @override
+  String get bookingGenericError => '无法创建预订，请重试。';
+
+  @override
+  String get bookingFormLoadFailed => '无法加载预订表单。';
+
+  @override
+  String get bookingWarningsTitle => '预订提示';
+
+  @override
+  String get bookingWarningsBody => '服务端返回了以下提示，仍要继续吗？';
+
+  @override
+  String get bookingWarningsContinue => '继续';
+
+  @override
+  String get bookingWebFallbackTitle => '请在网页上填写此表单';
+
+  @override
+  String get bookingWebFallbackBody =>
+      '此预订类型的表单包含 App 无法显示的字段。请在浏览器中打开 Resource Booker 完成预订。';
+
+  @override
+  String get bookingOpenInWeb => '在浏览器中打开';
+
+  @override
+  String bookingFieldRequired(String field) {
+    return '请填写$field';
+  }
+
+  @override
+  String bookingFieldRange(String field, String min, String max) {
+    return '$field 必须在 $min 到 $max 之间';
+  }
+
+  @override
+  String bookingFieldInvalid(String field) {
+    return '$field 无效';
+  }
+
+  @override
+  String get bookingDateLabel => '日期';
+
+  @override
+  String get bookingTimeLabel => '时间段';
+
+  @override
+  String get bookingCapacityLabel => '容量';
+
+  @override
+  String get bookingRoomLabel => '房间';
+
+  @override
   String get settingsSectionAccount => '账号';
 
   @override

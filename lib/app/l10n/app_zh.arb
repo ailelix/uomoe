@@ -88,6 +88,55 @@
   },
   "bookingLocation": "位置",
   "bookingFloor": "楼层",
+  "bookingConfirmTitle": "确认预订",
+  "bookingDefaultTitle": "Study",
+  "bookingTitleLabel": "标题",
+  "bookingTitleRequired": "请输入预订标题",
+  "bookingInfoTitle": "预订须知",
+  "bookingSubmit": "预订",
+  "bookingSlotTaken": "这段时间刚被订走了，请选择其他时间。",
+  "bookingGenericError": "无法创建预订，请重试。",
+  "bookingFormLoadFailed": "无法加载预订表单。",
+  "bookingWarningsTitle": "预订提示",
+  "bookingWarningsBody": "服务端返回了以下提示，仍要继续吗？",
+  "bookingWarningsContinue": "继续",
+  "bookingWebFallbackTitle": "请在网页上填写此表单",
+  "bookingWebFallbackBody": "此预订类型的表单包含 App 无法显示的字段。请在浏览器中打开 Resource Booker 完成预订。",
+  "bookingOpenInWeb": "在浏览器中打开",
+  "bookingFieldRequired": "请填写{field}",
+  "@bookingFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingFieldRange": "{field} 必须在 {min} 到 {max} 之间",
+  "@bookingFieldRange": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingFieldInvalid": "{field} 无效",
+  "@bookingFieldInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDateLabel": "日期",
+  "bookingTimeLabel": "时间段",
+  "bookingCapacityLabel": "容量",
+  "bookingRoomLabel": "房间",
   "settingsSectionAccount": "账号",
   "settingsAccountCanvas": "Canvas",
   "settingsAccountResourceBooker": "Resource Booker",

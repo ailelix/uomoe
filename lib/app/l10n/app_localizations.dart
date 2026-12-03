@@ -525,6 +525,138 @@ abstract class AppLocalizations {
   /// **'Floor'**
   String get bookingFloor;
 
+  /// No description provided for @bookingConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm booking'**
+  String get bookingConfirmTitle;
+
+  /// No description provided for @bookingDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get bookingDefaultTitle;
+
+  /// No description provided for @bookingTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get bookingTitleLabel;
+
+  /// No description provided for @bookingTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a booking title'**
+  String get bookingTitleRequired;
+
+  /// No description provided for @bookingInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking notes'**
+  String get bookingInfoTitle;
+
+  /// No description provided for @bookingSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get bookingSubmit;
+
+  /// No description provided for @bookingSlotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This slot was just booked. Pick another time.'**
+  String get bookingSlotTaken;
+
+  /// No description provided for @bookingGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the booking. Please try again.'**
+  String get bookingGenericError;
+
+  /// No description provided for @bookingFormLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the booking form.'**
+  String get bookingFormLoadFailed;
+
+  /// No description provided for @bookingWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking warnings'**
+  String get bookingWarningsTitle;
+
+  /// No description provided for @bookingWarningsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned these warnings. Continue anyway?'**
+  String get bookingWarningsBody;
+
+  /// No description provided for @bookingWarningsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get bookingWarningsContinue;
+
+  /// No description provided for @bookingWebFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill this form on the website'**
+  String get bookingWebFallbackTitle;
+
+  /// No description provided for @bookingWebFallbackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking type uses a form field the app cannot display. Open Resource Booker in your browser to complete the booking.'**
+  String get bookingWebFallbackBody;
+
+  /// No description provided for @bookingOpenInWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get bookingOpenInWeb;
+
+  /// No description provided for @bookingFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required'**
+  String bookingFieldRequired(String field);
+
+  /// No description provided for @bookingFieldRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be between {min} and {max}'**
+  String bookingFieldRange(String field, String min, String max);
+
+  /// No description provided for @bookingFieldInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is invalid'**
+  String bookingFieldInvalid(String field);
+
+  /// No description provided for @bookingDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bookingDateLabel;
+
+  /// No description provided for @bookingTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get bookingTimeLabel;
+
+  /// No description provided for @bookingCapacityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get bookingCapacityLabel;
+
+  /// No description provided for @bookingRoomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get bookingRoomLabel;
+
   /// No description provided for @settingsSectionAccount.
   ///
   /// In en, this message translates to:

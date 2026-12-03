@@ -271,6 +271,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingFloor => 'Floor';
 
   @override
+  String get bookingConfirmTitle => 'Confirm booking';
+
+  @override
+  String get bookingDefaultTitle => 'Study';
+
+  @override
+  String get bookingTitleLabel => 'Title';
+
+  @override
+  String get bookingTitleRequired => 'Enter a booking title';
+
+  @override
+  String get bookingInfoTitle => 'Booking notes';
+
+  @override
+  String get bookingSubmit => 'Book';
+
+  @override
+  String get bookingSlotTaken =>
+      'This slot was just booked. Pick another time.';
+
+  @override
+  String get bookingGenericError =>
+      'Could not create the booking. Please try again.';
+
+  @override
+  String get bookingFormLoadFailed => 'Could not load the booking form.';
+
+  @override
+  String get bookingWarningsTitle => 'Booking warnings';
+
+  @override
+  String get bookingWarningsBody =>
+      'The server returned these warnings. Continue anyway?';
+
+  @override
+  String get bookingWarningsContinue => 'Continue';
+
+  @override
+  String get bookingWebFallbackTitle => 'Fill this form on the website';
+
+  @override
+  String get bookingWebFallbackBody =>
+      'This booking type uses a form field the app cannot display. Open Resource Booker in your browser to complete the booking.';
+
+  @override
+  String get bookingOpenInWeb => 'Open in browser';
+
+  @override
+  String bookingFieldRequired(String field) {
+    return '$field is required';
+  }
+
+  @override
+  String bookingFieldRange(String field, String min, String max) {
+    return '$field must be between $min and $max';
+  }
+
+  @override
+  String bookingFieldInvalid(String field) {
+    return '$field is invalid';
+  }
+
+  @override
+  String get bookingDateLabel => 'Date';
+
+  @override
+  String get bookingTimeLabel => 'Time';
+
+  @override
+  String get bookingCapacityLabel => 'Capacity';
+
+  @override
+  String get bookingRoomLabel => 'Room';
+
+  @override
   String get settingsSectionAccount => 'Account';
 
   @override

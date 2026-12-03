@@ -10,6 +10,7 @@ import 'package:uomoe/shared/async_value_view.dart';
 import 'package:uomoe/shared/state_views.dart';
 import 'package:uomoe/shared/window_size.dart';
 
+import 'booking_confirm_sheet.dart';
 import 'booking_locations.dart';
 import 'booking_providers.dart';
 import 'booking_time.dart';
@@ -190,20 +191,13 @@ class _BookingTypeContentState extends ConsumerState<_BookingTypeContent> {
     BuildContext context,
     TimelineRow row,
     TimeRange selection,
-  ) async {
-    // Replaced by the confirmation sheet in the next task.
-    final l10n = AppLocalizations.of(context)!;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        content: Text(l10n.placeholderComingSoon),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.cancel),
-          ),
-        ],
-      ),
+  ) {
+    return showBookingConfirm(
+      context,
+      type: widget.data.type,
+      resource: row.resource,
+      capacity: row.capacity,
+      range: selection,
     );
   }
 
