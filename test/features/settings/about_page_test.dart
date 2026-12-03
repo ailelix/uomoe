@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/app_info.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/features/settings/about_page.dart';
+import 'package:uomoe/shared/app_logo.dart';
 
 void main() {
   testWidgets('About page shows repo link and developers, '
@@ -34,10 +35,7 @@ void main() {
     }
     expect(find.byType(CircleAvatar), findsNWidgets(appDevelopers.length));
     expect(find.text('免责声明'), findsNothing);
-    expect(
-      find.image(const AssetImage('assets/images/app_logo.png')),
-      findsOneWidget,
-    );
+    expect(find.image(const AssetImage(AppLogo.asset)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

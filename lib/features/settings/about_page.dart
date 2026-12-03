@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/app_info.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/shared/app_logo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// About page (spec §6.8): logo, version and tagline at the top; below the
@@ -29,18 +30,7 @@ class AboutPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // App icon, rounded like a launcher icon.
-                  Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.asset(
-                        'assets/images/app_logo.png',
-                        width: 88,
-                        height: 88,
-                        filterQuality: FilterQuality.medium,
-                      ),
-                    ),
-                  ),
+                  const Center(child: AppLogo()),
                   const SizedBox(height: 16),
                   Text(
                     l10n.appTitle,

@@ -9,6 +9,7 @@ import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/theme.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
+import 'package:uomoe/shared/app_logo.dart';
 
 /// Top-level Settings page matching spec §6.8.
 class SettingsPage extends ConsumerStatefulWidget {
@@ -423,6 +424,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       context: context,
                       applicationName: l10n.appTitle,
                       applicationVersion: appVersion,
+                      applicationIcon: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: AppLogo(size: 64),
+                      ),
                     ),
                   ),
                   ListTile(
