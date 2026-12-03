@@ -1737,6 +1737,48 @@ abstract class AppLocalizations {
   /// **'Deleted all downloaded files'**
   String get downloadsDeletedAll;
 
+  /// No description provided for @fileShowInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get fileShowInFolder;
+
+  /// No description provided for @fileShowInFolderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the file\'s folder.'**
+  String get fileShowInFolderFailed;
+
+  /// No description provided for @filePreviewUnsupportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No in-app preview'**
+  String get filePreviewUnsupportedTitle;
+
+  /// No description provided for @filePreviewUnsupportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type can\'t be shown in the app. Use the button at the top right to open or share it.'**
+  String get filePreviewUnsupportedBody;
+
+  /// No description provided for @fileShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get fileShare;
+
+  /// No description provided for @fileOpenWithDefaultApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with default app'**
+  String get fileOpenWithDefaultApp;
+
+  /// No description provided for @fileShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open or share this file.'**
+  String get fileShareFailed;
+
   /// No description provided for @downloadsVideos.
   ///
   /// In en, this message translates to:

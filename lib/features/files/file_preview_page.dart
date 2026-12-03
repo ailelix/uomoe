@@ -15,8 +15,8 @@ import 'package:uomoe/features/files/files_providers.dart';
 import 'package:uomoe/features/files/folder_page.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
+import 'package:uomoe/shared/local_file_actions.dart';
 import 'package:uomoe/shared/state_views.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 enum _PreviewPhase {
   initializing,
@@ -25,7 +25,7 @@ enum _PreviewPhase {
   viewingPdf,
   viewingImage,
   openedInWeb,
-  openedExternally,
+  unsupported,
   fallbackCanvasWeb,
   error,
 }
@@ -88,6 +88,12 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
     return primary;
   }
 
+  IconData get _shareIcon =>
+      shareOpensWithDefaultApp() ? Icons.open_in_new : Icons.share;
+
+  String _shareLabel(AppLocalizations l10n) =>
+      shareOpensWithDefaultApp() ? l10n.fileOpenWithDefaultApp : l10n.fileShare;
+
   String _title(AppLocalizations l10n) {
     final name = _resolvedFile?.displayName ?? _localFile?.displayName ?? '';
     return name.trim().isNotEmpty ? name.trim() : l10n.routeFilePreview;
@@ -130,8 +136,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
     });
 
     var existing =
-        _localFile ??
-        await ref.read(downloadStoreProvider).find(widget.fileId);
+        _localFile ?? await ref.read(downloadStoreProvider).find(widget.fileId);
     if (existing != null && !await existing.file.exists()) {
       existing = null;
     }
@@ -191,8 +196,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
       case FileKind.other:
         final local = await _ensureDownloaded();
         if (!mounted || local == null) return;
-        setState(() => _phase = _PreviewPhase.openedExternally);
-        await _launchLocalFile(local);
+        setState(() => _phase = _PreviewPhase.unsupported);
         return;
     }
   }
@@ -282,12 +286,11 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
       return;
     }
 
-    // Fallback when DocViewer previewUrl is null or fails: download and open
-    // with the system handler.
+    // Fallback when DocViewer previewUrl is null or fails: download and let
+    // the user open or share it from the AppBar.
     final local = await _ensureDownloaded();
     if (!mounted || local == null) return;
-    setState(() => _phase = _PreviewPhase.openedExternally);
-    await _launchLocalFile(local);
+    setState(() => _phase = _PreviewPhase.unsupported);
   }
 
   Future<void> _openOnCanvasFallback() async {
@@ -295,27 +298,9 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
     await openLinkTarget(context, ref, CanvasWeb(_canvasFallbackUrl));
   }
 
-  Future<void> _launchLocalFile(DownloadedFile local) async {
-    try {
-      final launched = await launchUrl(
-        Uri.file(local.file.path),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched && mounted) {
-        _showSnackBar(
-          AppLocalizations.of(context)!.filePreviewCouldNotOpenExternally,
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        _showSnackBar(
-          AppLocalizations.of(context)!.filePreviewCouldNotOpenExternally,
-        );
-      }
-    }
-  }
-
-  Future<void> _handleOpenWithAction() async {
+  /// Opens the local copy with the default app (desktop) or shows the share
+  /// sheet anchored at [anchor] (mobile), downloading it first if needed.
+  Future<void> _handleShareAction(BuildContext anchor) async {
     if (_openingExternalAction) return;
 
     if (_resolvedFile == null && _localFile == null) {
@@ -350,8 +335,14 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
         setState(() => _localFile = local);
       }
 
-      if (!mounted) return;
-      await _launchLocalFile(local);
+      if (!mounted || !anchor.mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      final ok = await shareLocalFile(
+        anchor,
+        local.file,
+        fileName: shareFileName(_title(l10n), local.file.path),
+      );
+      if (!ok && mounted) _showSnackBar(l10n.fileShareFailed);
     } catch (error) {
       if (!mounted) return;
       _showSnackBar(_localizedError(AppLocalizations.of(context)!, error));
@@ -360,6 +351,14 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
         setState(() => _openingExternalAction = false);
       }
     }
+  }
+
+  Future<void> _revealLocalFile() async {
+    final local = _localFile;
+    if (local == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await revealInFileManager(local.file);
+    if (!ok && mounted) _showSnackBar(l10n.fileShowInFolderFailed);
   }
 
   Future<void> _confirmDeleteLocalCopy() async {
@@ -425,11 +424,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          _title(l10n),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(_title(l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           if (_openingExternalAction)
             const Padding(
@@ -443,12 +438,14 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
               ),
             )
           else if (_resolvedFile != null || _localFile != null)
-            IconButton(
-              icon: const Icon(Icons.open_in_new),
-              tooltip: l10n.filePreviewOpenWith,
-              onPressed: canOpenWith
-                  ? () => unawaited(_handleOpenWithAction())
-                  : null,
+            Builder(
+              builder: (anchor) => IconButton(
+                icon: Icon(_shareIcon),
+                tooltip: _shareLabel(l10n),
+                onPressed: canOpenWith
+                    ? () => unawaited(_handleShareAction(anchor))
+                    : null,
+              ),
             ),
           if (hasLocalCopy)
             IconButton(
@@ -464,23 +461,43 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
     );
   }
 
-  Widget _buildBodyWithSequence(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) {
+  Widget _buildBodyWithSequence(BuildContext context, AppLocalizations l10n) {
     final body = _buildBody(context, l10n);
     final courseId = widget.courseId;
     final moduleItemId = widget.moduleItemId;
-    if (courseId == null || moduleItemId == null) return body;
+    final hasSequence = courseId != null && moduleItemId != null;
+    final showReveal =
+        canRevealInFileManager() &&
+        _localFile != null &&
+        switch (_phase) {
+          _PreviewPhase.viewingPdf ||
+          _PreviewPhase.viewingImage ||
+          _PreviewPhase.openedInWeb ||
+          _PreviewPhase.unsupported => true,
+          _ => false,
+        };
+    if (!hasSequence && !showReveal) return body;
 
     return Column(
       children: [
         Expanded(child: body),
-        ModuleSequenceBar(
-          courseId: courseId,
-          moduleItemId: moduleItemId,
-          asset: ModuleAsset(type: 'file', contentId: widget.fileId),
-        ),
+        if (showReveal)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Center(
+              child: TextButton.icon(
+                onPressed: () => unawaited(_revealLocalFile()),
+                icon: const Icon(Icons.folder_open_outlined),
+                label: Text(l10n.fileShowInFolder),
+              ),
+            ),
+          ),
+        if (hasSequence)
+          ModuleSequenceBar(
+            courseId: courseId,
+            moduleItemId: moduleItemId,
+            asset: ModuleAsset(type: 'file', contentId: widget.fileId),
+          ),
       ],
     );
   }
@@ -567,10 +584,12 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
                 EmptyState(
                   icon: Icons.picture_as_pdf_outlined,
                   message: l10n.filePreviewPdfError,
-                  action: FilledButton.tonalIcon(
-                    onPressed: () => unawaited(_handleOpenWithAction()),
-                    icon: const Icon(Icons.open_in_new),
-                    label: Text(l10n.filePreviewOpenWith),
+                  action: Builder(
+                    builder: (anchor) => FilledButton.tonalIcon(
+                      onPressed: () => unawaited(_handleShareAction(anchor)),
+                      icon: Icon(_shareIcon),
+                      label: Text(_shareLabel(l10n)),
+                    ),
                   ),
                 ),
           ),
@@ -596,10 +615,12 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
               errorBuilder: (context, _, _) => EmptyState(
                 icon: Icons.broken_image_outlined,
                 message: l10n.filePreviewImageError,
-                action: FilledButton.tonalIcon(
-                  onPressed: () => unawaited(_handleOpenWithAction()),
-                  icon: const Icon(Icons.open_in_new),
-                  label: Text(l10n.filePreviewOpenWith),
+                action: Builder(
+                  builder: (anchor) => FilledButton.tonalIcon(
+                    onPressed: () => unawaited(_handleShareAction(anchor)),
+                    icon: Icon(_shareIcon),
+                    label: Text(_shareLabel(l10n)),
+                  ),
                 ),
               ),
             ),
@@ -616,27 +637,26 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
             icon: const Icon(Icons.open_in_browser),
             label: Text(l10n.filePreviewOpenAgain),
           ),
-          secondaryAction: OutlinedButton.icon(
-            onPressed: _openingExternalAction
-                ? null
-                : () => unawaited(_handleOpenWithAction()),
-            icon: const Icon(Icons.open_in_new),
-            label: Text(l10n.filePreviewOpenWith),
+          secondaryAction: Builder(
+            builder: (anchor) => OutlinedButton.icon(
+              onPressed: _openingExternalAction
+                  ? null
+                  : () => unawaited(_handleShareAction(anchor)),
+              icon: Icon(_shareIcon),
+              label: Text(_shareLabel(l10n)),
+            ),
           ),
         );
 
-      case _PreviewPhase.openedExternally:
+      case _PreviewPhase.unsupported:
+        final size = _localFile?.size ?? _resolvedFile?.size ?? 0;
         return _PreviewNoteView(
           icon: iconForFileKind(_kind),
-          title: l10n.filePreviewOpenedExternallyTitle,
-          body: l10n.filePreviewOpenedExternallyBody,
-          primaryAction: FilledButton.icon(
-            onPressed: _openingExternalAction
-                ? null
-                : () => unawaited(_handleOpenWithAction()),
-            icon: const Icon(Icons.open_in_new),
-            label: Text(l10n.filePreviewOpenAgain),
-          ),
+          title: _title(l10n),
+          body: [
+            if (size > 0) formatFileSize(size),
+            l10n.filePreviewUnsupportedBody,
+          ].join('\n'),
         );
 
       case _PreviewPhase.fallbackCanvasWeb:
@@ -665,14 +685,14 @@ class _PreviewNoteView extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
-    required this.primaryAction,
+    this.primaryAction,
     this.secondaryAction,
   });
 
   final IconData icon;
   final String title;
   final String body;
-  final Widget primaryAction;
+  final Widget? primaryAction;
   final Widget? secondaryAction;
 
   @override
@@ -703,8 +723,10 @@ class _PreviewNoteView extends StatelessWidget {
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 20),
-              primaryAction,
+              if (primaryAction != null) ...[
+                const SizedBox(height: 20),
+                primaryAction!,
+              ],
               if (secondaryAction != null) ...[
                 const SizedBox(height: 12),
                 secondaryAction!,
@@ -721,8 +743,9 @@ String _localizedError(AppLocalizations l10n, Object error) {
   return switch (error) {
     NeedsLoginException() => l10n.errorNeedsLogin,
     OfflineException() => l10n.errorOffline,
-    ServerRejectedException(:final statusCode) =>
-      l10n.errorServerRejected(statusCode),
+    ServerRejectedException(:final statusCode) => l10n.errorServerRejected(
+      statusCode,
+    ),
     ServiceFailureException() => l10n.errorServiceFailure,
     _ => l10n.errorUnknown,
   };

@@ -949,6 +949,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadsDeletedAll => 'Deleted all downloaded files';
 
   @override
+  String get fileShowInFolder => 'Show in folder';
+
+  @override
+  String get fileShowInFolderFailed => 'Couldn\'t open the file\'s folder.';
+
+  @override
+  String get filePreviewUnsupportedTitle => 'No in-app preview';
+
+  @override
+  String get filePreviewUnsupportedBody =>
+      'This file type can\'t be shown in the app. Use the button at the top right to open or share it.';
+
+  @override
+  String get fileShare => 'Share';
+
+  @override
+  String get fileOpenWithDefaultApp => 'Open with default app';
+
+  @override
+  String get fileShareFailed => 'Couldn\'t open or share this file.';
+
+  @override
   String get downloadsVideos => 'Videos';
 
   @override

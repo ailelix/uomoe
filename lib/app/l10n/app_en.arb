@@ -492,6 +492,13 @@
     }
   },
   "downloadsDeletedAll": "Deleted all downloaded files",
+  "fileShowInFolder": "Show in folder",
+  "fileShowInFolderFailed": "Couldn't open the file's folder.",
+  "filePreviewUnsupportedTitle": "No in-app preview",
+  "filePreviewUnsupportedBody": "This file type can't be shown in the app. Use the button at the top right to open or share it.",
+  "fileShare": "Share",
+  "fileOpenWithDefaultApp": "Open with default app",
+  "fileShareFailed": "Couldn't open or share this file.",
   "downloadsVideos": "Videos",
   "messagesSegmentInbox": "Inbox",
   "messagesSegmentInboxCount": "Inbox ({count})",

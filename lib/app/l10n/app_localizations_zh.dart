@@ -898,6 +898,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadsDeletedAll => '已删除全部已下载文件';
 
   @override
+  String get fileShowInFolder => '打开文件所在位置';
+
+  @override
+  String get fileShowInFolderFailed => '无法打开文件所在位置。';
+
+  @override
+  String get filePreviewUnsupportedTitle => '无法在应用内预览';
+
+  @override
+  String get filePreviewUnsupportedBody => '这种格式不能在应用内显示，可以用右上角的按钮打开或分享。';
+
+  @override
+  String get fileShare => '分享';
+
+  @override
+  String get fileOpenWithDefaultApp => '用默认应用打开';
+
+  @override
+  String get fileShareFailed => '无法打开或分享这个文件。';
+
+  @override
   String get downloadsVideos => '视频';
 
   @override

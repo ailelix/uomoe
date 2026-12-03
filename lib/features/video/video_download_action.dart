@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/shared/local_file_actions.dart';
 
 import 'video_downloads.dart';
 import 'video_playback_controller.dart';
@@ -47,6 +49,25 @@ class VideoDownloadAction extends ConsumerWidget {
     }
   }
 
+  Future<void> _share(
+    BuildContext anchor,
+    DownloadedVideo downloaded,
+    AppLocalizations l10n,
+  ) async {
+    final title = controller.title.isNotEmpty
+        ? controller.title
+        : downloaded.title;
+    final ok = await shareLocalFile(
+      anchor,
+      downloaded.video,
+      fileName: shareFileName(title, downloaded.video.path),
+    );
+    if (ok || !anchor.mounted) return;
+    ScaffoldMessenger.maybeOf(anchor)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.fileShareFailed)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final source = this.source;
@@ -61,16 +82,38 @@ class VideoDownloadAction extends ConsumerWidget {
             .watch(downloadedVideosProvider)
             .asData
             ?.value;
-        final isDownloaded =
-            controller.isLocal ||
-            (downloadedList?.any((v) => v.key == source.downloadKey) ?? false);
+        final downloaded = downloadedList
+            ?.where((v) => v.key == source.downloadKey)
+            .firstOrNull;
+        final isDownloaded = controller.isLocal || downloaded != null;
 
         if (isDownloaded) {
-          return IconButton(
+          final doneIcon = IconButton(
             color: iconColor,
             icon: const Icon(Icons.download_done),
             tooltip: l10n.videoDownloaded,
             onPressed: null,
+          );
+          if (downloaded == null) return doneIcon;
+          final opensWithApp = shareOpensWithDefaultApp();
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Builder(
+                builder: (anchor) => IconButton(
+                  color: iconColor,
+                  icon: Icon(opensWithApp ? Icons.open_in_new : Icons.share),
+                  tooltip: opensWithApp
+                      ? l10n.fileOpenWithDefaultApp
+                      : l10n.fileShare,
+                  onPressed: () {
+                    onAfterAction?.call();
+                    unawaited(_share(anchor, downloaded, l10n));
+                  },
+                ),
+              ),
+              doneIcon,
+            ],
           );
         }
 
