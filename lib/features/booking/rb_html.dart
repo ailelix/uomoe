@@ -25,10 +25,8 @@ class RbHtml extends StatelessWidget {
       child: HtmlWidget(
         html,
         textStyle: textStyle,
-        customStylesBuilder: (element) => _stylesFor(
-          element,
-          colorScheme.primary,
-        ),
+        customStylesBuilder: (element) =>
+            _stylesFor(element, colorScheme.primary),
         onTapUrl: (url) => _openExternal(context, url),
       ),
     );
@@ -56,7 +54,10 @@ class RbHtml extends StatelessWidget {
       return false;
     }
     try {
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
       if (!launched && context.mounted) {
         _showOpenError(context);
       }
@@ -68,8 +69,7 @@ class RbHtml extends StatelessWidget {
 
   void _showOpenError(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(l10n.errorOpenLink)),
-    );
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(l10n.errorOpenLink)));
   }
 }

@@ -8,9 +8,7 @@ import 'booking_time.dart';
 import 'floor_plan/floor_plan.dart';
 import 'request_pool.dart';
 
-final rbRequestPoolProvider = Provider<RequestPool>(
-  (ref) => RequestPool(),
-);
+final rbRequestPoolProvider = Provider<RequestPool>((ref) => RequestPool());
 
 final bookingTypesProvider = FutureProvider<List<BookingType>>(
   (ref) => ref.watch(rbClientProvider).bookingTypes(),
@@ -25,10 +23,13 @@ final floorPlansProvider = FutureProvider<List<FloorPlanBuilding>>(
 );
 
 class BookingSelection {
-  const BookingSelection({this.locationIndex = 0, this.floorIndex = 0});
+  const BookingSelection({this.locationIndex = 0, this.floorIndex});
 
   final int locationIndex;
-  final int floorIndex;
+
+  /// Null until the student picks a floor: the page then opens the
+  /// building's default floor (see `defaultFloorIndex`).
+  final int? floorIndex;
 
   @override
   bool operator ==(Object other) =>
@@ -61,10 +62,10 @@ class BookingSelectionNotifier extends Notifier<BookingSelection> {
   }
 }
 
-final bookingSelectionProvider = NotifierProvider.family<
-    BookingSelectionNotifier, BookingSelection, String>(
-  BookingSelectionNotifier.new,
-);
+final bookingSelectionProvider =
+    NotifierProvider.family<BookingSelectionNotifier, BookingSelection, String>(
+      BookingSelectionNotifier.new,
+    );
 
 class BookingTypeData {
   const BookingTypeData({
@@ -78,85 +79,77 @@ class BookingTypeData {
   final List<BookingLocation> locations;
 }
 
-final bookingTypeDataProvider =
-    FutureProvider.autoDispose.family<BookingTypeData, String>(
-  (ref, bookingTypeId) async {
-    final client = ref.watch(rbClientProvider);
-    final pool = ref.watch(rbRequestPoolProvider);
-    final types = await ref.watch(bookingTypesProvider.future);
-    final type = types.firstWhere(
-      (candidate) => candidate.identity == bookingTypeId,
-      orElse: () => throw StateError('Unknown booking type $bookingTypeId'),
-    );
-    final settings = await ref.watch(rbInstitutionSettingsProvider.future);
-    final plans = await ref.watch(floorPlansProvider.future);
+final bookingTypeDataProvider = FutureProvider.autoDispose
+    .family<BookingTypeData, String>((ref, bookingTypeId) async {
+      final client = ref.watch(rbClientProvider);
+      final pool = ref.watch(rbRequestPoolProvider);
+      final types = await ref.watch(bookingTypesProvider.future);
+      final type = types.firstWhere(
+        (candidate) => candidate.identity == bookingTypeId,
+        orElse: () => throw StateError('Unknown booking type $bookingTypeId'),
+      );
+      final settings = await ref.watch(rbInstitutionSettingsProvider.future);
+      final plans = await ref.watch(floorPlansProvider.future);
 
-    final resources = await pool.run(
-      () => client.allResources(bookingTypeId),
-    );
-    final groups = await pool.run(
-      () => client.resourceGroups(bookingTypeId),
-    );
+      final resources = await pool.run(
+        () => client.allResources(bookingTypeId),
+      );
+      final groups = await pool.run(() => client.resourceGroups(bookingTypeId));
 
-    return BookingTypeData(
-      type: type,
-      grid: TimeGrid.fromCalendar(type.effectiveCalendar(settings)),
-      locations: buildLocations(
-        bookingTypeId: bookingTypeId,
-        resources: resources,
-        groups: groups,
-        plans: plans,
-      ),
-    );
-  },
-);
+      return BookingTypeData(
+        type: type,
+        grid: TimeGrid.fromCalendar(type.effectiveCalendar(settings)),
+        locations: buildLocations(
+          bookingTypeId: bookingTypeId,
+          resources: resources,
+          groups: groups,
+          plans: plans,
+        ),
+      );
+    });
 
 /// Resource details are kept for the session (in memory only) because the UI
 /// needs capacity when scrolling the timeline.
 final resourceDetailProvider =
-    FutureProvider.family<RbResourceDetail, (String, String)>(
-  (ref, key) {
-    final (bookingTypeId, resourceId) = key;
-    return ref
-        .watch(rbClientProvider)
-        .resourceDetail(bookingTypeId, resourceId);
-  },
-);
+    FutureProvider.family<RbResourceDetail, (String, String)>((ref, key) {
+      final (bookingTypeId, resourceId) = key;
+      return ref
+          .watch(rbClientProvider)
+          .resourceDetail(bookingTypeId, resourceId);
+    });
 
 final roomDayProvider = FutureProvider.autoDispose
-    .family<List<Segment>, (String, String, LondonDay)>(
-  (ref, key) async {
-    final (bookingTypeId, resourceId, day) = key;
-    final client = ref.watch(rbClientProvider);
-    final pool = ref.watch(rbRequestPoolProvider);
-    final data = await ref.watch(
-      bookingTypeDataProvider(bookingTypeId).future,
-    );
-    final busy = await pool.run(
-      () => client.busyTimes(
-        bookingTypeId,
-        resourceId,
-        day.startInstant,
-        day.endInstant,
-      ),
-    );
-    return daySegments(
-      busy: busy,
-      grid: data.grid,
-      day: day,
-      now: DateTime.now(),
-    );
-  },
-);
+    .family<List<Segment>, (String, String, LondonDay)>((ref, key) async {
+      final (bookingTypeId, resourceId, day) = key;
+      final client = ref.watch(rbClientProvider);
+      final pool = ref.watch(rbRequestPoolProvider);
+      final data = await ref.watch(
+        bookingTypeDataProvider(bookingTypeId).future,
+      );
+      final busy = await pool.run(
+        () => client.busyTimes(
+          bookingTypeId,
+          resourceId,
+          day.startInstant,
+          day.endInstant,
+        ),
+      );
+      return daySegments(
+        busy: busy,
+        grid: data.grid,
+        day: day,
+        now: DateTime.now(),
+      );
+    });
 
-final myBookingsProvider = FutureProvider.autoDispose<List<Booking>>(
-  (ref) async {
-    final bookings = await ref.watch(rbClientProvider).myBookings();
-    final now = DateTime.now();
-    final upcoming = [
-      for (final booking in bookings)
-        if (booking.end.isAfter(now)) booking,
-    ]..sort((a, b) => a.start.compareTo(b.start));
-    return upcoming;
-  },
-);
+final myBookingsProvider = FutureProvider.autoDispose<List<Booking>>((
+  ref,
+) async {
+  final bookings = await ref.watch(rbClientProvider).myBookings();
+  final now = DateTime.now();
+  final upcoming = [
+    for (final booking in bookings)
+      if (booking.end.isAfter(now)) booking,
+  ]..sort((a, b) => a.start.compareTo(b.start));
+  return upcoming;
+});

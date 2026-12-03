@@ -26,10 +26,9 @@ class TimeGrid {
 
   factory TimeGrid.fromCalendar(CalendarOptions calendar) {
     final index = calendar.bookingTimes;
-    final starts =
-        index >= 0 && index < _startMinuteTable.length
-            ? _startMinuteTable[index]
-            : const [0, 30];
+    final starts = index >= 0 && index < _startMinuteTable.length
+        ? _startMinuteTable[index]
+        : const [0, 30];
     final step = starts.length > 1 ? starts[1] - starts[0] : 60;
     return TimeGrid(
       startMinutes: List.unmodifiable(starts),
@@ -80,7 +79,8 @@ class LondonDay {
   int get hashCode => Object.hash(year, month, day);
 
   @override
-  String toString() => '$year-${month.toString().padLeft(2, '0')}-'
+  String toString() =>
+      '$year-${month.toString().padLeft(2, '0')}-'
       '${day.toString().padLeft(2, '0')}';
 }
 
@@ -117,11 +117,7 @@ List<DateTime> slotStarts(TimeGrid grid, LondonDay day) {
 enum SegmentKind { free, booked, closed, past }
 
 class Segment {
-  const Segment({
-    required this.start,
-    required this.end,
-    required this.kind,
-  });
+  const Segment({required this.start, required this.end, required this.kind});
 
   final DateTime start;
   final DateTime end;
@@ -148,8 +144,7 @@ List<Segment> daySegments({
 
   final clipped = <(DateTime, DateTime, SegmentKind)>[];
   for (final entry in busy) {
-    final start =
-        entry.start.isBefore(windowStart) ? windowStart : entry.start;
+    final start = entry.start.isBefore(windowStart) ? windowStart : entry.start;
     final end = entry.end.isAfter(windowEnd) ? windowEnd : entry.end;
     if (!end.isAfter(start)) continue;
     final kind = entry.kind == BusyTimeKind.template
@@ -224,10 +219,7 @@ bool isRangeFree(List<Segment> segments, TimeRange range) {
     final dayEnd = _instantAtMinute(today, grid.dayEndMinute);
     return (
       day: today,
-      range: TimeRange(
-        start: start,
-        end: end.isAfter(dayEnd) ? dayEnd : end,
-      ),
+      range: TimeRange(start: start, end: end.isAfter(dayEnd) ? dayEnd : end),
     );
   }
 
@@ -293,4 +285,101 @@ TimeRange gapSelection(
   }
   if (end.isBefore(tappedSlotStart)) end = tappedSlotStart;
   return TimeRange(start: tappedSlotStart, end: end);
+}
+
+/// Slot starts of [day] that have not begun yet at [now].
+List<DateTime> _openSlotStarts(TimeGrid grid, LondonDay day, DateTime now) => [
+  for (final slot in slotStarts(grid, day))
+    if (!slot.isBefore(now)) slot,
+];
+
+DateTime? _nearest(Iterable<DateTime> candidates, DateTime target) {
+  DateTime? best;
+  Duration? bestDistance;
+  for (final c in candidates) {
+    final distance = c.difference(target).abs();
+    if (bestDistance == null || distance < bestDistance) {
+      best = c;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+/// Moves only the start of [range] to the slot start nearest [pointer],
+/// keeping at least one step before the end and never before [now].
+TimeRange resizeRangeStart(
+  TimeGrid grid,
+  LondonDay day,
+  TimeRange range,
+  DateTime pointer, {
+  required DateTime now,
+}) {
+  final start = _nearest(
+    _openSlotStarts(grid, day, now).where((s) => s.isBefore(range.end)),
+    pointer,
+  );
+  return start == null ? range : TimeRange(start: start, end: range.end);
+}
+
+/// Moves only the end of [range] to the boundary nearest [pointer]: a later
+/// slot start or the end of the bookable day.
+TimeRange resizeRangeEnd(
+  TimeGrid grid,
+  LondonDay day,
+  TimeRange range,
+  DateTime pointer, {
+  required DateTime now,
+}) {
+  final dayEnd = _instantAtMinute(day, grid.dayEndMinute);
+  final end = _nearest(
+    [...slotStarts(grid, day), dayEnd].where((b) => b.isAfter(range.start)),
+    pointer,
+  );
+  return end == null ? range : TimeRange(start: range.start, end: end);
+}
+
+/// Slides [range] by [delta] without changing its length, snapped to a slot
+/// start and kept inside the bookable, not-yet-started part of the day.
+TimeRange shiftRange(
+  TimeGrid grid,
+  LondonDay day,
+  TimeRange range,
+  Duration delta, {
+  required DateTime now,
+}) {
+  final dayEnd = _instantAtMinute(day, grid.dayEndMinute);
+  final length = range.length;
+  final start = _nearest(
+    _openSlotStarts(
+      grid,
+      day,
+      now,
+    ).where((s) => !s.add(length).isAfter(dayEnd)),
+    range.start.add(delta),
+  );
+  return start == null
+      ? range
+      : TimeRange(start: start, end: start.add(length));
+}
+
+/// Whether [a] and [b] share any time (touching ends do not count).
+bool rangesOverlap(TimeRange a, TimeRange b) =>
+    a.start.isBefore(b.end) && b.start.isBefore(a.end);
+
+/// The student's booked time per resource ID, one range per occurrence.
+Map<String, List<TimeRange>> ownBookingsByResource(List<Booking> bookings) {
+  final result = <String, List<TimeRange>>{};
+  for (final booking in bookings) {
+    final ranges = booking.occurrences.isEmpty
+        ? [TimeRange(start: booking.start, end: booking.end)]
+        : [
+            for (final o in booking.occurrences)
+              TimeRange(start: o.start, end: o.end),
+          ];
+    for (final resource in booking.resources) {
+      result.putIfAbsent(resource.identity, () => []).addAll(ranges);
+    }
+  }
+  return result;
 }

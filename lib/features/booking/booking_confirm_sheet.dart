@@ -110,8 +110,7 @@ class _BookingConfirmContentState
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_titleSeeded) {
-      _titleController.text =
-          AppLocalizations.of(context)!.bookingDefaultTitle;
+      _titleController.text = AppLocalizations.of(context)!.bookingDefaultTitle;
       _titleSeeded = true;
     }
   }
@@ -149,8 +148,7 @@ class _BookingConfirmContentState
             if (field.defaultValue is List) {
               _values.putIfAbsent(field.identity, () {
                 return [
-                  for (final value in field.defaultValue! as List)
-                    '$value',
+                  for (final value in field.defaultValue! as List) '$value',
                 ];
               });
             }
@@ -208,8 +206,7 @@ class _BookingConfirmContentState
             }
           case BookingFormFieldKind.multipleChoice:
             final selected = _values[field.identity];
-            if (field.isMandatory &&
-                (selected is! List || selected.isEmpty)) {
+            if (field.isMandatory && (selected is! List || selected.isEmpty)) {
               return l10n.bookingFieldRequired(label);
             }
           case BookingFormFieldKind.attachment:
@@ -276,18 +273,13 @@ class _BookingConfirmContentState
     try {
       final client = ref.read(rbClientProvider);
       final day = LondonDay.of(widget.range.start);
-      final key = (
-        widget.type.identity,
-        widget.resource.identity,
-        day,
-      );
+      final key = (widget.type.identity, widget.resource.identity, day);
       ref.invalidate(roomDayProvider(key));
       final segments = await ref.read(roomDayProvider(key).future);
       if (!mounted) return;
       if (!isRangeFree(segments, widget.range)) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(l10n.bookingSlotTaken)),
-        );
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(l10n.bookingSlotTaken)));
         Navigator.of(context).pop();
         return;
       }
@@ -378,10 +370,8 @@ class _BookingConfirmContentState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final settings = ref
-        .watch(rbInstitutionSettingsProvider)
-        .asData
-        ?.value ??
+    final settings =
+        ref.watch(rbInstitutionSettingsProvider).asData?.value ??
         const RbInstitutionSettings();
 
     if (_formFuture == null) {
@@ -501,9 +491,8 @@ class _BookingConfirmContentState
   ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final dateText = DateFormat.yMMMd(l10n.localeName).format(
-      toLondonWallClock(widget.range.start),
-    );
+    final dateText = DateFormat.yMMMEd(l10n.localeName)
+        .format(toLondonWallClock(widget.range.start));
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -548,10 +537,7 @@ class _BookingConfirmContentState
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
-                      _InfoRow(
-                        label: l10n.bookingDateLabel,
-                        value: dateText,
-                      ),
+                      _InfoRow(label: l10n.bookingDateLabel, value: dateText),
                       _InfoRow(
                         label: l10n.bookingTimeLabel,
                         value: _rangeText(widget.range),
@@ -559,7 +545,7 @@ class _BookingConfirmContentState
                       if (widget.capacity != null)
                         _InfoRow(
                           label: l10n.bookingCapacityLabel,
-                          value: '${widget.capacity}',
+                          value: l10n.bookingCapacity(widget.capacity!),
                         ),
                     ],
                   ),
@@ -593,12 +579,7 @@ class _BookingConfirmContentState
                       if (field.isActive)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: _formField(
-                            context,
-                            l10n,
-                            settings,
-                            field,
-                          ),
+                          child: _formField(context, l10n, settings, field),
                         ),
                   ],
                 if (widget.type.infoMessage != null) ...[
@@ -744,8 +725,8 @@ class _BookingConfirmContentState
                 },
         );
       case BookingFormFieldKind.multipleChoice:
-        final selected =
-            ((_values[field.identity] as List?) ?? const []).cast<String>();
+        final selected = ((_values[field.identity] as List?) ?? const [])
+            .cast<String>();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

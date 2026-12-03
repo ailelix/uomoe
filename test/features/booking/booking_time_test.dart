@@ -197,6 +197,53 @@ void main() {
     expect(range.end, DateTime.utc(2026, 12, 7, 14, 30));
   });
 
+  group('editing a selected range', () {
+    DateTime at(int h, [int m = 0]) => DateTime.utc(2026, 12, 7, h, m);
+    final range = TimeRange(start: at(13), end: at(15));
+    // A day before the test day: nothing is in the past.
+    final earlier = DateTime.utc(2026, 12, 1);
+
+    test('dragging the start edge moves only the start, snapped to the nearest boundary', () {
+      final r = resizeRangeStart(_grid(), _day(), range, at(11, 40), now: earlier);
+      expect(r.start, at(11, 30));
+      expect(r.end, at(15));
+    });
+
+    test('the start edge cannot pass the end', () {
+      final r = resizeRangeStart(_grid(), _day(), range, at(16), now: earlier);
+      expect(r.start, at(14, 30));
+      expect(r.end, at(15));
+    });
+
+    test('the start edge stops at the first slot not yet started', () {
+      final r = resizeRangeStart(_grid(), _day(), range, at(9), now: at(10, 24));
+      expect(r.start, at(10, 30));
+    });
+
+    test('dragging the end edge moves only the end and can reach the day end', () {
+      final longer = resizeRangeEnd(_grid(), _day(), range, at(23), now: earlier);
+      expect(longer.start, at(13));
+      expect(longer.end, at(21));
+      final shorter = resizeRangeEnd(_grid(), _day(), range, at(12), now: earlier);
+      expect(shorter.end, at(13, 30));
+    });
+
+    test('shifting keeps the length and snaps to a slot start', () {
+      final r = shiftRange(_grid(), _day(), range, const Duration(minutes: 70), now: earlier);
+      expect(r.start, at(14));
+      expect(r.end, at(16));
+    });
+
+    test('shifting stops at the day end and at now', () {
+      final late = shiftRange(_grid(), _day(), range, const Duration(hours: 10), now: earlier);
+      expect(late.start, at(19));
+      expect(late.end, at(21));
+      final early = shiftRange(_grid(), _day(), range, const Duration(hours: -10), now: at(10, 24));
+      expect(early.start, at(10, 30));
+      expect(early.end, at(12, 30));
+    });
+  });
+
   test('gapSelection shortens to the next booked segment', () {
     final segments = daySegments(
       busy: [
@@ -225,5 +272,36 @@ void main() {
     const day = LondonDay(2026, 10, 25);
     expect(day.endInstant.difference(day.startInstant),
         const Duration(hours: 25));
+  });
+
+  group('own bookings', () {
+    DateTime at(int h, [int m = 0]) => DateTime.utc(2026, 12, 7, h, m);
+    Booking booking(String room, DateTime start, DateTime end, {List<Occurrence> occurrences = const []}) =>
+        Booking(
+          identity: 'b-$room-${start.hour}',
+          start: start,
+          end: end,
+          occurrences: occurrences,
+          resources: [BookingResourceRef(identity: room)],
+        );
+
+    test('groups booked time by room, using occurrences when present', () {
+      final byRoom = ownBookingsByResource([
+        booking('r1', at(10), at(12)),
+        booking('r2', at(9), at(17), occurrences: [
+          Occurrence(id: 'o1', start: at(9), end: at(10)),
+          Occurrence(id: 'o2', start: at(16), end: at(17)),
+        ]),
+      ]);
+
+      expect(byRoom['r1']!.single.start, at(10));
+      expect([for (final r in byRoom['r2']!) r.start], [at(9), at(16)]);
+    });
+
+    test('overlaps is false for ranges that only touch', () {
+      final a = TimeRange(start: at(10), end: at(12));
+      expect(rangesOverlap(a, TimeRange(start: at(12), end: at(13))), isFalse);
+      expect(rangesOverlap(a, TimeRange(start: at(11, 30), end: at(13))), isTrue);
+    });
   });
 }

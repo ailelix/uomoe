@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -20,40 +22,99 @@ const List<String> _linuxCjkFontFallback = [
 ];
 
 /// Booking-specific colours that are not part of [ColorScheme].
+///
+/// Built from the active [ColorScheme] (see [BookingColors.fromScheme]): the
+/// green / blue / orange status colours are nudged towards the theme's
+/// primary hue and toned for the brightness, so they sit well on both light
+/// and dark surfaces and with any seed or wallpaper colour.
 @immutable
 class BookingColors extends ThemeExtension<BookingColors> {
   const BookingColors({
     required this.bookingFree,
     required this.bookingBusy,
+    required this.bookingMine,
     required this.bookingClosed,
+    required this.bookingNow,
   });
 
+  /// Free for the selected time.
   final Color bookingFree;
+
+  /// Booked by someone else.
   final Color bookingBusy;
+
+  /// Booked by the student.
+  final Color bookingMine;
+
+  /// Outside opening hours (drawn hatched on the timeline).
   final Color bookingClosed;
 
-  static const light = BookingColors(
-    bookingFree: Color(0xFF9CCC65),
-    bookingBusy: Color(0xFFBDBDBD),
-    bookingClosed: Color(0xFFE0E0E0),
+  /// The "now" marker on the timeline.
+  final Color bookingNow;
+
+  static const Color _green = Color(0xFF2E9E62);
+  static const Color _orange = Color(0xFFEA6A1F);
+  static const Color _blue = Color(0xFF1E88E5);
+
+  /// Turns [base]'s hue at most [maxDegrees] towards [target]'s: enough to
+  /// sit with the theme, little enough that green, orange and blue stay
+  /// clearly themselves (a full harmonisation pulls blue into the purple
+  /// selection colour).
+  static double _hueToward(Color base, Color target, double maxDegrees) {
+    final from = HSLColor.fromColor(base).hue;
+    final to = HSLColor.fromColor(target).hue;
+    final diff = ((to - from + 540) % 360) - 180;
+    return (from + diff.clamp(-maxDegrees, maxDegrees)) % 360;
+  }
+
+  factory BookingColors.fromScheme(ColorScheme scheme) {
+    final dark = scheme.brightness == Brightness.dark;
+    Color tone(Color base, {required double light, required double darkL}) {
+      final hsl = HSLColor.fromColor(base);
+      return HSLColor.fromAHSL(
+        1,
+        _hueToward(base, scheme.primary, 6),
+        math.min(hsl.saturation, dark ? 0.55 : 0.68),
+        dark ? darkL : light,
+      ).toColor();
+    }
+
+    return BookingColors(
+      bookingFree: tone(_green, light: 0.47, darkL: 0.42),
+      bookingBusy: tone(_orange, light: 0.58, darkL: 0.5),
+      bookingMine: tone(_blue, light: 0.55, darkL: 0.56),
+      bookingClosed: dark
+          ? scheme.surfaceContainerHigh
+          : scheme.surfaceContainerHighest,
+      bookingNow: scheme.tertiary,
+    );
+  }
+
+  static final light = BookingColors.fromScheme(
+    ColorScheme.fromSeed(seedColor: const Color(0xFF660099)),
   );
 
-  static const dark = BookingColors(
-    bookingFree: Color(0xFF2E7D32),
-    bookingBusy: Color(0xFF616161),
-    bookingClosed: Color(0xFF424242),
+  static final dark = BookingColors.fromScheme(
+    ColorScheme.fromSeed(
+      seedColor: const Color(0xFF660099),
+      brightness: Brightness.dark,
+    ),
   );
 
   @override
   BookingColors copyWith({
     Color? bookingFree,
     Color? bookingBusy,
+    Color? bookingMine,
     Color? bookingClosed,
+    Color? bookingNow,
   }) {
     return BookingColors(
       bookingFree: bookingFree ?? this.bookingFree,
       bookingBusy: bookingBusy ?? this.bookingBusy,
+      bookingMine: bookingMine ?? this.bookingMine,
       bookingClosed: bookingClosed ?? this.bookingClosed,
+      bookingNow: bookingNow ?? this.bookingNow,
     );
   }
 
@@ -63,7 +124,9 @@ class BookingColors extends ThemeExtension<BookingColors> {
     return BookingColors(
       bookingFree: Color.lerp(bookingFree, other.bookingFree, t)!,
       bookingBusy: Color.lerp(bookingBusy, other.bookingBusy, t)!,
+      bookingMine: Color.lerp(bookingMine, other.bookingMine, t)!,
       bookingClosed: Color.lerp(bookingClosed, other.bookingClosed, t)!,
+      bookingNow: Color.lerp(bookingNow, other.bookingNow, t)!,
     );
   }
 }
@@ -263,11 +326,7 @@ ThemeData _buildTheme({
     fontFamilyFallback: platform == TargetPlatform.linux
         ? _linuxCjkFontFallback
         : null,
-    extensions: [
-      brightness == Brightness.light
-          ? BookingColors.light
-          : BookingColors.dark,
-    ],
+    extensions: [BookingColors.fromScheme(colorScheme)],
   );
 }
 

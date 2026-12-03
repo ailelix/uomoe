@@ -5,6 +5,7 @@ import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/shared/async_value_view.dart';
+import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 import 'booking_providers.dart';
@@ -30,6 +31,7 @@ class BookingHomePage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.navBooking),
         actions: [
+          RefreshButton(onRefresh: () => _refresh(ref)),
           IconButton(
             tooltip: l10n.bookingMyBookings,
             icon: const Icon(Icons.event_note_outlined),
@@ -49,7 +51,7 @@ class BookingHomePage extends ConsumerWidget {
               value: types,
               onSignIn: () => ref.read(rbAuthProvider).login(),
               onRetry: () => _refresh(ref),
-              data: (types) => RefreshIndicator(
+              data: (types) => PlatformRefresh(
                 onRefresh: () => _refresh(ref),
                 child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -97,23 +99,13 @@ class _BookingTypeCard extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: imageUri == null
-                    ? Icon(
-                        Icons.event_seat,
-                        color: colorScheme.onSurfaceVariant,
-                      )
-                    : Image.network(
-                        imageUri,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.event_seat,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                child: Icon(
+                  bookingTypeIcon(imageUri),
+                  color: colorScheme.onSecondaryContainer,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -145,4 +137,20 @@ class _BookingTypeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Material icon for a Booking Type's `ImageUri`.
+///
+/// Scientia's icons are SVG files, which [Image.network] cannot decode, so
+/// the file name picks an equivalent Material icon instead.
+IconData bookingTypeIcon(String? imageUri) {
+  final name = imageUri == null
+      ? ''
+      : Uri.tryParse(imageUri)?.pathSegments.lastOrNull?.toLowerCase() ?? '';
+  if (name.contains('book')) return Icons.menu_book_outlined;
+  if (name.contains('computer')) return Icons.computer_outlined;
+  if (name.contains('group')) return Icons.groups_outlined;
+  if (name.contains('classroom')) return Icons.co_present_outlined;
+  if (name.contains('camera')) return Icons.videocam_outlined;
+  return Icons.meeting_room_outlined;
 }

@@ -232,6 +232,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingNeedsLoginTitle => 'Resource Booker session expired';
 
   @override
+  String get bookingToday => 'Today';
+
+  @override
+  String get bookingLegendFree => 'Free';
+
+  @override
+  String get bookingLegendBusy => 'Booked';
+
+  @override
+  String get bookingLegendMine => 'Mine';
+
+  @override
+  String get bookingMapReset => 'Show whole floor';
+
+  @override
   String get bookingMyBookings => 'My bookings';
 
   @override
@@ -253,8 +268,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seats',
-      one: '1 seat',
+      other: '$count people',
+      one: '1 person',
     );
     return '$_temp0';
   }
@@ -362,6 +377,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingCancelConfirm => 'Cancel booking';
 
   @override
+  String get bookingKeep => 'Keep booking';
+
+  @override
+  String get bookingCancelFailed =>
+      'Couldn\'t cancel the booking. Please try again.';
+
+  @override
   String get bookingCancelled => 'Booking cancelled';
 
   @override
@@ -404,6 +426,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAccountSignedOut => 'Signed out';
+
+  @override
+  String get settingsRbEnable => 'Enable booking';
+
+  @override
+  String get settingsRbOff => 'Off';
+
+  @override
+  String get settingsRbSignOutHint => 'Also forgets the saved password';
+
+  @override
+  String get settingsRbSignOutConfirmTitle => 'Sign out of Resource Booker?';
+
+  @override
+  String get settingsRbSignOutConfirmBody =>
+      'You will need to sign in again to book, and the saved password will be forgotten. The Booking tab stays; you can turn it off above.';
 
   @override
   String get settingsSignOut => 'Sign out';

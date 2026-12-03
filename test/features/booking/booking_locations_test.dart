@@ -173,4 +173,31 @@ void main() {
 
     expect(locations.single, isA<ListLocation>());
   });
+
+  group('defaultFloorIndex', () {
+    MapLocation location(List<String> keys) {
+      final rooms = <MappedFloor>[
+        for (final key in keys)
+          MappedFloor(
+            floor: FloorPlanFloor(
+              key: key,
+              label: '${int.parse(key) ~/ 10}',
+              size: const Size(10, 10),
+              rooms: const [],
+            ),
+            rooms: const [],
+          ),
+      ];
+      return MapLocation(building: _building('B', 'B', const []), floors: rooms);
+    }
+
+    test('opens floor 1 when the building has one', () {
+      // Floors are listed top-down: 4, 3, 2, 1.
+      expect(defaultFloorIndex(location(['40', '30', '20', '10'])), 3);
+    });
+
+    test('otherwise opens the lowest floor', () {
+      expect(defaultFloorIndex(location(['40', '30', '20'])), 2);
+    });
+  });
 }

@@ -35,9 +35,9 @@ final class MapLocation extends BookingLocation {
 
   @override
   List<RbResource> get resources => [
-        for (final floor in floors)
-          for (final room in floor.rooms) room.resource,
-      ];
+    for (final floor in floors)
+      for (final room in floor.rooms) room.resource,
+  ];
 }
 
 final class ListLocation extends BookingLocation {
@@ -128,9 +128,7 @@ List<BookingLocation> buildLocations({
     for (final resource in members) {
       assigned.add(resource.identity);
     }
-    listLocations.add(
-      ListLocation(title: group.name, resources: members),
-    );
+    listLocations.add(ListLocation(title: group.name, resources: members));
   }
 
   final remaining = [
@@ -142,4 +140,13 @@ List<BookingLocation> buildLocations({
   }
 
   return [...mappedBuildings, ...listLocations];
+}
+
+/// Floor to show when a building is first opened: floor 1 if it has one,
+/// otherwise the lowest floor. [MapLocation.floors] is listed top-down.
+int defaultFloorIndex(MapLocation location) {
+  final floors = location.floors;
+  final first = floors.indexWhere((f) => f.floor.label.trim() == '1');
+  if (first >= 0) return first;
+  return floors.isEmpty ? 0 : floors.length - 1;
 }

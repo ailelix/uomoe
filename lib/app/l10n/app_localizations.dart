@@ -471,6 +471,36 @@ abstract class AppLocalizations {
   /// **'Resource Booker session expired'**
   String get bookingNeedsLoginTitle;
 
+  /// No description provided for @bookingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get bookingToday;
+
+  /// No description provided for @bookingLegendFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get bookingLegendFree;
+
+  /// No description provided for @bookingLegendBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get bookingLegendBusy;
+
+  /// No description provided for @bookingLegendMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get bookingLegendMine;
+
+  /// No description provided for @bookingMapReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whole floor'**
+  String get bookingMapReset;
+
   /// No description provided for @bookingMyBookings.
   ///
   /// In en, this message translates to:
@@ -504,7 +534,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingCapacity.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 seat} other{{count} seats}}'**
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
   String bookingCapacity(int count);
 
   /// No description provided for @bookingRoomFreeCount.
@@ -687,6 +717,18 @@ abstract class AppLocalizations {
   /// **'Cancel booking'**
   String get bookingCancelConfirm;
 
+  /// No description provided for @bookingKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep booking'**
+  String get bookingKeep;
+
+  /// No description provided for @bookingCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t cancel the booking. Please try again.'**
+  String get bookingCancelFailed;
+
   /// No description provided for @bookingCancelled.
   ///
   /// In en, this message translates to:
@@ -770,6 +812,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed out'**
   String get settingsAccountSignedOut;
+
+  /// No description provided for @settingsRbEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable booking'**
+  String get settingsRbEnable;
+
+  /// No description provided for @settingsRbOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsRbOff;
+
+  /// No description provided for @settingsRbSignOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also forgets the saved password'**
+  String get settingsRbSignOutHint;
+
+  /// No description provided for @settingsRbSignOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Resource Booker?'**
+  String get settingsRbSignOutConfirmTitle;
+
+  /// No description provided for @settingsRbSignOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to book, and the saved password will be forgotten. The Booking tab stays; you can turn it off above.'**
+  String get settingsRbSignOutConfirmBody;
 
   /// No description provided for @settingsSignOut.
   ///

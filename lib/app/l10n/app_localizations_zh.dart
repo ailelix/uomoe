@@ -208,6 +208,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookingNeedsLoginTitle => 'Resource Booker 会话已过期';
 
   @override
+  String get bookingToday => '今天';
+
+  @override
+  String get bookingLegendFree => '空闲';
+
+  @override
+  String get bookingLegendBusy => '已被预订';
+
+  @override
+  String get bookingLegendMine => '我的预订';
+
+  @override
+  String get bookingMapReset => '显示整层';
+
+  @override
   String get bookingMyBookings => '我的预订';
 
   @override
@@ -224,13 +239,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bookingCapacity(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个座位',
-      one: '$count 个座位',
-    );
-    return '$_temp0';
+    return '$count 人';
   }
 
   @override
@@ -333,6 +342,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookingCancelConfirm => '取消预订';
 
   @override
+  String get bookingKeep => '保留';
+
+  @override
+  String get bookingCancelFailed => '无法取消预订，请重试。';
+
+  @override
   String get bookingCancelled => '预订已取消';
 
   @override
@@ -374,6 +389,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAccountSignedOut => '未登录';
+
+  @override
+  String get settingsRbEnable => '启用预订';
+
+  @override
+  String get settingsRbOff => '未开启';
+
+  @override
+  String get settingsRbSignOutHint => '同时清除保存的密码';
+
+  @override
+  String get settingsRbSignOutConfirmTitle => '退出 Resource Booker？';
+
+  @override
+  String get settingsRbSignOutConfirmBody =>
+      '退出后需要重新登录才能预订，保存的密码也会被清除。预订标签会保留，可以在上方关闭。';
 
   @override
   String get settingsSignOut => '退出登录';
