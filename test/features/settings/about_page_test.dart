@@ -34,6 +34,10 @@ void main() {
     }
     expect(find.byType(CircleAvatar), findsNWidgets(appDevelopers.length));
     expect(find.text('免责声明'), findsNothing);
+    expect(
+      find.image(const AssetImage('assets/images/app_logo.png')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }
