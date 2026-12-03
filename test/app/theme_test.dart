@@ -218,4 +218,9 @@ void main() {
       }
     });
   });
+
+  test('ink ripple is disabled in both themes', () {
+    expect(buildLightTheme().splashFactory, same(NoSplash.splashFactory));
+    expect(buildDarkTheme().splashFactory, same(NoSplash.splashFactory));
+  });
 }

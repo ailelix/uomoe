@@ -197,6 +197,9 @@ ThemeData _buildTheme({
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
+    // No ink ripple on taps; the pressed/hover state layer still gives
+    // feedback.
+    splashFactory: NoSplash.splashFactory,
     typography: Typography.material2021(
       platform: platform,
       colorScheme: colorScheme,
