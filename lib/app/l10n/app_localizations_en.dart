@@ -356,7 +356,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'An unofficial, student-made Canvas companion app for The University of Manchester.';
+      'An unofficial, 3rd party, open source utility app for The University of Manchester.';
 
   @override
   String get close => 'Close';

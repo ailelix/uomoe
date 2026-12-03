@@ -329,7 +329,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutDevelopers => '开发者';
 
   @override
-  String get aboutDescription => '由学生制作的非官方曼彻斯特大学 Canvas 助手应用。';
+  String get aboutDescription => '个人制作的开源第三方曼彻斯特大学助手应用。';
 
   @override
   String get close => '关闭';

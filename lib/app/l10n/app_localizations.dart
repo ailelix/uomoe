@@ -714,7 +714,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'An unofficial, student-made Canvas companion app for The University of Manchester.'**
+  /// **'An unofficial, 3rd party, open source utility app for The University of Manchester.'**
   String get aboutDescription;
 
   /// No description provided for @close.
