@@ -48,6 +48,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/floor_plans/
     - assets/fonts/NotoSans/OFL.txt
 
   fonts:
