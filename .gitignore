@@ -49,3 +49,6 @@ app.*.map.json
 
 # Misc
 .claude/
+
+# brainstorming mockups
+.superpowers/
