@@ -542,6 +542,16 @@ void main() {
     ),
   );
   testWidgets(
+    'mecd phone landscape',
+    (t) => shot(
+      t,
+      name: 'mecd_phone_landscape',
+      bookingTypeId: _mecdType,
+      size: const Size(915, 412),
+      floorIndex: -1,
+    ),
+  );
+  testWidgets(
     'mecd phone dark',
     (t) => shot(
       t,

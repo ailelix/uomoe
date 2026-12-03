@@ -31,6 +31,25 @@ const double _mapLegendSpace = 40;
 /// Space the floating booking bar needs below the last timeline row.
 const double _bookingBarSpace = 88;
 
+/// Arrangement of the floor plan and the timeline when both are shown at
+/// medium/expanded widths.
+enum BookingPaneLayout { mapAboveTimeline, sideBySide }
+
+/// Long, thin floors (Engineering A / MECD floor 1 is ~115 m × 37 m) need the
+/// full width above the timeline in portrait. Landscape has enough horizontal
+/// room to keep them side by side, even on a phone (issue: phone landscape).
+@visibleForTesting
+BookingPaneLayout bookingPaneLayoutFor({
+  required Size floorSize,
+  required Orientation orientation,
+}) {
+  final longFloor =
+      floorSize.height > 0 && floorSize.width / floorSize.height > 2.5;
+  return longFloor && orientation == Orientation.portrait
+      ? BookingPaneLayout.mapAboveTimeline
+      : BookingPaneLayout.sideBySide;
+}
+
 class BookingTypePage extends ConsumerWidget {
   const BookingTypePage({super.key, required this.bookingTypeId});
 
@@ -466,10 +485,11 @@ class _BookingTypeContentState extends ConsumerState<_BookingTypeContent> {
           EdgeInsets.only(top: _mapPillSpace, right: floorButtons),
         );
         final size = floor.floor.size;
-        // Long, thin floors (Engineering A is 190 m × 44 m) get the full
-        // width above the timeline instead of half of it beside it.
-        final longFloor = size.height > 0 && size.width / size.height > 2.5;
-        content = longFloor
+        final layout = bookingPaneLayoutFor(
+          floorSize: size,
+          orientation: MediaQuery.orientationOf(context),
+        );
+        content = layout == BookingPaneLayout.mapAboveTimeline
             ? Column(
                 children: [
                   Expanded(flex: 9, child: mapPane),
