@@ -61,4 +61,53 @@ void main() {
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.fit, BoxFit.contain);
   });
+
+  testWidgets(
+    'presentation-table avatars no longer squeeze the name column',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _pumpHtml(
+        tester,
+        '<table role="presentation" border="0" cellpadding="10px" '
+        'cellspacing="10px" style="width: 90%; margin-left: auto; '
+        'margin-right: auto; height: 208px;">'
+        '<tr><td style="width: 16.242%;">'
+        '<img src="$_png" width="200" height="267"></td>'
+        '<td style="width: 83.758%;">'
+        '<p>Dr. Alex Morgan (Unit Lead)</p>'
+        '<p>Email: <a href="mailto:t@example.com">alex.morgan@university.example</a></p>'
+        '<p>Office: Building B12</p></td></tr>'
+        '</table>',
+      );
+
+      // The avatar is capped instead of forcing a 200px column.
+      final avatar = tester.getSize(find.byType(Image));
+      expect(avatar.width, lessThanOrEqualTo(96));
+
+      // The name column therefore gets a readable width and the row no longer
+      // balloons to the avatar's 267px intrinsic height.
+      final name = tester.getSize(
+        find.text('Dr. Alex Morgan (Unit Lead)', findRichText: true),
+      );
+      expect(name.width, greaterThan(150));
+      expect(name.height, lessThan(70));
+    },
+  );
+
+  testWidgets('code block ignores the Canvas padding-left', (tester) async {
+    await _pumpHtml(
+      tester,
+      '<p>Body text</p>'
+      '<pre style="padding-left: 40px;">SELECT 1;</pre>',
+    );
+
+    final bodyLeft = tester.getTopLeft(
+      find.text('Body text', findRichText: true),
+    );
+    final codeLeft = tester.getTopLeft(
+      find.text('SELECT 1;', findRichText: true),
+    );
+    expect((codeLeft.dx - bodyLeft.dx).abs(), lessThan(20));
+  });
 }

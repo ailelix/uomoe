@@ -137,7 +137,7 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
           colorScheme.surfaceContainerHighest,
         );
         tagStyles['color'] = _cssColor(colorScheme.onSurface);
-        tagStyles['padding'] = '12px';
+        tagStyles['padding'] = '8px 12px';
         tagStyles['border-radius'] = '8px';
       case 'code':
         tagStyles['background-color'] = _cssColor(
@@ -152,12 +152,57 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
       case 'hr':
         tagStyles['border-top'] =
             '1px solid ${_cssColor(colorScheme.outlineVariant)}';
+      case 'table':
+        tagStyles['width'] = '100%';
+        tagStyles['margin'] = '8px 0';
+        tagStyles['border-collapse'] = 'collapse';
+      case 'caption':
+        tagStyles['padding'] = '8px 0';
+      case 'th':
+      case 'td':
+        tagStyles['padding'] = '8px';
+        tagStyles['vertical-align'] = 'middle';
+        if (!_isPresentationTable(element)) {
+          tagStyles['border'] =
+              '1px solid ${_cssColor(colorScheme.outlineVariant)}';
+          if (element.localName == 'th') {
+            tagStyles['background-color'] = _cssColor(
+              colorScheme.surfaceContainerHighest,
+            );
+            tagStyles['font-weight'] = '700';
+          }
+        }
     }
 
     final merged = <String, String>{...tagStyles, ...filtered};
 
+    // Canvas tables and code blocks often hard-code widths/padding for the
+    // desktop web editor. Force them to fit the phone-width content column:
+    // a 90%-wide table with a 200px avatar column leaves the name column too
+    // narrow and balloons the row height (issue: course Home professor box).
+    switch (element.localName) {
+      case 'table':
+        merged['width'] = '100%';
+        merged['max-width'] = '100%';
+        merged['margin'] = '8px 0';
+      case 'pre':
+        // Teacher pages frequently set `padding-left: 40px` on `<pre>`.
+        merged['padding'] = '8px 12px';
+        merged['margin'] = '8px 0';
+    }
+
     if (element.localName == 'img') {
       merged['max-width'] = '100%';
+      if (_isInsideTable(element)) {
+        // Ignore the HTML width/height attributes for sizing: on a narrow
+        // screen they force the cell (and the table) wider than the content
+        // column. The aspect-ratio wrapper still uses the original values.
+        merged['width'] = 'auto';
+        merged['height'] = 'auto';
+        if (_isPresentationTable(element)) {
+          merged['max-width'] = '96px';
+        }
+      }
     }
 
     return merged.isEmpty ? null : merged;
@@ -285,6 +330,25 @@ void _applyHeadingStyle(
   }
 }
 
+bool _isInsideTable(dom.Element element) {
+  for (var node = element.parent; node != null; node = node.parent) {
+    if (node.localName == 'table') return true;
+  }
+  return false;
+}
+
+/// Whether [element] sits in a layout table (`role="presentation"` or
+/// `border="0"`), which should not get the data-table grid styling.
+bool _isPresentationTable(dom.Element element) {
+  for (var node = element.parent; node != null; node = node.parent) {
+    if (node.localName != 'table') continue;
+    final role = node.attributes['role']?.toLowerCase();
+    final border = node.attributes['border']?.trim();
+    return role == 'presentation' || border == '0';
+  }
+  return false;
+}
+
 String _cssColor(Color color) {
   final r = (color.r * 255).round();
   final g = (color.g * 255).round();
@@ -392,10 +456,33 @@ class _CanvasWidgetFactory extends WidgetFactory {
     // styles builder runs for that cell.
     final rawStyle = element.attributes['style'];
     if (rawStyle != null) {
-      element.attributes['style'] = filteredInlineStyles(
+      final filtered = filteredInlineStyles(
         parseInlineStyleAttribute(rawStyle),
         tag: element.localName,
-      ).entries.map((e) => '${e.key}: ${e.value}').join('; ');
+      );
+      if (element.localName == 'td' || element.localName == 'th') {
+        // The HTML renderer sizes table columns from content, not CSS widths;
+        // a leftover percentage width only squeezes the cell's own content
+        // (e.g. the professor's name column on the course Home page).
+        filtered
+          ..remove('width')
+          ..remove('min-width')
+          ..remove('max-width');
+      }
+      if (element.localName == 'pre') {
+        // Canvas pages often indent code with `padding-left: 40px` (issue:
+        // code block left margin), which fights the app's own padding.
+        filtered
+          ..remove('padding')
+          ..remove('padding-left')
+          ..remove('padding-right')
+          ..remove('margin')
+          ..remove('margin-left')
+          ..remove('margin-right');
+      }
+      element.attributes['style'] = filtered.entries
+          .map((e) => '${e.key}: ${e.value}')
+          .join('; ');
     }
     if (element.localName == 'pre') {
       tree.register(_codeBlockCopyOp);
