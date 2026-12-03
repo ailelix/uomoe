@@ -276,6 +276,7 @@ class _VideoPlayerViewState extends ConsumerState<VideoPlayerView> {
       StudioSource(:final courseId, :final mediaId) => CanvasWeb(
         studioWebUrl(courseId, mediaId),
       ),
+      CanvasMediaSource(:final fileId) => CanvasWeb(canvasFileWebUrl(fileId)),
       null => null,
     };
 

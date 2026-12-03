@@ -12,6 +12,7 @@ import 'package:uomoe/features/files/files_helpers.dart';
 import 'package:uomoe/features/files/files_providers.dart';
 import 'package:uomoe/features/files/folder_page.dart';
 import 'package:uomoe/features/video/video_downloads.dart';
+import 'package:uomoe/features/video/video_labels.dart';
 import 'package:uomoe/features/video/video_routes.dart';
 import 'package:uomoe/features/video/video_source.dart';
 import 'package:uomoe/shared/platform_refresh.dart';
@@ -486,7 +487,7 @@ class _DownloadedVideoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayTitle = video.title.isNotEmpty
         ? video.title
-        : (source is StudioSource ? l10n.studioVideo : l10n.lectureRecording);
+        : videoKindLabel(l10n, source);
     final subtitle =
         '${formatFileSize(video.size)} · ${_formatDownloadedDate(video.downloadedAt, now, locale)}';
 

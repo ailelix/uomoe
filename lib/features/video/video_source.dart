@@ -1,7 +1,7 @@
 import 'package:uomoe/core/uomoe_core.dart';
 
-/// Playback source for [VideoPlayerPage], either a lecture recording or a
-/// Canvas Studio embed.
+/// Playback source for [VideoPlayerPage]: a lecture recording, a Canvas
+/// Studio embed, or a native Canvas media file.
 sealed class VideoSource {
   const VideoSource();
 
@@ -88,6 +88,37 @@ final class StudioSource extends VideoSource {
       'StudioSource(courseId: $courseId, mediaId: $mediaId, startAt: $startAt)';
 }
 
+/// A video file uploaded straight into Canvas rich content and embedded via
+/// `media_attachments_iframe/<fileId>`.
+final class CanvasMediaSource extends VideoSource {
+  const CanvasMediaSource(this.fileId);
+
+  final int fileId;
+
+  @override
+  String get downloadKey => canvasMediaDownloadKey(fileId);
+
+  @override
+  String get progressKey => downloadKey;
+
+  @override
+  String get subRoute => 'media/$fileId';
+
+  @override
+  Duration get startAt => Duration.zero;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CanvasMediaSource && other.fileId == fileId);
+
+  @override
+  int get hashCode => fileId.hashCode;
+
+  @override
+  String toString() => 'CanvasMediaSource($fileId)';
+}
+
 /// Reconstructs a [VideoSource] from a [VideoDownloadStore] key, or returns
 /// `null` for unrecognised or malformed keys.
 VideoSource? sourceForDownloadKey(String key) {
@@ -109,8 +140,20 @@ VideoSource? sourceForDownloadKey(String key) {
     return StudioSource(courseId: courseId, mediaId: mediaId);
   }
 
+  const canvasMediaPrefix = 'canvasmedia-';
+  if (key.startsWith(canvasMediaPrefix)) {
+    final fileId = int.tryParse(key.substring(canvasMediaPrefix.length));
+    if (fileId == null || fileId <= 0) return null;
+    return CanvasMediaSource(fileId);
+  }
+
   return null;
 }
+
+/// Builds the Canvas file page used as the web fallback for a
+/// [CanvasMediaSource].
+Uri canvasFileWebUrl(int fileId) =>
+    Uri.https('canvas.manchester.ac.uk', '/files/$fileId');
 
 /// Builds the Canvas `external_tools/retrieve` web fallback URL for a locked
 /// Studio embed.

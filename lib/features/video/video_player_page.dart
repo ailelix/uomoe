@@ -13,6 +13,7 @@ import 'fullscreen.dart';
 import 'video_download_action.dart';
 import 'video_downloads.dart';
 import 'video_fullscreen.dart';
+import 'video_labels.dart';
 import 'video_playback_controller.dart';
 import 'video_player_view.dart';
 import 'video_source.dart';
@@ -108,9 +109,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final source = widget.source;
-    final fallbackTitle = source is StudioSource
-        ? l10n.studioVideo
-        : l10n.lectureRecording;
+    final fallbackTitle = videoKindLabel(l10n, source);
     final title = _title.isNotEmpty ? _title : fallbackTitle;
 
     return Scaffold(
@@ -136,9 +135,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final source = widget.source;
-    final subtitle = source is StudioSource
-        ? l10n.studioVideo
-        : l10n.lectureRecording;
+    final subtitle = videoKindLabel(l10n, source);
     final downloaded = source == null || !canRevealInFileManager()
         ? null
         : ref

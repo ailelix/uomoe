@@ -56,6 +56,13 @@ class VideoDownloadsNotifier extends Notifier<Map<String, double>> {
             onProgress: onProgress,
             cancel: token,
           );
+        case CanvasMediaSource(:final fileId):
+          await ref.read(canvasClientProvider).files.downloadVideo(
+            store,
+            fileId,
+            onProgress: onProgress,
+            cancel: token,
+          );
       }
     } catch (e) {
       if (!_isCancellation(e, token)) {

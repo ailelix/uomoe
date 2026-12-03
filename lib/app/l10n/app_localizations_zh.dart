@@ -1263,6 +1263,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioVideo => 'Canvas Studio 视频';
 
   @override
+  String get canvasVideo => 'Canvas 视频';
+
+  @override
   String get videoOpenInBrowser => '在浏览器中打开';
 
   @override

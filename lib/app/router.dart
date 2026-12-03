@@ -56,7 +56,7 @@ int? _queryInt(GoRouterState state, String name) {
   return raw == null ? null : int.tryParse(raw);
 }
 
-/// Video/studio routes embedded in a shell branch so the navigation rail or
+/// Video/studio/media routes embedded in a shell branch so the navigation rail or
 /// bottom bar stays visible and Back returns to the opening page.
 List<RouteBase> _videoRoutesForBranch(String branchRoot) {
   return [
@@ -91,6 +91,19 @@ List<RouteBase> _videoRoutesForBranch(String branchRoot) {
             startAt: startAt,
           ),
           courseId: courseId,
+          moduleItemId: _queryInt(state, 'module_item_id'),
+        );
+      },
+    ),
+    GoRoute(
+      path: '$branchRoot/media/:fileId',
+      builder: (context, state) {
+        final fileId = int.tryParse(state.pathParameters['fileId'] ?? '');
+        return VideoPlayerPage(
+          source: fileId == null || fileId <= 0
+              ? null
+              : CanvasMediaSource(fileId),
+          courseId: _queryInt(state, 'course_id'),
           moduleItemId: _queryInt(state, 'module_item_id'),
         );
       },

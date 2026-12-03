@@ -1333,6 +1333,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studioVideo => 'Canvas Studio video';
 
   @override
+  String get canvasVideo => 'Canvas video';
+
+  @override
   String get videoOpenInBrowser => 'Open in browser';
 
   @override

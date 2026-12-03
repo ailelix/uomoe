@@ -33,7 +33,8 @@ export 'canvas/dashboard_api.dart' show DashboardApi;
 export 'canvas/discussions_api.dart' show DiscussionsApi;
 export 'canvas/external_tools_api.dart' show ExternalToolsApi;
 export 'canvas/file_upload.dart' show UploadSource;
-export 'canvas/files_api.dart' show FilesApi;
+export 'canvas/files_api.dart' show CanvasFileVideo, FilesApi;
+export 'canvas/media_attachment.dart' show canvasMediaFileIdOf;
 export 'canvas/inbox_api.dart' show InboxApi;
 export 'canvas/web_session_api.dart' show WebSessionApi;
 export 'canvas/models/announcement.dart';
@@ -72,6 +73,7 @@ export 'storage/video_download_store.dart'
     show
         DownloadedVideo,
         VideoDownloadStore,
+        canvasMediaDownloadKey,
         lectureDownloadKey,
         studioDownloadKey;
 

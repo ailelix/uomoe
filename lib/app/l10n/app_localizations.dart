@@ -2433,6 +2433,12 @@ abstract class AppLocalizations {
   /// **'Canvas Studio video'**
   String get studioVideo;
 
+  /// No description provided for @canvasVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas video'**
+  String get canvasVideo;
+
   /// No description provided for @videoOpenInBrowser.
   ///
   /// In en, this message translates to:

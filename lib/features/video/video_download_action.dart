@@ -7,6 +7,7 @@ import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/shared/local_file_actions.dart';
 
 import 'video_downloads.dart';
+import 'video_labels.dart';
 import 'video_playback_controller.dart';
 import 'video_source.dart';
 
@@ -32,9 +33,7 @@ class VideoDownloadAction extends ConsumerWidget {
     VideoSource source,
     AppLocalizations l10n,
   ) async {
-    final fallbackTitle = source is StudioSource
-        ? l10n.studioVideo
-        : l10n.lectureRecording;
+    final fallbackTitle = videoKindLabel(l10n, source);
     final title = controller.title.isNotEmpty
         ? controller.title
         : fallbackTitle;

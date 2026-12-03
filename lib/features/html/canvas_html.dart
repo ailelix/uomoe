@@ -11,6 +11,7 @@ import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/html/style_filter.dart';
+import 'package:uomoe/features/video/canvas_media_video_card.dart';
 import 'package:uomoe/features/video/lecture_video_card.dart';
 import 'package:uomoe/features/video/studio_video_card.dart';
 import 'package:uomoe/features/video/video_routes.dart';
@@ -188,6 +189,13 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
         return LectureVideoCard(
           key: ValueKey('lecture-video-$videoId'),
           videoId: videoId,
+        );
+      }
+      final mediaFileId = canvasMediaFileIdOf(resolvedUri);
+      if (mediaFileId != null) {
+        return CanvasMediaVideoCard(
+          key: ValueKey('canvas-media-$mediaFileId'),
+          fileId: mediaFileId,
         );
       }
       final studioEmbed = studioEmbedOf(resolvedUri);

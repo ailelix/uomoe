@@ -32,7 +32,9 @@ void main() {
       ..httpClientAdapter = adapter
       ..interceptors.add(ErrorMappingInterceptor(Service.canvas));
 
-    final bareDio = Dio()..httpClientAdapter = FakeHttpAdapter();
+    final bareDio = Dio()
+      ..httpClientAdapter = adapter
+      ..interceptors.add(ErrorMappingInterceptor(Service.canvas));
     client = CanvasClient(
       dio: dio,
       bareDio: bareDio,
@@ -151,6 +153,63 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('FilesApi.resolveVideo', () {
+    const videoJson = '{'
+        '"id": 16599337,'
+        '"display_name": "4 - Passing to the backend.mp4",'
+        '"content-type": "video/mp4",'
+        '"size": 4,'
+        '"url": "https://canvas.manchester.ac.uk/files/16599337/download?verifier=v",'
+        '"locked_for_user": false'
+        '}';
+
+    test('returns the verifier URL and title without extension', () async {
+      adapter.enqueue(const FakeResponse(200, body: videoJson));
+
+      final video = await client.files.resolveVideo(16599337);
+
+      expect(video.title, '4 - Passing to the backend');
+      expect(
+        video.url,
+        Uri.parse(
+          'https://canvas.manchester.ac.uk/files/16599337/download?verifier=v',
+        ),
+      );
+      expect(adapter.requests.single.uri.path, '/api/v1/files/16599337');
+    });
+
+    test('throws when the file is locked for the user', () async {
+      adapter.enqueue(
+        const FakeResponse(
+          200,
+          body: '{"id": 5, "display_name": "a.mp4", "locked_for_user": true}',
+        ),
+      );
+
+      expect(
+        client.files.resolveVideo(5),
+        throwsA(isA<ServiceFailureException>()),
+      );
+    });
+
+    test('downloadVideo saves the file under canvasMediaDownloadKey', () async {
+      adapter
+        ..enqueue(const FakeResponse(200, body: videoJson))
+        ..enqueue(const FakeResponse.bytes(200, [1, 2, 3, 4]));
+      final store = VideoDownloadStore(Directory('${tempDir.path}/videos'));
+
+      final saved = await client.files.downloadVideo(store, 16599337);
+
+      expect(saved.key, canvasMediaDownloadKey(16599337));
+      expect(saved.title, '4 - Passing to the backend');
+      expect(await saved.video.readAsBytes(), [1, 2, 3, 4]);
+      expect(await store.find(canvasMediaDownloadKey(16599337)), isNotNull);
+      // The verifier URL is self-authenticating; never attach the Canvas token
+      // (redirects would forward it to the inst-fs CDN).
+      expect(adapter.requests.last.headers.containsKey('Authorization'), isFalse);
     });
   });
 }

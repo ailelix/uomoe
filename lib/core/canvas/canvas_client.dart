@@ -36,7 +36,7 @@ class CanvasClient {
     return CanvasClient._(
       courses: courses,
       content: ContentApi(http, courses),
-      files: FilesApi(http, downloads),
+      files: FilesApi(http, downloads, downloadDio: bareDio),
       assignments: assignments,
       discussions: DiscussionsApi(http),
       inbox: InboxApi(http, uploader),

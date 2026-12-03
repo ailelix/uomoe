@@ -666,6 +666,7 @@
   "messagesFileReadError": "Could not read the selected file.",
   "lectureRecording": "Lecture recording",
   "studioVideo": "Canvas Studio video",
+  "canvasVideo": "Canvas video",
   "videoOpenInBrowser": "Open in browser",
   "videoRetry": "Retry",
   "videoLoadFailed": "Couldn't load this recording",

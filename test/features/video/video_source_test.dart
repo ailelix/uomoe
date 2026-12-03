@@ -30,9 +30,27 @@ void main() {
       );
       expect(withStart.subRoute, 'studio/86631/abc-1?t=95');
     });
+
+    test('CanvasMediaSource produces expected keys and route', () {
+      const source = CanvasMediaSource(16599337);
+      expect(source.downloadKey, 'canvasmedia-16599337');
+      expect(source.progressKey, 'canvasmedia-16599337');
+      expect(source.subRoute, 'media/16599337');
+      expect(source.startAt, Duration.zero);
+    });
   });
 
   group('sourceForDownloadKey', () {
+    test('restores CanvasMediaSource from canvasmedia-<fileId>', () {
+      expect(
+        sourceForDownloadKey('canvasmedia-16599337'),
+        const CanvasMediaSource(16599337),
+      );
+      expect(sourceForDownloadKey('canvasmedia-'), isNull);
+      expect(sourceForDownloadKey('canvasmedia-abc'), isNull);
+      expect(sourceForDownloadKey('canvasmedia-0'), isNull);
+    });
+
     test('restores LectureSource from lecture-<id>', () {
       final source = sourceForDownloadKey('lecture-$lectureId');
       expect(source, const LectureSource(lectureId));

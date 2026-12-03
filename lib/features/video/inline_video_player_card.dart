@@ -8,6 +8,7 @@ import 'package:uomoe/features/html/open_link.dart';
 
 import 'fullscreen.dart';
 import 'video_fullscreen.dart';
+import 'video_labels.dart';
 import 'video_playback_controller.dart';
 import 'video_playback_coordinator.dart';
 import 'video_player_view.dart';
@@ -224,9 +225,7 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
                           children: [
                             Text(
                               widget.title.isEmpty
-                                  ? (widget.source is StudioSource
-                                        ? l10n.studioVideo
-                                        : l10n.lectureRecording)
+                                  ? videoKindLabel(l10n, widget.source)
                                   : widget.title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,

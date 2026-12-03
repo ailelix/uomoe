@@ -10,6 +10,10 @@ String lectureDownloadKey(String videoId) => 'lecture-$videoId';
 String studioDownloadKey(int courseId, String mediaId) =>
     'studio-$courseId-$mediaId';
 
+/// Builds the storage key for a downloaded native Canvas media file (a video
+/// uploaded straight into a page and embedded via `media_attachments_iframe`).
+String canvasMediaDownloadKey(int fileId) => 'canvasmedia-$fileId';
+
 /// Metadata and local file handles for an offline downloaded video.
 class DownloadedVideo {
   const DownloadedVideo({

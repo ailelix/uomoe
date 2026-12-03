@@ -25,6 +25,7 @@ final videoPlaybackControllerFactoryProvider =
         source: source,
         lectureApi: ref.read(lectureVideoApiProvider),
         studioApi: ref.read(canvasStudioApiProvider),
+        filesApi: ref.read(canvasClientProvider).files,
         downloads: ref.read(videoDownloadStoreProvider),
         prefs: ref.read(videoPrefsProvider),
         onLockedStudio: onLockedStudio,
@@ -39,11 +40,13 @@ class VideoPlaybackController extends ChangeNotifier
     required this.source,
     required LectureVideoApi lectureApi,
     required CanvasStudioApi studioApi,
+    required FilesApi filesApi,
     required VideoDownloadStore downloads,
     required VideoPrefs prefs,
     this.onLockedStudio,
   }) : _lectureApi = lectureApi,
        _studioApi = studioApi,
+       _filesApi = filesApi,
        _downloads = downloads,
        _prefs = prefs {
     _speed = _prefs.speed;
@@ -66,6 +69,7 @@ class VideoPlaybackController extends ChangeNotifier
   final Future<void> Function(StudioSource source)? onLockedStudio;
   final LectureVideoApi _lectureApi;
   final CanvasStudioApi _studioApi;
+  final FilesApi _filesApi;
   final VideoDownloadStore _downloads;
   final VideoPrefs _prefs;
 
@@ -196,6 +200,13 @@ class VideoPlaybackController extends ChangeNotifier
             loadCaptions = captionsUrl == null
                 ? null
                 : () => _studioApi.captionsVtt(captionsUrl);
+
+          case CanvasMediaSource(:final fileId):
+            final video = await _filesApi.resolveVideo(fileId);
+            if (_disposed) return;
+            title = video.title;
+            controller = VideoPlayerController.networkUrl(video.url);
+            loadCaptions = null;
         }
       }
 
