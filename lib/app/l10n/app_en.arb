@@ -135,6 +135,8 @@
   "settingsSectionAbout": "About",
   "settingsVersion": "Version",
   "settingsLicenses": "Open-source licenses",
+  "aboutSourceCode": "Source code",
+  "aboutDevelopers": "Developers",
   "aboutDescription": "An unofficial, student-made Canvas companion app for The University of Manchester.",
   "close": "Close",
   "openInBrowser": "Open in browser",

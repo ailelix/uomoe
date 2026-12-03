@@ -699,6 +699,18 @@ abstract class AppLocalizations {
   /// **'Open-source licenses'**
   String get settingsLicenses;
 
+  /// No description provided for @aboutSourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get aboutSourceCode;
+
+  /// No description provided for @aboutDevelopers.
+  ///
+  /// In en, this message translates to:
+  /// **'Developers'**
+  String get aboutDevelopers;
+
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:

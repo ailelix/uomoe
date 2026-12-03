@@ -349,6 +349,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLicenses => 'Open-source licenses';
 
   @override
+  String get aboutSourceCode => 'Source code';
+
+  @override
+  String get aboutDevelopers => 'Developers';
+
+  @override
   String get aboutDescription =>
       'An unofficial, student-made Canvas companion app for The University of Manchester.';
 

@@ -323,6 +323,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLicenses => '开源许可';
 
   @override
+  String get aboutSourceCode => '源代码';
+
+  @override
+  String get aboutDevelopers => '开发者';
+
+  @override
   String get aboutDescription => '由学生制作的非官方曼彻斯特大学 Canvas 助手应用。';
 
   @override
