@@ -303,12 +303,12 @@ class _FloorPlanPainter extends CustomPainter {
 
     final thin = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6 / scale
+      ..strokeWidth = 2.0 / scale
       ..strokeJoin = StrokeJoin.round
-      ..color = wall.withValues(alpha: 0.55);
+      ..color = wall.withValues(alpha: 0.6);
     final bold = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.8 / scale
+      ..strokeWidth = 2.2 / scale
       ..strokeJoin = StrokeJoin.round
       ..color = wall.withValues(alpha: 0.9);
     for (final room in floor.rooms) {
