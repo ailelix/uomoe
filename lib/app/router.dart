@@ -36,6 +36,7 @@ import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/features/settings/about_page.dart';
 import 'package:uomoe/features/settings/downloads_page.dart';
 import 'package:uomoe/features/settings/manage_courses_page.dart';
+import 'package:uomoe/features/settings/resource_booker_settings_page.dart';
 import 'package:uomoe/features/settings/settings_page.dart';
 import 'package:uomoe/features/todo/todo_page.dart';
 import 'package:uomoe/features/video/video_player_page.dart';
@@ -161,8 +162,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         onboardingCompleted: settings.onboardingCompleted,
         canvasState: canvasState,
         hasOptionalFeatures: optionalFeatures.isNotEmpty,
-        bookingEnabled:
-            settings.enabledFeatures.contains(kResourceBookerFeatureId),
+        bookingEnabled: settings.enabledFeatures.contains(
+          kResourceBookerFeatureId,
+        ),
       );
     },
     routes: [
@@ -455,8 +457,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'mine',
                     builder: (context, state) => MyBookingsPage(
-                      highlightId:
-                          state.uri.queryParameters['highlight'],
+                      highlightId: state.uri.queryParameters['highlight'],
                     ),
                   ),
                 ],
@@ -474,6 +475,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'courses',
                     builder: (context, state) => const ManageCoursesPage(),
+                  ),
+                  GoRoute(
+                    path: 'resource-booker',
+                    builder: (context, state) =>
+                        const ResourceBookerSettingsPage(),
                   ),
                   GoRoute(
                     path: 'downloads',

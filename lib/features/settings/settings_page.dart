@@ -23,24 +23,7 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _signingOut = false;
   double? _pendingUiScale;
-  bool? _remembersPassword;
-  bool _rememberBusy = false;
   String? _togglingFeature;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadRemembersPassword();
-  }
-
-  Future<void> _loadRemembersPassword() async {
-    try {
-      final value = await ref.read(rbAuthProvider).remembersPassword;
-      if (mounted) setState(() => _remembersPassword = value);
-    } catch (_) {
-      if (mounted) setState(() => _remembersPassword = false);
-    }
-  }
 
   Future<void> _confirmAndSignOut() async {
     if (_signingOut) return;
@@ -86,110 +69,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         setState(() => _togglingFeature = null);
       }
     }
-  }
-
-  Future<void> _signInResourceBooker() async {
-    try {
-      await ref.read(rbAuthProvider).login();
-    } catch (_) {}
-  }
-
-  Future<void> _toggleRememberPassword(bool value) async {
-    final auth = ref.read(rbAuthProvider);
-    if (!value) {
-      setState(() => _rememberBusy = true);
-      try {
-        await auth.forgetPassword();
-        if (mounted) setState(() => _remembersPassword = false);
-      } finally {
-        if (mounted) setState(() => _rememberBusy = false);
-      }
-      return;
-    }
-
-    final credentials = await _askForCredentials();
-    if (credentials == null || !mounted) return;
-    setState(() => _rememberBusy = true);
-    try {
-      final outcome = await auth.loginWithPassword(credentials, remember: true);
-      if (mounted) {
-        setState(() => _remembersPassword = outcome == LoginOutcome.success);
-      }
-    } catch (_) {
-      if (mounted) setState(() => _remembersPassword = false);
-    } finally {
-      if (mounted) setState(() => _rememberBusy = false);
-    }
-  }
-
-  Future<RbCredentials?> _askForCredentials() async {
-    final l10n = AppLocalizations.of(context)!;
-    final username = TextEditingController();
-    final password = TextEditingController();
-    var canSubmit = false;
-    final result = await showDialog<RbCredentials>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) {
-          void update() {
-            setDialogState(() {
-              canSubmit =
-                  username.text.trim().isNotEmpty && password.text.isNotEmpty;
-            });
-          }
-
-          return AlertDialog(
-            title: Text(l10n.settingsRememberPasswordTitle),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.settingsRememberPasswordRisk),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: username,
-                  autofillHints: const [AutofillHints.username],
-                  decoration: InputDecoration(
-                    labelText: l10n.settingsUsername,
-                  ),
-                  onChanged: (_) => update(),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: password,
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(
-                    labelText: l10n.settingsPassword,
-                  ),
-                  onChanged: (_) => update(),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: canSubmit
-                    ? () => Navigator.of(dialogContext).pop(
-                          RbCredentials(
-                            username: username.text.trim(),
-                            password: password.text,
-                          ),
-                        )
-                    : null,
-                child: Text(l10n.settingsSignIn),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    username.dispose();
-    password.dispose();
-    return result;
   }
 
   Future<void> _pickTheme(ThemePref current) async {
@@ -324,10 +203,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         sessionAsync.whenOrNull(data: (s) => s) ?? SessionState.signedOut;
     final rbSessionState =
         ref.watch(rbSessionProvider).whenOrNull(data: (s) => s) ??
-            SessionState.signedOut;
+        SessionState.signedOut;
     final resourceBookerEnabled = settings.enabledFeatures.contains(
       kResourceBookerFeatureId,
     );
+
+    final otherFeatures = [
+      for (final feature in optionalFeatures)
+        if (feature.id != kResourceBookerFeatureId) feature,
+    ];
 
     final displayedUiScale = clampUiScale(_pendingUiScale ?? settings.uiScale);
     final availableSeedColors = [
@@ -368,38 +252,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             child: Text(l10n.settingsSignOut),
                           ),
                   ),
-                  if (resourceBookerEnabled) ...[
-                    ListTile(
-                      leading: const Icon(Icons.meeting_room_outlined),
-                      title: Text(l10n.settingsAccountResourceBooker),
-                      subtitle: Text(_sessionLabel(l10n, rbSessionState)),
-                      trailing: rbSessionState == SessionState.signedIn
-                          ? null
-                          : TextButton(
-                              onPressed: _signInResourceBooker,
-                              child: Text(l10n.needsLoginBannerAction),
-                            ),
+                  ListTile(
+                    leading: const Icon(Icons.meeting_room_outlined),
+                    title: Text(l10n.settingsAccountResourceBooker),
+                    subtitle: Text(
+                      resourceBookerEnabled
+                          ? _sessionLabel(l10n, rbSessionState)
+                          : l10n.settingsRbOff,
                     ),
-                    SwitchListTile(
-                      secondary: _rememberBusy
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.password_outlined),
-                      title: Text(l10n.settingsRememberPassword),
-                      subtitle: Text(l10n.settingsRememberPasswordHint),
-                      value: _remembersPassword ?? false,
-                      onChanged: _rememberBusy || _remembersPassword == null
-                          ? null
-                          : _toggleRememberPassword,
-                    ),
-                  ],
-                  if (optionalFeatures.isNotEmpty) ...[
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/settings/resource-booker'),
+                  ),
+                  // Resource Booker is switched on and off in its own page.
+                  if (otherFeatures.isNotEmpty) ...[
                     const Divider(),
                     _SectionHeader(l10n.settingsSectionFeatures),
-                    for (final feature in optionalFeatures)
+                    for (final feature in otherFeatures)
                       SwitchListTile(
                         secondary: _togglingFeature == feature.id
                             ? const SizedBox(
