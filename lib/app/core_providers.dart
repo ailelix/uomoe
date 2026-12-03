@@ -22,6 +22,16 @@ final canvasClientProvider = Provider<CanvasClient>(
   (ref) => ref.watch(uomoeCoreProvider).canvas,
 );
 
+/// Provides [RbAuth] from [uomoeCoreProvider].
+final rbAuthProvider = Provider<RbAuth>(
+  (ref) => ref.watch(uomoeCoreProvider).resourceBookerAuth,
+);
+
+/// Provides [RbClient] from [uomoeCoreProvider].
+final rbClientProvider = Provider<RbClient>(
+  (ref) => ref.watch(uomoeCoreProvider).resourceBooker,
+);
+
 /// Provides [DownloadStore] from [uomoeCoreProvider].
 final downloadStoreProvider = Provider<DownloadStore>(
   (ref) => ref.watch(uomoeCoreProvider).downloads,
@@ -46,6 +56,23 @@ final canvasStudioApiProvider = Provider<CanvasStudioApi>(
 /// before forwarding subsequent transitions from `canvasAuth.states`.
 final canvasSessionProvider = StreamProvider<SessionState>((ref) {
   final auth = ref.watch(canvasAuthProvider);
+  final controller = StreamController<SessionState>();
+  controller.add(auth.state);
+  final subscription = auth.states.listen(
+    controller.add,
+    onError: controller.addError,
+    onDone: controller.close,
+  );
+  ref.onDispose(() {
+    subscription.cancel();
+    controller.close();
+  });
+  return controller.stream;
+});
+
+/// Stream of Resource Booker [SessionState], seeded with the current state.
+final rbSessionProvider = StreamProvider<SessionState>((ref) {
+  final auth = ref.watch(rbAuthProvider);
   final controller = StreamController<SessionState>();
   controller.add(auth.state);
   final subscription = auth.states.listen(
