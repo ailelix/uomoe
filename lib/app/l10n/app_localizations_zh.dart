@@ -296,6 +296,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSeedColorPink => '粉';
 
   @override
+  String get settingsSeedColorMono => '黑白';
+
+  @override
   String get settingsSeedColorDynamic => '跟随壁纸';
 
   @override

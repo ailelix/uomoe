@@ -111,23 +111,26 @@ void main() {
   group('textThemeForPlatform', () {
     final base = Typography.material2021().englishLike;
 
-    test('desktop bumps body and label text by one pixel, bodySmall by two', () {
-      for (final platform in [
-        TargetPlatform.linux,
-        TargetPlatform.macOS,
-        TargetPlatform.windows,
-      ]) {
-        final bumped = textThemeForPlatform(base, platform: platform);
+    test(
+      'desktop bumps body and label text by one pixel, bodySmall by two',
+      () {
+        for (final platform in [
+          TargetPlatform.linux,
+          TargetPlatform.macOS,
+          TargetPlatform.windows,
+        ]) {
+          final bumped = textThemeForPlatform(base, platform: platform);
 
-        expect(bumped.bodyLarge!.fontSize, base.bodyLarge!.fontSize! + 1);
-        expect(bumped.bodyMedium!.fontSize, base.bodyMedium!.fontSize! + 1);
-        expect(bumped.bodySmall!.fontSize, base.bodySmall!.fontSize! + 2);
-        expect(bumped.labelLarge!.fontSize, base.labelLarge!.fontSize! + 1);
-        expect(bumped.labelMedium!.fontSize, base.labelMedium!.fontSize! + 1);
-        expect(bumped.titleLarge!.fontSize, base.titleLarge!.fontSize);
-        expect(bumped.headlineSmall!.fontSize, base.headlineSmall!.fontSize);
-      }
-    });
+          expect(bumped.bodyLarge!.fontSize, base.bodyLarge!.fontSize! + 1);
+          expect(bumped.bodyMedium!.fontSize, base.bodyMedium!.fontSize! + 1);
+          expect(bumped.bodySmall!.fontSize, base.bodySmall!.fontSize! + 2);
+          expect(bumped.labelLarge!.fontSize, base.labelLarge!.fontSize! + 1);
+          expect(bumped.labelMedium!.fontSize, base.labelMedium!.fontSize! + 1);
+          expect(bumped.titleLarge!.fontSize, base.titleLarge!.fontSize);
+          expect(bumped.headlineSmall!.fontSize, base.headlineSmall!.fontSize);
+        }
+      },
+    );
 
     test('mobile and web keep the base sizes', () {
       for (final platform in [
@@ -178,5 +181,41 @@ void main() {
         );
       },
     );
+  });
+
+  group('monochrome seed', () {
+    bool isGrey(Color c) => c.r == c.g && c.g == c.b;
+
+    test('primary is black in light mode and white in dark mode', () {
+      final light = colorSchemeFor(
+        brightness: Brightness.light,
+        seedColor: SeedColorPref.mono,
+      );
+      final dark = colorSchemeFor(
+        brightness: Brightness.dark,
+        seedColor: SeedColorPref.mono,
+      );
+      expect(light.primary, const Color(0xFF000000));
+      expect(dark.primary, const Color(0xFFFFFFFF));
+    });
+
+    test('accent roles carry no hue', () {
+      for (final brightness in Brightness.values) {
+        final scheme = colorSchemeFor(
+          brightness: brightness,
+          seedColor: SeedColorPref.mono,
+        );
+        for (final color in [
+          scheme.primary,
+          scheme.onPrimary,
+          scheme.primaryContainer,
+          scheme.secondary,
+          scheme.secondaryContainer,
+          scheme.tertiary,
+        ]) {
+          expect(isGrey(color), isTrue, reason: '$brightness $color');
+        }
+      }
+    });
   });
 }

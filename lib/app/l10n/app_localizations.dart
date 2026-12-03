@@ -606,7 +606,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSeedColorUomPurple.
   ///
   /// In en, this message translates to:
-  /// **'Manchester Purple'**
+  /// **'UOM Purple'**
   String get settingsSeedColorUomPurple;
 
   /// No description provided for @settingsSeedColorBlue.
@@ -644,6 +644,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pink'**
   String get settingsSeedColorPink;
+
+  /// No description provided for @settingsSeedColorMono.
+  ///
+  /// In en, this message translates to:
+  /// **'Monochrome'**
+  String get settingsSeedColorMono;
 
   /// No description provided for @settingsSeedColorDynamic.
   ///

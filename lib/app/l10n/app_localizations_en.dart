@@ -301,7 +301,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSeedColorTitle => 'Theme colour';
 
   @override
-  String get settingsSeedColorUomPurple => 'Manchester Purple';
+  String get settingsSeedColorUomPurple => 'UOM Purple';
 
   @override
   String get settingsSeedColorBlue => 'Blue';
@@ -320,6 +320,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSeedColorPink => 'Pink';
+
+  @override
+  String get settingsSeedColorMono => 'Monochrome';
 
   @override
   String get settingsSeedColorDynamic => 'Follow wallpaper';

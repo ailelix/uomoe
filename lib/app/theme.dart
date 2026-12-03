@@ -102,6 +102,8 @@ Color? seedColorOf(SeedColorPref pref) => switch (pref) {
   SeedColorPref.orange => const Color(0xFFE65100),
   SeedColorPref.red => const Color(0xFFC62828),
   SeedColorPref.pink => const Color(0xFFC2185B),
+  // Hue is irrelevant: the monochrome variant drops all chroma.
+  SeedColorPref.mono => const Color(0xFF808080),
   SeedColorPref.dynamic => null,
 };
 
@@ -166,7 +168,13 @@ ColorScheme colorSchemeFor({
   }
   final seed = seedColorOf(seedColor) ?? uomoeSeedColor;
   return neutralizeSurfaces(
-    ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
+    ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+      dynamicSchemeVariant: seedColor == SeedColorPref.mono
+          ? DynamicSchemeVariant.monochrome
+          : DynamicSchemeVariant.tonalSpot,
+    ),
   );
 }
 

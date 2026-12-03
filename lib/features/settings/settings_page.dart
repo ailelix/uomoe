@@ -173,6 +173,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         SeedColorPref.orange => l10n.settingsSeedColorOrange,
         SeedColorPref.red => l10n.settingsSeedColorRed,
         SeedColorPref.pink => l10n.settingsSeedColorPink,
+        SeedColorPref.mono => l10n.settingsSeedColorMono,
         SeedColorPref.dynamic => l10n.settingsSeedColorDynamic,
       };
 
@@ -377,6 +378,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                   label: _seedColorLabel(l10n, pref),
                                   selected: pref == effectiveSeedColor,
                                   isDynamic: pref == SeedColorPref.dynamic,
+                                  isMono: pref == SeedColorPref.mono,
                                   onTap: () {
                                     if (pref != settings.seedColor) {
                                       ref
@@ -532,6 +534,7 @@ class _ColorSwatchButton extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.isDynamic,
+    this.isMono = false,
     required this.onTap,
   });
 
@@ -539,15 +542,19 @@ class _ColorSwatchButton extends StatelessWidget {
   final String label;
   final bool selected;
   final bool isDynamic;
+
+  /// Draws a half-black, half-white swatch instead of [color].
+  final bool isMono;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final iconColor = ThemeData.estimateBrightnessForColor(color) ==
-            Brightness.dark
-        ? Colors.white
-        : Colors.black;
+    final iconColor = isMono
+        ? Colors.grey
+        : (ThemeData.estimateBrightnessForColor(color) == Brightness.dark
+              ? Colors.white
+              : Colors.black);
 
     return Tooltip(
       message: label,
@@ -563,7 +570,20 @@ class _ColorSwatchButton extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: color,
+              color: isMono ? null : color,
+              gradient: isMono
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.black,
+                        Colors.black,
+                        Colors.white,
+                        Colors.white,
+                      ],
+                      stops: [0, 0.5, 0.5, 1],
+                    )
+                  : null,
               border: Border.all(
                 color: selected
                     ? theme.colorScheme.onSurface

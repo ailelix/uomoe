@@ -12,7 +12,19 @@ enum LocalePref { system, en, zh }
 enum FontPref { notoSans, system }
 
 /// User-selected theme seed colour preference (`appearance.seedColor`).
-enum SeedColorPref { uomPurple, blue, teal, green, orange, red, pink, dynamic }
+enum SeedColorPref {
+  uomPurple,
+  blue,
+  teal,
+  green,
+  orange,
+  red,
+  pink,
+
+  /// Near-monochrome: black accents in light mode, white in dark mode.
+  mono,
+  dynamic,
+}
 
 /// Minimum and maximum allowed values for text and UI scaling (spec §6.8).
 const double minTextScale = 0.5;
@@ -237,8 +249,9 @@ class AppSettings {
     return 1.0;
   }
 
-  List<String> get enabledFeatures =>
-      List<String>.unmodifiable(_prefs.getStringList(keyFeaturesEnabled) ?? const []);
+  List<String> get enabledFeatures => List<String>.unmodifiable(
+    _prefs.getStringList(keyFeaturesEnabled) ?? const [],
+  );
 
   Future<void> setEnabledFeatures(List<String> featureIds) async {
     await _prefs.setStringList(keyFeaturesEnabled, featureIds);
