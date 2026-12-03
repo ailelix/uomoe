@@ -15,7 +15,8 @@ import 'package:url_launcher/url_launcher.dart';
 /// - [CanvasWeb]: requests a one-shot authenticated session URL from
 ///   `CanvasClient.webSession` and pushes `/web` with the resulting [Uri] as
 ///   `extra`.
-/// - [ExternalBrowser]: launches in the system browser / external handler.
+/// - [InAppWeb]: pushes `/web` with the original third-party URL unchanged.
+/// - [ExternalBrowser]: launches the system handler (`mailto:`, `tel:`, …).
 /// - [Ignored]: does nothing.
 ///
 /// Any failure displays a localized [SnackBar] without logging secrets.
@@ -51,6 +52,10 @@ Future<void> openLinkTarget(
         if (!context.mounted) return;
         _showLinkError(context, error);
       }
+      return;
+
+    case InAppWeb(:final url):
+      unawaited(context.push('/web', extra: url));
       return;
 
     case ExternalBrowser(:final url):

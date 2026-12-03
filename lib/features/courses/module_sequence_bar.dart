@@ -111,7 +111,7 @@ class ModuleSequenceBar extends ConsumerWidget {
         return;
 
       case ModuleExternalBrowser(:final url):
-        unawaited(openLinkTarget(context, ref, ExternalBrowser(url)));
+        unawaited(openLinkTarget(context, ref, InAppWeb(url)));
         return;
     }
   }

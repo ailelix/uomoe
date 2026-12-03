@@ -45,7 +45,28 @@ final class CanvasWeb extends LinkTarget {
   String toString() => 'CanvasWeb($url)';
 }
 
-/// Open an external URL or `mailto:` link in the system browser / mail client.
+/// Open a third-party `http(s)` URL in the app's own WebView (`/web`).
+///
+/// Canvas content links to external sites (Mentimeter, YouTube, course
+/// reading lists) that do not understand Canvas authentication, so the URL is
+/// passed through unchanged (ADR 0006).
+final class InAppWeb extends LinkTarget {
+  const InAppWeb(this.url);
+
+  final Uri url;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || (other is InAppWeb && other.url == url);
+
+  @override
+  int get hashCode => url.hashCode;
+
+  @override
+  String toString() => 'InAppWeb($url)';
+}
+
+/// Open a non-web URL (`mailto:`, `tel:`, `sms:`) with the system handler.
 final class ExternalBrowser extends LinkTarget {
   const ExternalBrowser(this.url);
 
@@ -102,10 +123,12 @@ LinkTarget linkTargetFor(
   }
 
   final scheme = url.scheme.toLowerCase();
-  if (scheme == 'mailto') {
-    return ExternalBrowser(url);
-  }
   if (scheme != 'http' && scheme != 'https') {
+    // Only hand schemes with a well-defined system handler to the OS; never
+    // launch arbitrary intents from teacher-authored HTML.
+    if (scheme == 'mailto' || scheme == 'tel' || scheme == 'sms') {
+      return ExternalBrowser(url);
+    }
     return const Ignored();
   }
 
@@ -135,7 +158,7 @@ LinkTarget linkTargetFor(
   }
 
   if (url.host.toLowerCase() != canvasHost.toLowerCase()) {
-    return ExternalBrowser(url);
+    return InAppWeb(url);
   }
 
   final segments = url.pathSegments.where((s) => s.isNotEmpty).toList();

@@ -195,17 +195,23 @@ void main() {
     });
 
     group('External links', () {
-      test('opens external http and https URLs in ExternalBrowser', () {
+      test('opens external http and https URLs in the in-app WebView', () {
         final httpsUrl = Uri.parse('https://example.com');
-        expect(linkTargetFor(httpsUrl), ExternalBrowser(httpsUrl));
+        expect(linkTargetFor(httpsUrl), InAppWeb(httpsUrl));
 
         final httpUrl = Uri.parse('http://example.org/doc?a=1');
-        expect(linkTargetFor(httpUrl), ExternalBrowser(httpUrl));
+        expect(linkTargetFor(httpUrl), InAppWeb(httpUrl));
       });
 
-      test('opens mailto links in ExternalBrowser', () {
-        final mailtoUrl = Uri.parse('mailto:student@manchester.ac.uk');
-        expect(linkTargetFor(mailtoUrl), ExternalBrowser(mailtoUrl));
+      test('opens mailto, tel and sms links with the system handler', () {
+        for (final raw in [
+          'mailto:student@manchester.ac.uk',
+          'tel:+441612750000',
+          'sms:+441612750000',
+        ]) {
+          final url = Uri.parse(raw);
+          expect(linkTargetFor(url), ExternalBrowser(url), reason: raw);
+        }
       });
     });
 
@@ -239,11 +245,11 @@ void main() {
         );
       });
 
-      test('keeps lecture portal pages in ExternalBrowser', () {
+      test('keeps lecture portal pages in the in-app WebView', () {
         final portalUrl = Uri.parse(
           'https://video.manchester.ac.uk/lectures/1e14164322202e41d38a13acbddc1be6/3b095faa-bdf9-4947-a2b6-944ef1d6c38a/',
         );
-        expect(linkTargetFor(portalUrl), ExternalBrowser(portalUrl));
+        expect(linkTargetFor(portalUrl), InAppWeb(portalUrl));
       });
     });
 
@@ -313,7 +319,7 @@ void main() {
           const Ignored(),
         );
         expect(
-          linkTargetFor(Uri.parse('tel:+441612750000')),
+          linkTargetFor(Uri.parse('bitcoin:abc')),
           const Ignored(),
         );
       });

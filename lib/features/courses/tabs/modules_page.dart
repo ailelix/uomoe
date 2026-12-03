@@ -105,7 +105,7 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
       case ModuleExternalBrowser(:final url):
         setState(() => _openingItemId = item.id);
         try {
-          await openLinkTarget(context, ref, ExternalBrowser(url));
+          await openLinkTarget(context, ref, InAppWeb(url));
         } finally {
           if (mounted) {
             setState(() => _openingItemId = null);
