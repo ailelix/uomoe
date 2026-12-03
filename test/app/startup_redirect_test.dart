@@ -155,6 +155,37 @@ void main() {
       );
     });
 
+    test('booking routes redirect to todo when booking is disabled', () {
+      for (final location in [
+        '/booking',
+        '/booking/types/abc',
+        '/booking/mine',
+      ]) {
+        expect(
+          startupRedirect(
+            location: location,
+            acceptedDisclaimerVersion: currentDisclaimerVersion,
+            onboardingCompleted: true,
+            canvasState: SessionState.signedIn,
+          ),
+          '/todo',
+        );
+      }
+    });
+
+    test('booking routes allowed when enabled', () {
+      expect(
+        startupRedirect(
+          location: '/booking/types/abc',
+          acceptedDisclaimerVersion: currentDisclaimerVersion,
+          onboardingCompleted: true,
+          canvasState: SessionState.signedIn,
+          bookingEnabled: true,
+        ),
+        isNull,
+      );
+    });
+
     test('routes to features page during onboarding when optional features exist', () {
       expect(
         startupRedirect(

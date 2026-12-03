@@ -16,6 +16,7 @@ String? startupRedirect({
   required bool onboardingCompleted,
   required SessionState canvasState,
   bool hasOptionalFeatures = false,
+  bool bookingEnabled = false,
 }) {
   if (acceptedDisclaimerVersion != currentDisclaimerVersion) {
     return location == '/onboarding/disclaimer'
@@ -41,6 +42,11 @@ String? startupRedirect({
   }
 
   if (location == '/' || location.startsWith('/onboarding')) {
+    return '/todo';
+  }
+
+  if ((location == '/booking' || location.startsWith('/booking/')) &&
+      !bookingEnabled) {
     return '/todo';
   }
 

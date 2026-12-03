@@ -28,10 +28,12 @@ class NeedsLoginBanner extends StatelessWidget {
     super.key,
     required this.onSignIn,
     this.isLoading = false,
+    this.title,
   });
 
   final VoidCallback? onSignIn;
   final bool isLoading;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +53,7 @@ class NeedsLoginBanner extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                l10n.needsLoginBannerTitle,
+                title ?? l10n.needsLoginBannerTitle,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onErrorContainer,
                   fontWeight: FontWeight.w500,

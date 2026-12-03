@@ -10,6 +10,9 @@ import 'package:uomoe/features/assignments/assignment_detail_page.dart';
 import 'package:uomoe/features/assignments/assignment_list_page.dart';
 import 'package:uomoe/features/assignments/submissions_page.dart';
 import 'package:uomoe/features/assignments/submit_page.dart';
+import 'package:uomoe/features/booking/booking_home_page.dart';
+import 'package:uomoe/features/booking/booking_type_page.dart';
+import 'package:uomoe/features/booking/my_bookings_page.dart';
 import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_list_page.dart';
 import 'package:uomoe/features/courses/tabs/announcements_tab_page.dart';
@@ -158,6 +161,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         onboardingCompleted: settings.onboardingCompleted,
         canvasState: canvasState,
         hasOptionalFeatures: optionalFeatures.isNotEmpty,
+        bookingEnabled:
+            settings.enabledFeatures.contains(kResourceBookerFeatureId),
       );
     },
     routes: [
@@ -428,6 +433,31 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) => const ComposePage(),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            initialLocation: '/booking',
+            routes: [
+              ..._videoRoutesForBranch('/booking'),
+              GoRoute(
+                path: '/booking',
+                builder: (context, state) => const BookingHomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'types/:btId',
+                    builder: (context, state) => BookingTypePage(
+                      bookingTypeId: state.pathParameters['btId'] ?? '',
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'mine',
+                    builder: (context, state) => MyBookingsPage(
+                      highlightId:
+                          state.uri.queryParameters['highlight'],
+                    ),
                   ),
                 ],
               ),

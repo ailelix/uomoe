@@ -27,6 +27,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSettings => '设置';
 
   @override
+  String get navBooking => '预订';
+
+  @override
   String get retry => '重试';
 
   @override
@@ -196,10 +199,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get featuresEmpty => '当前没有可用的可选功能。';
 
   @override
+  String get optionalResourceBookerTitle => 'Resource Booker';
+
+  @override
+  String get optionalResourceBookerDescription => '用平面图和实时空闲情况预订自习室和教室。';
+
+  @override
+  String get bookingNeedsLoginTitle => 'Resource Booker 会话已过期';
+
+  @override
   String get settingsSectionAccount => '账号';
 
   @override
   String get settingsAccountCanvas => 'Canvas';
+
+  @override
+  String get settingsAccountResourceBooker => 'Resource Booker';
+
+  @override
+  String get settingsRememberPassword => '记住密码';
+
+  @override
+  String get settingsRememberPasswordHint => '在本设备保存 Resource Booker 密码以便自动登录。';
+
+  @override
+  String get settingsRememberPasswordTitle => '记住密码';
+
+  @override
+  String get settingsRememberPasswordRisk =>
+      '密码会保存在本设备的安全存储中。任何能使用此设备的人都可能用它登录 Resource Booker。如果与他人共用设备，请关闭此选项。';
+
+  @override
+  String get settingsUsername => '用户名';
+
+  @override
+  String get settingsPassword => '密码';
+
+  @override
+  String get settingsSignIn => '登录';
 
   @override
   String get settingsAccountSignedIn => '已登录';

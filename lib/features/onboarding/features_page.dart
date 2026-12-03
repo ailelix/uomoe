@@ -4,6 +4,7 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/shared/state_views.dart';
 
+import 'feature_toggle.dart';
 import 'optional_features.dart';
 
 /// Onboarding step listing optional features from [optionalFeatures]
@@ -22,13 +23,18 @@ class FeaturesPage extends ConsumerStatefulWidget {
 
 class _FeaturesPageState extends ConsumerState<FeaturesPage> {
   bool _saving = false;
+  String? _togglingFeature;
 
   Future<void> _toggleFeature(String id, bool enabled) async {
-    final current = ref.read(appSettingsProvider).enabledFeatures;
-    final next = enabled
-        ? (current.contains(id) ? current : [...current, id])
-        : current.where((item) => item != id).toList();
-    await ref.read(appSettingsProvider.notifier).setEnabledFeatures(next);
+    if (_togglingFeature != null) return;
+    setState(() => _togglingFeature = id);
+    try {
+      await setFeatureEnabled(ref, id, enabled);
+    } finally {
+      if (mounted) {
+        setState(() => _togglingFeature = null);
+      }
+    }
   }
 
   Future<void> _finish() async {
@@ -91,9 +97,20 @@ class _FeaturesPageState extends ConsumerState<FeaturesPage> {
                                 SwitchListTile(
                                   title: Text(feature.title(l10n)),
                                   subtitle: Text(feature.description(l10n)),
+                                  secondary: _togglingFeature == feature.id
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : null,
                                   value: enabledIds.contains(feature.id),
-                                  onChanged: (value) =>
-                                      _toggleFeature(feature.id, value),
+                                  onChanged: _togglingFeature == null
+                                      ? (value) =>
+                                            _toggleFeature(feature.id, value)
+                                      : null,
                                 ),
                             ],
                           ),

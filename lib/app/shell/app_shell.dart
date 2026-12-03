@@ -7,8 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
+import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/features/video/video_fullscreen.dart';
 import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
@@ -89,6 +91,17 @@ class _AppShellState extends ConsumerState<AppShell> {
         .whenOrNull(data: (state) => state);
     final showNeedsLoginBanner =
         sessionState == SessionState.needsInteractiveLogin;
+    final bookingEnabled = ref
+        .watch(appSettingsProvider)
+        .enabledFeatures
+        .contains(kResourceBookerFeatureId);
+    final branchOrder = bookingEnabled
+        ? const [0, 1, 2, 3, 4]
+        : const [0, 1, 2, 4];
+    final visibleIndex = branchOrder.indexOf(
+      widget.navigationShell.currentIndex,
+    );
+    final selectedIndex = visibleIndex < 0 ? 0 : visibleIndex;
 
     // The video player fills the window: no rail, bottom bar, or banners.
     if (videoFullscreen) {
@@ -114,8 +127,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         Scaffold(
           body: body,
           bottomNavigationBar: NavigationBar(
-            selectedIndex: widget.navigationShell.currentIndex,
-            onDestinationSelected: _onDestinationSelected,
+            selectedIndex: selectedIndex,
+            onDestinationSelected: (index) =>
+                _onDestinationSelected(branchOrder[index]),
             destinations: [
               NavigationDestination(
                 icon: const Icon(Icons.checklist),
@@ -131,6 +145,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                 selectedIcon: _messagesIcon(Icons.forum, badgeCount),
                 label: l10n.navMessages,
               ),
+              if (bookingEnabled)
+                NavigationDestination(
+                  icon: const Icon(Icons.meeting_room_outlined),
+                  selectedIcon: const Icon(Icons.meeting_room),
+                  label: l10n.navBooking,
+                ),
               NavigationDestination(
                 icon: const Icon(Icons.settings_outlined),
                 selectedIcon: const Icon(Icons.settings),
@@ -147,8 +167,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         body: Row(
           children: [
             NavigationRail(
-              selectedIndex: widget.navigationShell.currentIndex,
-              onDestinationSelected: _onDestinationSelected,
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (index) =>
+                  _onDestinationSelected(branchOrder[index]),
               labelType: NavigationRailLabelType.all,
               destinations: [
                 NavigationRailDestination(
@@ -165,6 +186,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                   selectedIcon: _messagesIcon(Icons.forum, badgeCount),
                   label: Text(l10n.navMessages),
                 ),
+                if (bookingEnabled)
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.meeting_room_outlined),
+                    selectedIcon: const Icon(Icons.meeting_room),
+                    label: Text(l10n.navBooking),
+                  ),
                 NavigationRailDestination(
                   icon: const Icon(Icons.settings_outlined),
                   selectedIcon: const Icon(Icons.settings),

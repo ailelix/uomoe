@@ -129,6 +129,12 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
+  /// No description provided for @navBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get navBooking;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -447,6 +453,24 @@ abstract class AppLocalizations {
   /// **'No optional features are available right now.'**
   String get featuresEmpty;
 
+  /// No description provided for @optionalResourceBookerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource Booker'**
+  String get optionalResourceBookerTitle;
+
+  /// No description provided for @optionalResourceBookerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Book study rooms and teaching rooms with floor plans and live availability.'**
+  String get optionalResourceBookerDescription;
+
+  /// No description provided for @bookingNeedsLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource Booker session expired'**
+  String get bookingNeedsLoginTitle;
+
   /// No description provided for @settingsSectionAccount.
   ///
   /// In en, this message translates to:
@@ -458,6 +482,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Canvas'**
   String get settingsAccountCanvas;
+
+  /// No description provided for @settingsAccountResourceBooker.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource Booker'**
+  String get settingsAccountResourceBooker;
+
+  /// No description provided for @settingsRememberPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember password'**
+  String get settingsRememberPassword;
+
+  /// No description provided for @settingsRememberPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your Resource Booker password on this device for automatic sign-in.'**
+  String get settingsRememberPasswordHint;
+
+  /// No description provided for @settingsRememberPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember password'**
+  String get settingsRememberPasswordTitle;
+
+  /// No description provided for @settingsRememberPasswordRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is stored in this device\'s secure storage. Anyone with access to this device could use it to sign in to Resource Booker. Turn this off if you share the device.'**
+  String get settingsRememberPasswordRisk;
+
+  /// No description provided for @settingsUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get settingsUsername;
+
+  /// No description provided for @settingsPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get settingsPassword;
+
+  /// No description provided for @settingsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get settingsSignIn;
 
   /// No description provided for @settingsAccountSignedIn.
   ///

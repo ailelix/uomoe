@@ -27,6 +27,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
+  String get navBooking => 'Booking';
+
+  @override
   String get retry => 'Retry';
 
   @override
@@ -219,10 +222,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featuresEmpty => 'No optional features are available right now.';
 
   @override
+  String get optionalResourceBookerTitle => 'Resource Booker';
+
+  @override
+  String get optionalResourceBookerDescription =>
+      'Book study rooms and teaching rooms with floor plans and live availability.';
+
+  @override
+  String get bookingNeedsLoginTitle => 'Resource Booker session expired';
+
+  @override
   String get settingsSectionAccount => 'Account';
 
   @override
   String get settingsAccountCanvas => 'Canvas';
+
+  @override
+  String get settingsAccountResourceBooker => 'Resource Booker';
+
+  @override
+  String get settingsRememberPassword => 'Remember password';
+
+  @override
+  String get settingsRememberPasswordHint =>
+      'Save your Resource Booker password on this device for automatic sign-in.';
+
+  @override
+  String get settingsRememberPasswordTitle => 'Remember password';
+
+  @override
+  String get settingsRememberPasswordRisk =>
+      'Your password is stored in this device\'s secure storage. Anyone with access to this device could use it to sign in to Resource Booker. Turn this off if you share the device.';
+
+  @override
+  String get settingsUsername => 'Username';
+
+  @override
+  String get settingsPassword => 'Password';
+
+  @override
+  String get settingsSignIn => 'Sign in';
 
   @override
   String get settingsAccountSignedIn => 'Signed in';
