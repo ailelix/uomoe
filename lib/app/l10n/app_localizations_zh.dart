@@ -959,6 +959,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discussionLockedBanner => '此讨论已锁定，无法回复。';
 
   @override
+  String get discussionAnonymousNotice =>
+      'Canvas 不向 App 提供匿名讨论的回复。请在 Canvas 中打开此讨论以查看和回复。';
+
+  @override
+  String get discussionUnavailableBody => '无法在 App 内加载此讨论。请在 Canvas 中打开以继续。';
+
+  @override
   String get discussionNewTitleLabel => '标题';
 
   @override

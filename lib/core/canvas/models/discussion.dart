@@ -35,6 +35,7 @@ class DiscussionTopic {
     this.pinned = false,
     this.locked = false,
     this.htmlUrl,
+    this.anonymousState,
   });
 
   final int id;
@@ -51,6 +52,12 @@ class DiscussionTopic {
   final bool locked;
   final Uri? htmlUrl;
 
+  /// Canvas anonymity mode (`partial_anonymity`, `full_anonymity`, …).
+  ///
+  /// Anonymous topics deliberately return 404 from the topic and `/view` API
+  /// endpoints, so the app falls back to the cached list entry.
+  final String? anonymousState;
+
   factory DiscussionTopic.fromJson(Map<String, Object?> json) {
     final author = json['author'];
     final authorMap = author is Map ? author : null;
@@ -62,13 +69,13 @@ class DiscussionTopic {
       lastReplyAt: parseDate(json['last_reply_at']),
       authorName: authorMap?['display_name'] as String?,
       authorAvatarUrl: parseUri(authorMap?['avatar_image_url']),
-      discussionSubentryCount:
-          parseInt(json['discussion_subentry_count']) ?? 0,
+      discussionSubentryCount: parseInt(json['discussion_subentry_count']) ?? 0,
       unreadCount: parseInt(json['unread_count']) ?? 0,
       readState: json['read_state'] as String?,
       pinned: (json['pinned'] as bool?) ?? false,
       locked: (json['locked'] as bool?) ?? false,
       htmlUrl: parseUri(json['html_url']),
+      anonymousState: json['anonymous_state'] as String?,
     );
   }
 }

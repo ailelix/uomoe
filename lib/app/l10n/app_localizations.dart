@@ -1863,6 +1863,18 @@ abstract class AppLocalizations {
   /// **'This discussion is locked for replies.'**
   String get discussionLockedBanner;
 
+  /// No description provided for @discussionAnonymousNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas hides replies to anonymous discussions from apps. Open this discussion in Canvas to read and reply.'**
+  String get discussionAnonymousNotice;
+
+  /// No description provided for @discussionUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This discussion couldn't be loaded in the app. Open it in Canvas to continue.'**
+  String get discussionUnavailableBody;
+
   /// No description provided for @discussionNewTitleLabel.
   ///
   /// In en, this message translates to:

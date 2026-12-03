@@ -505,6 +505,8 @@
   "discussionReplyPosted": "Reply posted",
   "discussionReplyEmptyError": "Please enter a reply.",
   "discussionLockedBanner": "This discussion is locked for replies.",
+  "discussionAnonymousNotice": "Canvas hides replies to anonymous discussions from apps. Open this discussion in Canvas to read and reply.",
+  "discussionUnavailableBody": "This discussion couldn't be loaded in the app. Open it in Canvas to continue.",
   "discussionNewTitleLabel": "Title",
   "discussionNewTitleHint": "Enter a discussion title",
   "discussionNewTitleRequired": "Please enter a title.",

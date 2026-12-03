@@ -99,6 +99,21 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
         .refreshDetail(widget.courseId, widget.topicId);
   }
 
+  Future<void> _refreshTopics() {
+    return ref
+        .read(discussionsActionsProvider.notifier)
+        .refreshTopics(widget.courseId);
+  }
+
+  /// The topic as returned by the discussion list, used when the detail
+  /// endpoint is unavailable (anonymous topics answer 404 by design).
+  DiscussionTopic? _cachedTopicFromList() {
+    final feed = ref
+        .watch(courseDiscussionsFirstPageProvider(widget.courseId))
+        .value;
+    return feed?.data.items.where((t) => t.id == widget.topicId).firstOrNull;
+  }
+
   Future<void> _handleSignInAgain() async {
     try {
       await ref.read(canvasAuthProvider).login();
@@ -205,6 +220,9 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
 
     final topicAsync = ref.watch(discussionTopicProvider(_key));
     final threadAsync = ref.watch(discussionThreadProvider(_key));
+    final topicUnavailable =
+        topicAsync.hasError && discussionNotFound(topicAsync.error);
+    final cachedTopic = topicUnavailable ? _cachedTopicFromList() : null;
     final sessionState = ref
         .watch(canvasSessionProvider)
         .whenOrNull(data: (s) => s);
@@ -214,6 +232,10 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
     final topicSnapshot = topicAsync.hasValue ? topicAsync.requireValue : null;
     final threadSnapshot = threadAsync.asData?.value;
     final loadedTopic = topicSnapshot?.data;
+
+    if (topicUnavailable) {
+      return _buildUnavailableTopic(l10n, cachedTopic);
+    }
 
     final appBarTitle =
         loadedTopic != null && loadedTopic.title.trim().isNotEmpty
@@ -319,30 +341,41 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
                       else if (threadAsync.hasError)
                         Padding(
                           padding: const EdgeInsets.all(16),
-                          child: Column(
-                            children: [
-                              Text(
-                                _localizedError(l10n, threadAsync.error!),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.error,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              FilledButton.tonalIcon(
-                                onPressed: () => unawaited(
-                                  ref
-                                      .read(discussionsActionsProvider.notifier)
-                                      .refreshThread(
-                                        widget.courseId,
-                                        widget.topicId,
+                          child: discussionNotFound(threadAsync.error)
+                              ? _DiscussionUnavailableNotice(
+                                  message: l10n.discussionAnonymousNotice,
+                                  onOpen: _openingInBrowser
+                                      ? null
+                                      : () => unawaited(
+                                          _openInBrowser(loadedTopic),
+                                        ),
+                                )
+                              : Column(
+                                  children: [
+                                    Text(
+                                      _localizedError(l10n, threadAsync.error!),
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(color: colorScheme.error),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    FilledButton.tonalIcon(
+                                      onPressed: () => unawaited(
+                                        ref
+                                            .read(
+                                              discussionsActionsProvider
+                                                  .notifier,
+                                            )
+                                            .refreshThread(
+                                              widget.courseId,
+                                              widget.topicId,
+                                            ),
                                       ),
+                                      icon: const Icon(Icons.refresh),
+                                      label: Text(l10n.retry),
+                                    ),
+                                  ],
                                 ),
-                                icon: const Icon(Icons.refresh),
-                                label: Text(l10n.retry),
-                              ),
-                            ],
-                          ),
                         )
                       else
                         const Padding(
@@ -382,6 +415,70 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildUnavailableTopic(AppLocalizations l10n, DiscussionTopic? topic) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final title = topic != null && topic.title.trim().isNotEmpty
+        ? topic.title.trim()
+        : l10n.routeDiscussionDetail;
+    final message = topic != null
+        ? l10n.discussionAnonymousNotice
+        : l10n.discussionUnavailableBody;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          RefreshButton(onRefresh: _refreshTopics),
+          IconButton(
+            tooltip: l10n.openInBrowser,
+            onPressed: _openingInBrowser
+                ? null
+                : () => unawaited(_openInBrowser(topic)),
+            icon: _openingInBrowser
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.open_in_browser),
+          ),
+        ],
+      ),
+      body: PlatformRefresh(
+        onRefresh: _refreshTopics,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            if (topic != null)
+              _TopicHeaderSection(
+                courseId: widget.courseId,
+                topic: topic,
+                locale: locale,
+                onReplyToTopic: null,
+              ),
+            if (topic != null) const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: _DiscussionUnavailableNotice(
+                message: message,
+                onOpen: _openingInBrowser
+                    ? null
+                    : () => unawaited(_openInBrowser(topic)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            ModuleSequenceBar(
+              courseId: widget.courseId,
+              moduleItemId: widget.moduleItemId,
+              asset: ModuleAsset(type: 'discussion', contentId: widget.topicId),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -477,6 +574,44 @@ class _TopicHeaderSection extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _DiscussionUnavailableNotice extends StatelessWidget {
+  const _DiscussionUnavailableNotice({
+    required this.message,
+    required this.onOpen,
+  });
+
+  final String message;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          message,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.tonalIcon(
+            onPressed: onOpen,
+            icon: const Icon(Icons.open_in_browser),
+            label: Text(l10n.openInBrowser),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -812,6 +947,11 @@ class _BottomReplyArea extends StatelessWidget {
     );
   }
 }
+
+/// Whether [error] is a Canvas 404 for the topic or its `/view` endpoint.
+@visibleForTesting
+bool discussionNotFound(Object? error) =>
+    error is ServerRejectedException && error.statusCode == 404;
 
 String _localizedError(AppLocalizations l10n, Object error) {
   return switch (error) {

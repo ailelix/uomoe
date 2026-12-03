@@ -338,6 +338,8 @@
   "discussionReplyPosted": "回复已发送",
   "discussionReplyEmptyError": "请输入回复内容。",
   "discussionLockedBanner": "此讨论已锁定，无法回复。",
+  "discussionAnonymousNotice": "Canvas 不向 App 提供匿名讨论的回复。请在 Canvas 中打开此讨论以查看和回复。",
+  "discussionUnavailableBody": "无法在 App 内加载此讨论。请在 Canvas 中打开以继续。",
   "discussionNewTitleLabel": "标题",
   "discussionNewTitleHint": "输入讨论标题",
   "discussionNewTitleRequired": "请输入标题。",

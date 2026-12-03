@@ -1002,6 +1002,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discussionLockedBanner => 'This discussion is locked for replies.';
 
   @override
+  String get discussionAnonymousNotice =>
+      'Canvas hides replies to anonymous discussions from apps. Open this discussion in Canvas to read and reply.';
+
+  @override
+  String get discussionUnavailableBody =>
+      'This discussion couldn\'t be loaded in the app. Open it in Canvas to continue.';
+
+  @override
   String get discussionNewTitleLabel => 'Title';
 
   @override
