@@ -19,6 +19,55 @@ const List<String> _linuxCjkFontFallback = [
   'Droid Sans Fallback',
 ];
 
+/// Booking-specific colours that are not part of [ColorScheme].
+@immutable
+class BookingColors extends ThemeExtension<BookingColors> {
+  const BookingColors({
+    required this.bookingFree,
+    required this.bookingBusy,
+    required this.bookingClosed,
+  });
+
+  final Color bookingFree;
+  final Color bookingBusy;
+  final Color bookingClosed;
+
+  static const light = BookingColors(
+    bookingFree: Color(0xFF9CCC65),
+    bookingBusy: Color(0xFFBDBDBD),
+    bookingClosed: Color(0xFFE0E0E0),
+  );
+
+  static const dark = BookingColors(
+    bookingFree: Color(0xFF2E7D32),
+    bookingBusy: Color(0xFF616161),
+    bookingClosed: Color(0xFF424242),
+  );
+
+  @override
+  BookingColors copyWith({
+    Color? bookingFree,
+    Color? bookingBusy,
+    Color? bookingClosed,
+  }) {
+    return BookingColors(
+      bookingFree: bookingFree ?? this.bookingFree,
+      bookingBusy: bookingBusy ?? this.bookingBusy,
+      bookingClosed: bookingClosed ?? this.bookingClosed,
+    );
+  }
+
+  @override
+  BookingColors lerp(BookingColors? other, double t) {
+    if (other == null) return this;
+    return BookingColors(
+      bookingFree: Color.lerp(bookingFree, other.bookingFree, t)!,
+      bookingBusy: Color.lerp(bookingBusy, other.bookingBusy, t)!,
+      bookingClosed: Color.lerp(bookingClosed, other.bookingClosed, t)!,
+    );
+  }
+}
+
 /// Light and dark [ColorScheme]s derived from Android 12+ wallpaper dynamic
 /// colour (core palette).
 @immutable
@@ -214,6 +263,11 @@ ThemeData _buildTheme({
     fontFamilyFallback: platform == TargetPlatform.linux
         ? _linuxCjkFontFallback
         : null,
+    extensions: [
+      brightness == Brightness.light
+          ? BookingColors.light
+          : BookingColors.dark,
+    ],
   );
 }
 
