@@ -64,50 +64,85 @@ Map<String, Object?> _mappingEntry({
 }
 
 void main() {
-  test('rotation of an axis-aligned rectangle is 0', () {
-    final polygon = [
-      const math.Point(0.0, 0.0),
-      const math.Point(10.0, 0.0),
-      const math.Point(10.0, 4.0),
-      const math.Point(0.0, 4.0),
+  List<math.Point<double>> rotated(List<math.Point<double>> polygon, double degrees) {
+    final a = degrees * math.pi / 180;
+    return [
+      for (final p in polygon)
+        math.Point(p.x * math.cos(a) - p.y * math.sin(a), p.x * math.sin(a) + p.y * math.cos(a)),
     ];
-    expect(bestRotationDegrees([polygon]), 0);
+  }
+
+  const rect = [
+    math.Point(0.0, 0.0),
+    math.Point(10.0, 0.0),
+    math.Point(10.0, 4.0),
+    math.Point(0.0, 4.0),
+  ];
+
+  test('edge alignment of an axis-aligned rectangle is 0', () {
+    expect(dominantEdgeRotationDegrees([rect]), 0);
   });
 
-  test('rotation of a 30-degree rectangle is 60 or 30 and minimises area', () {
-    const angle = 30 * math.pi / 180;
-    final cosA = math.cos(angle);
-    final sinA = math.sin(angle);
-    final polygon = [
-      for (final point in const [
-        math.Point(0.0, 0.0),
-        math.Point(10.0, 0.0),
-        math.Point(10.0, 4.0),
-        math.Point(0.0, 4.0),
-      ])
-        math.Point(
-          point.x * cosA - point.y * sinA,
-          point.x * sinA + point.y * cosA,
-        ),
+  test('edge alignment undoes a 30-degree tilt', () {
+    expect(dominantEdgeRotationDegrees([rotated(rect, 30)]), 60);
+  });
+
+  test('many parallel room walls outvote one long diagonal outline', () {
+    final rooms = [
+      for (var i = 0; i < 6; i++)
+        rotated([
+          math.Point(i * 5.0, 0.0),
+          math.Point(i * 5.0 + 4, 0.0),
+          math.Point(i * 5.0 + 4, 4.0),
+          math.Point(i * 5.0, 4.0),
+        ], 22),
     ];
+    final outline = [
+      const math.Point(0.0, 0.0),
+      const math.Point(40.0, 40.0),
+      const math.Point(0.0, 40.0),
+    ];
+    expect(dominantEdgeRotationDegrees([...rooms, outline]), 68);
+  });
 
-    final degrees = bestRotationDegrees([polygon]);
-    expect(degrees == 30 || degrees == 60, isTrue);
+  test('bookable rooms end up running horizontally', () {
+    // Two bookable rooms stacked north-south plus a wide background hall.
+    final result = buildBuilding(
+      building: 'ENGA',
+      displayName: 'Engineering A',
+      locations: [
+        _location(name: 'A', building: 'ENGA', externalId: 'A', ring: _rectangle(lon: -2.2, lat: 53.4)),
+        _location(name: 'B', building: 'ENGA', externalId: 'B', ring: _rectangle(lon: -2.2, lat: 53.4003)),
+        _location(name: 'Hall', building: 'ENGA', ring: _rectangle(lon: -2.2005, lat: 53.4, width: 0.0002)),
+      ],
+      mapping: [
+        _mappingEntry(matchBy: 'externalId', match: 'A', building: 'ENGA'),
+        _mappingEntry(matchBy: 'externalId', match: 'B', building: 'ENGA', resourceId: 'rb-2'),
+      ],
+    );
 
-    final radians = degrees * math.pi / 180;
-    var minX = double.infinity;
-    var minY = double.infinity;
-    var maxX = double.negativeInfinity;
-    var maxY = double.negativeInfinity;
-    for (final point in polygon) {
-      final x = point.x * math.cos(radians) - point.y * math.sin(radians);
-      final y = point.x * math.sin(radians) + point.y * math.cos(radians);
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-    expect((maxX - minX) * (maxY - minY), closeTo(40, 0.4));
+    final rooms = ((result['floors'] as List).single as Map)['rooms'] as List;
+    final booked = [for (final r in rooms.cast<Map>()) if (r['rb'] != null) r];
+    final xs = [for (final r in booked) for (final p in (r['outline'] as List).cast<List>()) (p[0] as num).toDouble()];
+    final ys = [for (final r in booked) for (final p in (r['outline'] as List).cast<List>()) (p[1] as num).toDouble()];
+    final width = xs.reduce(math.max) - xs.reduce(math.min);
+    final height = ys.reduce(math.max) - ys.reduce(math.min);
+    expect(width, greaterThan(height));
+  });
+
+  test('large outlines come first so they never cover rooms', () {
+    final result = buildBuilding(
+      building: 'ENGA',
+      displayName: 'Engineering A',
+      locations: [
+        _location(name: 'Room', building: 'ENGA', externalId: 'R', ring: _rectangle(lon: -2.2, lat: 53.4)),
+        _location(name: 'Building outline', building: 'ENGA', ring: _rectangle(lon: -2.2005, lat: 53.3995, width: 0.002, height: 0.002)),
+      ],
+      mapping: [_mappingEntry(matchBy: 'externalId', match: 'R', building: 'ENGA')],
+    );
+
+    final rooms = ((result['floors'] as List).single as Map)['rooms'] as List;
+    expect([for (final r in rooms.cast<Map>()) r['name']], ['Building outline', 'Room']);
   });
 
   test('maps rb ref by externalId and labels it', () {
@@ -256,5 +291,75 @@ void main() {
     );
 
     expect(warnings.single, contains('Missing room'));
+  });
+
+  group('cropFloors', () {
+    Map<String, Object?> room(String name, List<List<double>> outline, {bool bookable = false}) => {
+          'label': bookable ? name : null,
+          'name': name,
+          'outline': outline,
+          'rb': bookable ? {'resourceId': name, 'resourceName': name, 'bookingTypeId': 'bt'} : null,
+        };
+    List<List<double>> box(double l, double t, double r, double b) => [
+          [l, t],
+          [r, t],
+          [r, b],
+          [l, b],
+        ];
+    Map<String, Object?> building(List<Map<String, Object?>> rooms) => {
+          'building': 'X',
+          'name': 'X',
+          'source': 's',
+          'floors': [
+            {'key': '10', 'label': '1', 'width': 200.0, 'height': 100.0, 'rooms': rooms},
+          ],
+        };
+
+    test('frames the bookable rooms plus the margin', () {
+      final result = cropFloors(
+        building([
+          room('A', box(50, 40, 54, 46), bookable: true),
+          room('B', box(70, 40, 74, 46), bookable: true),
+          room('Hall', box(0, 0, 200, 100)),
+        ]),
+        margin: 3,
+      );
+      final floor = (result['floors'] as List).single as Map;
+      expect(floor['width'], 30.0); // 50-3 … 74+3
+      expect(floor['height'], 12.0); // 40-3 … 46+3
+      final a = (floor['rooms'] as List).cast<Map>().firstWhere((r) => r['name'] == 'A');
+      expect((a['outline'] as List).first, [3.0, 3.0]);
+    });
+
+    test('drops rooms wholly outside the frame and keeps ones crossing it', () {
+      final result = cropFloors(
+        building([
+          room('A', box(50, 40, 54, 46), bookable: true),
+          room('Far', box(150, 80, 160, 90)),
+          room('Corridor', box(0, 44, 200, 48)),
+        ]),
+        margin: 3,
+      );
+      final names = [
+        for (final r in ((result['floors'] as List).single as Map)['rooms'] as List) (r as Map)['name'],
+      ];
+      expect(names, containsAll(['A', 'Corridor']));
+      expect(names, isNot(contains('Far')));
+    });
+
+    test('a frame never reaches past the original floor', () {
+      final result = cropFloors(
+        building([room('A', box(1, 1, 5, 5), bookable: true)]),
+        margin: 3,
+      );
+      final floor = (result['floors'] as List).single as Map;
+      expect(floor['width'], 8.0); // 0 … 5+3
+      expect(((floor['rooms'] as List).single as Map)['outline'], [
+        [1.0, 1.0],
+        [5.0, 1.0],
+        [5.0, 5.0],
+        [1.0, 5.0],
+      ]);
+    });
   });
 }

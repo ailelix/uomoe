@@ -1,42 +1,43 @@
 import 'dart:math' as math;
 
-/// Smallest axis-aligned bounding-box area obtained by rotating [polygons]
-/// in one-degree steps over `[0, 90)`.
-double bestRotationDegrees(List<List<math.Point<double>>> polygons) {
-  var bestDegrees = 0.0;
-  var bestArea = double.infinity;
-  for (var degrees = 0; degrees < 90; degrees++) {
-    final radians = degrees * math.pi / 180;
-    final cosA = math.cos(radians);
-    final sinA = math.sin(radians);
-    var minX = double.infinity;
-    var minY = double.infinity;
-    var maxX = double.negativeInfinity;
-    var maxY = double.negativeInfinity;
-    for (final polygon in polygons) {
-      for (final point in polygon) {
-        final x = point.x * cosA - point.y * sinA;
-        final y = point.x * sinA + point.y * cosA;
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-    final area = (maxX - minX) * (maxY - minY);
-    if (area < bestArea - 1e-9) {
-      bestArea = area;
-      bestDegrees = degrees.toDouble();
+/// Rotation in whole degrees over `[0, 90)` that turns the dominant wall
+/// direction of [polygons] horizontal.
+///
+/// Every edge votes for its direction (modulo 90°) weighted by its length, so
+/// the many short, parallel room walls decide the result rather than an
+/// irregular building outline.
+double dominantEdgeRotationDegrees(List<List<math.Point<double>>> polygons) {
+  final votes = List<double>.filled(90, 0);
+  for (final polygon in polygons) {
+    for (var i = 0; i < polygon.length; i++) {
+      final a = polygon[i];
+      final b = polygon[(i + 1) % polygon.length];
+      final dx = b.x - a.x;
+      final dy = b.y - a.y;
+      final length = math.sqrt(dx * dx + dy * dy);
+      if (length == 0) continue;
+      var degrees = math.atan2(dy, dx) * 180 / math.pi % 90;
+      if (degrees < 0) degrees += 90;
+      votes[degrees.round() % 90] += length;
     }
   }
-  return bestDegrees;
+  var best = 0;
+  var bestScore = double.negativeInfinity;
+  for (var d = 0; d < 90; d++) {
+    // Smooth over neighbouring degrees so a wall at 21.6° and one at 22.4°
+    // count together.
+    final score =
+        votes[(d + 89) % 90] * 0.5 + votes[d] + votes[(d + 1) % 90] * 0.5;
+    if (score > bestScore) {
+      bestScore = score;
+      best = d;
+    }
+  }
+  return ((90 - best) % 90).toDouble();
 }
 
 class _ProjectedRoom {
-  _ProjectedRoom({
-    required this.properties,
-    required this.points,
-  });
+  _ProjectedRoom({required this.properties, required this.points});
 
   final Map<String, Object?> properties;
   List<math.Point<double>> points;
@@ -117,10 +118,23 @@ Map<String, Object?> buildBuilding({
     ];
   }
 
-  final rotation = bestRotationDegrees([
-    for (final rooms in projectedByFloor.values)
-      for (final room in rooms) room.points,
-  ]);
+  // Align to the bookable rooms' walls: a building's wings can sit at
+  // different angles, and the rooms people book are what they look at.
+  final bookablePolygons = [
+    for (final MapEntry(key: floorKey, value: rooms)
+        in projectedByFloor.entries)
+      for (final room in rooms)
+        if (entriesByFloor[floorKey]!.any((e) => _matches(room.properties, e)))
+          room.points,
+  ];
+  final rotation = dominantEdgeRotationDegrees(
+    bookablePolygons.isNotEmpty
+        ? bookablePolygons
+        : [
+            for (final rooms in projectedByFloor.values)
+              for (final room in rooms) room.points,
+          ],
+  );
   final radians = rotation * math.pi / 180;
   final cosA = math.cos(radians);
   final sinA = math.sin(radians);
@@ -134,6 +148,34 @@ Map<String, Object?> buildBuilding({
             point.x * sinA + point.y * cosA,
           ),
       ];
+    }
+  }
+
+  // Turn the floor a quarter so the bookable rooms run horizontally: the map
+  // area on a phone (above the timeline sheet) is wider than it is tall.
+  var bookMinX = double.infinity;
+  var bookMinY = double.infinity;
+  var bookMaxX = double.negativeInfinity;
+  var bookMaxY = double.negativeInfinity;
+  projectedByFloor.forEach((floorKey, rooms) {
+    final floorEntries = entriesByFloor[floorKey]!;
+    for (final room in rooms) {
+      if (!floorEntries.any((e) => _matches(room.properties, e))) continue;
+      for (final point in room.points) {
+        bookMinX = math.min(bookMinX, point.x);
+        bookMaxX = math.max(bookMaxX, point.x);
+        bookMinY = math.min(bookMinY, point.y);
+        bookMaxY = math.max(bookMaxY, point.y);
+      }
+    }
+  });
+  if (bookMaxY - bookMinY > bookMaxX - bookMinX) {
+    for (final rooms in projectedByFloor.values) {
+      for (final room in rooms) {
+        room.points = [
+          for (final point in room.points) math.Point(-point.y, point.x),
+        ];
+      }
     }
   }
 
@@ -170,14 +212,7 @@ Map<String, Object?> buildBuilding({
       for (final entry in floorEntries) {
         final roomId = externalId ?? name;
         if (usedRoomIds.contains('$floorKey:$roomId')) continue;
-        final matchBy = entry['matchBy'];
-        final match = entry['match'] as String?;
-        final matches = switch (matchBy) {
-          'namePrefix' => match != null && name.startsWith(match),
-          'externalId' => match != null && externalId == match,
-          _ => false,
-        };
-        if (matches) {
+        if (_matches(properties, entry)) {
           matchedEntry = entry;
           usedRoomIds.add('$floorKey:$roomId');
           break;
@@ -186,7 +221,9 @@ Map<String, Object?> buildBuilding({
       if (matchedEntry != null) usedEntries.add(matchedEntry);
 
       outputRooms.add({
-        'label': matchedEntry == null ? null : _labelFor(properties, matchedEntry),
+        'label': matchedEntry == null
+            ? null
+            : _labelFor(properties, matchedEntry),
         'name': name,
         'outline': [
           for (final point in room.points)
@@ -201,6 +238,14 @@ Map<String, Object?> buildBuilding({
               },
       });
     }
+
+    // Largest first: building and wing outlines must sit under the rooms
+    // they contain, or they would paint over them.
+    outputRooms.sort(
+      (a, b) =>
+          _area((b! as Map)['outline'] as List)
+              .compareTo(_area((a! as Map)['outline'] as List)),
+    );
 
     floors.add({
       'key': floorKey,
@@ -228,10 +273,17 @@ Map<String, Object?> buildBuilding({
   };
 }
 
-String? _labelFor(
-  Map<String, Object?> properties,
-  Map<String, Object?> entry,
-) {
+bool _matches(Map<String, Object?> properties, Map<String, Object?> entry) {
+  final match = entry['match'] as String?;
+  if (match == null) return false;
+  return switch (entry['matchBy']) {
+    'namePrefix' => ((properties['name'] as String?) ?? '').startsWith(match),
+    'externalId' => properties['externalId'] == match,
+    _ => false,
+  };
+}
+
+String? _labelFor(Map<String, Object?> properties, Map<String, Object?> entry) {
   final matchBy = entry['matchBy'];
   final match = entry['match'] as String?;
   if (matchBy == 'namePrefix') {
@@ -264,11 +316,94 @@ List<List<double>> _outline(Map<Object?, Object?> geometry) {
   return [
     for (final point in ring)
       if (point is List && point.length >= 2)
-        [
-          (point[0] as num).toDouble(),
-          (point[1] as num).toDouble(),
-        ],
+        [(point[0] as num).toDouble(), (point[1] as num).toDouble()],
   ];
 }
 
+/// Absolute polygon area (shoelace formula) of `[[x, y], …]`.
+double _area(List outline) {
+  var sum = 0.0;
+  for (var i = 0; i < outline.length; i++) {
+    final a = outline[i] as List;
+    final b = outline[(i + 1) % outline.length] as List;
+    sum += (a[0] as num) * (b[1] as num) - (b[0] as num) * (a[1] as num);
+  }
+  return sum.abs() / 2;
+}
+
 double _round2(double value) => double.parse(value.toStringAsFixed(2));
+
+/// Crops every floor of a built [building] to its bookable rooms plus
+/// [margin] metres, so the app can show those rooms large.
+///
+/// The frame is clamped to the original floor. Rooms wholly outside it are
+/// dropped; rooms crossing its edge (corridors, halls) are kept whole and the
+/// app clips them to the floor box when drawing, so no fake walls appear
+/// along the cut.
+Map<String, Object?> cropFloors(
+  Map<String, Object?> building, {
+  double margin = 4,
+}) {
+  final floors = <Object?>[];
+  for (final rawFloor in building['floors']! as List) {
+    final floor = (rawFloor! as Map).cast<String, Object?>();
+    final rooms = [
+      for (final r in floor['rooms']! as List)
+        (r! as Map).cast<String, Object?>(),
+    ];
+
+    List<List<double>> outlineOf(Map<String, Object?> room) => [
+      for (final p in room['outline']! as List)
+        [((p! as List)[0] as num).toDouble(), (p[1] as num).toDouble()],
+    ];
+
+    var left = double.infinity;
+    var top = double.infinity;
+    var right = double.negativeInfinity;
+    var bottom = double.negativeInfinity;
+    for (final room in rooms) {
+      if (room['rb'] == null) continue;
+      for (final p in outlineOf(room)) {
+        left = math.min(left, p[0]);
+        right = math.max(right, p[0]);
+        top = math.min(top, p[1]);
+        bottom = math.max(bottom, p[1]);
+      }
+    }
+    if (left == double.infinity) {
+      floors.add(floor);
+      continue;
+    }
+    final width = (floor['width'] as num).toDouble();
+    final height = (floor['height'] as num).toDouble();
+    left = math.max(0, left - margin);
+    top = math.max(0, top - margin);
+    right = math.min(width, right + margin);
+    bottom = math.min(height, bottom + margin);
+
+    final kept = <Object?>[];
+    for (final room in rooms) {
+      final outline = outlineOf(room);
+      final minX = outline.map((p) => p[0]).reduce(math.min);
+      final maxX = outline.map((p) => p[0]).reduce(math.max);
+      final minY = outline.map((p) => p[1]).reduce(math.min);
+      final maxY = outline.map((p) => p[1]).reduce(math.max);
+      if (maxX <= left || minX >= right || maxY <= top || minY >= bottom) {
+        continue;
+      }
+      kept.add({
+        ...room,
+        'outline': [
+          for (final p in outline) [_round2(p[0] - left), _round2(p[1] - top)],
+        ],
+      });
+    }
+    floors.add({
+      ...floor,
+      'width': _round2(right - left),
+      'height': _round2(bottom - top),
+      'rooms': kept,
+    });
+  }
+  return {...building, 'floors': floors};
+}
