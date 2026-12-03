@@ -153,6 +153,10 @@ class VideoPlaybackController extends ChangeNotifier
     _loadCaptionsText = null;
     _notify();
 
+    // A controller created below is only owned by [_video] after it has been
+    // initialized and wired up. Until then it must be disposed on every exit
+    // path, including cancellation and initialize/setSpeed/seek failures.
+    VideoPlayerController? pending;
     try {
       final local = await _downloads.find(source.downloadKey);
       if (_disposed) return;
@@ -210,12 +214,10 @@ class VideoPlaybackController extends ChangeNotifier
         }
       }
 
+      pending = controller;
       _isLocal = isLocal;
       await controller.initialize();
-      if (_disposed) {
-        await controller.dispose();
-        return;
-      }
+      if (_disposed) return;
 
       await controller.setPlaybackSpeed(_speed);
       if (isDesktopVideoPlatform) {
@@ -236,6 +238,8 @@ class VideoPlaybackController extends ChangeNotifier
 
       controller.addListener(_onControllerChanged);
       _video = controller;
+      // Ownership transferred: [_video] is disposed by [dispose].
+      pending = null;
       _title = title;
       _loadCaptionsText = loadCaptions;
       _captionsAvailable = captionsAvailable;
@@ -249,6 +253,7 @@ class VideoPlaybackController extends ChangeNotifier
 
       if (_disposed) {
         controller.removeListener(_onControllerChanged);
+        _video = null;
         await controller.dispose();
         return;
       }
@@ -256,8 +261,19 @@ class VideoPlaybackController extends ChangeNotifier
       _notify();
       _restartHideTimer();
     } catch (_) {
+      final orphan = pending;
+      pending = null;
+      if (orphan != null) {
+        await orphan.dispose();
+      }
       if (_disposed) return;
       await _handleFailure();
+    } finally {
+      final orphan = pending;
+      pending = null;
+      if (orphan != null) {
+        await orphan.dispose();
+      }
     }
   }
 
