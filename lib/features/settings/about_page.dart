@@ -6,8 +6,9 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// About page (spec §6.8): logo, version and tagline at the top; below the
-/// divider the open-source licenses, the source repository link and a grid of
-/// developers. The disclaimer lives under Settings, not here.
+/// divider the source repository link and a grid of developers. The
+/// disclaimer and open-source licenses are entries in the Settings "About"
+/// section, not here.
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
@@ -67,16 +68,6 @@ class AboutPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   const Divider(),
-                  ListTile(
-                    leading: const Icon(Icons.gavel_outlined),
-                    title: Text(l10n.settingsLicenses),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => showLicensePage(
-                      context: context,
-                      applicationName: l10n.appTitle,
-                      applicationVersion: appVersion,
-                    ),
-                  ),
                   ListTile(
                     leading: const Icon(Icons.code),
                     title: Text(l10n.aboutSourceCode),

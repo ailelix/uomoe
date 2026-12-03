@@ -5,8 +5,8 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/features/settings/about_page.dart';
 
 void main() {
-  testWidgets('About page shows licenses, repo link and developers, '
-      'but no disclaimer entry', (tester) async {
+  testWidgets('About page shows repo link and developers, '
+      'but no disclaimer or licenses entry', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -25,7 +25,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('开源许可'), findsOneWidget);
+    expect(find.text('开源许可'), findsNothing);
     expect(find.text('源代码'), findsOneWidget);
     expect(find.text('github.com/ailelix/uomoe'), findsOneWidget);
     expect(find.text('开发者'), findsOneWidget);
