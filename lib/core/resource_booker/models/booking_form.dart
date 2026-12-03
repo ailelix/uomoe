@@ -1,96 +1,132 @@
 enum BookingFormFieldKind {
-  text,
-  number,
-  yesNo,
-  singleSelection,
-  multipleSelections,
-  email,
+  attachment,
+  label,
+  multipleChoice,
+  numeric,
+  singleChoice,
+  textbox,
+  url,
+  unknown,
+}
+
+BookingFormFieldKind _kindFromFieldType(Object? raw) {
+  final type = (raw as num?)?.toInt();
+  return switch (type) {
+    0 => BookingFormFieldKind.attachment,
+    1 => BookingFormFieldKind.label,
+    2 => BookingFormFieldKind.multipleChoice,
+    3 => BookingFormFieldKind.numeric,
+    4 => BookingFormFieldKind.singleChoice,
+    5 => BookingFormFieldKind.textbox,
+    6 => BookingFormFieldKind.url,
+    _ => BookingFormFieldKind.unknown,
+  };
 }
 
 class BookingFormOption {
-  const BookingFormOption({required this.id, required this.label});
+  const BookingFormOption({required this.value, required this.text});
 
-  final String id;
-  final String label;
+  final String value;
+  final String text;
 
   factory BookingFormOption.fromJson(Map<String, Object?> json) {
-    final id = json['Identity'] ?? json['Id'] ?? json['Value'] ?? json['Name'];
-    final label = json['Name'] ?? json['Label'] ?? json['Text'] ?? id;
-    return BookingFormOption(id: '${id ?? ''}', label: '${label ?? ''}');
+    return BookingFormOption(
+      value: (json['Value'] as String?) ?? '',
+      text: (json['Text'] as String?) ?? (json['Value'] as String?) ?? '',
+    );
   }
 }
 
 class BookingFormField {
   const BookingFormField({
     required this.identity,
-    required this.label,
+    required this.rank,
     required this.kind,
-    this.required = false,
-    this.options = const [],
-    this.value,
-    this.raw = const {},
+    this.description = '',
+    this.shortDescription = '',
+    this.isMandatory = false,
+    this.isActive = true,
+    this.defaultValue,
+    this.items = const [],
+    this.singleChoiceType = 0,
+    this.minimum,
+    this.maximum,
+    this.isMinMaxRestricted = false,
+    this.allowDecimal = false,
+    this.maxDecimalPlaces = 0,
+    this.url,
+    this.text,
   });
 
   final String identity;
-  final String label;
+  final int rank;
   final BookingFormFieldKind kind;
-  final bool required;
-  final List<BookingFormOption> options;
-  final Object? value;
-  final Map<String, Object?> raw;
+  final String description;
+  final String shortDescription;
+  final bool isMandatory;
+  final bool isActive;
+  final Object? defaultValue;
+  final List<BookingFormOption> items;
+  final int singleChoiceType;
+  final num? minimum;
+  final num? maximum;
+  final bool isMinMaxRestricted;
+  final bool allowDecimal;
+  final int maxDecimalPlaces;
+  final String? url;
+  final String? text;
 
-  BookingFormField withValue(Object? nextValue) {
-    return BookingFormField(
-      identity: identity,
-      label: label,
-      kind: kind,
-      required: required,
-      options: options,
-      value: nextValue,
-      raw: raw,
-    );
-  }
-
-  Map<String, Object?> toFilledJson() {
-    return {
-      ...raw,
-      'Value': value,
-    };
-  }
+  bool get isReadOnly =>
+      kind == BookingFormFieldKind.label || kind == BookingFormFieldKind.url;
 
   factory BookingFormField.fromJson(Map<String, Object?> json) {
-    final rawOptions = json['Options'] ?? json['ListItems'] ?? json['Items'];
+    final rawItems = json['Items'];
     return BookingFormField(
       identity: (json['Identity'] as String?) ?? '',
-      label: (json['Label'] as String?) ?? (json['Name'] as String?) ?? '',
-      kind: _parseKind(json['FieldType'] ?? json['Type']),
-      required: (json['Required'] as bool?) ??
-          (json['IsRequired'] as bool?) ??
-          false,
-      options: [
-        if (rawOptions is List)
-          for (final item in rawOptions)
+      rank: (json['Rank'] as num?)?.toInt() ?? 0,
+      kind: _kindFromFieldType(json['FieldType']),
+      description: (json['Description'] as String?) ?? '',
+      shortDescription: (json['ShortDescription'] as String?) ?? '',
+      isMandatory: (json['IsMandatory'] as bool?) ?? false,
+      isActive: (json['IsActive'] as bool?) ?? true,
+      defaultValue: json['DefaultValue'],
+      items: [
+        if (rawItems is List)
+          for (final item in rawItems)
             if (item is Map)
-              BookingFormOption.fromJson(item.cast<String, Object?>())
-            else if (item is String)
-              BookingFormOption(id: item, label: item),
+              BookingFormOption.fromJson(item.cast<String, Object?>()),
       ],
-      value: json['Value'] ?? json['DefaultValue'],
-      raw: Map<String, Object?>.of(json),
+      singleChoiceType: (json['SingleChoiceType'] as num?)?.toInt() ?? 0,
+      minimum: json['Minimum'] as num?,
+      maximum: json['Maximum'] as num?,
+      isMinMaxRestricted: (json['IsMinMaxRestricted'] as bool?) ?? false,
+      allowDecimal: (json['AllowDecimal'] as bool?) ?? false,
+      maxDecimalPlaces: (json['MaxDecimalPlaces'] as num?)?.toInt() ?? 0,
+      url: json['Url'] as String?,
+      text: json['Text'] as String?,
     );
   }
 
-  static BookingFormFieldKind _parseKind(Object? raw) {
-    final text = '$raw'.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-    return switch (text) {
-      'number' || 'numeric' || '1' => BookingFormFieldKind.number,
-      'yesno' || 'boolean' || 'bool' || '2' => BookingFormFieldKind.yesNo,
-      'singleselection' || 'dropdown' || 'select' || '3' =>
-        BookingFormFieldKind.singleSelection,
-      'multipleselections' || 'multiselect' || 'checkboxlist' || '4' =>
-        BookingFormFieldKind.multipleSelections,
-      'email' || '5' => BookingFormFieldKind.email,
-      _ => BookingFormFieldKind.text,
+  Map<String, Object?> _toFormValue(Map<String, Object?> valuesByFieldId) {
+    final provided = valuesByFieldId[identity];
+    final values = switch (kind) {
+      BookingFormFieldKind.multipleChoice => provided is List
+          ? provided
+          : provided == null
+              ? (defaultValue is List ? defaultValue as List : const [])
+              : [provided],
+      BookingFormFieldKind.url => [url, text],
+      BookingFormFieldKind.label => [description],
+      _ => [provided ?? defaultValue],
+    };
+
+    return {
+      'Identity': identity,
+      'Rank': rank,
+      'Description': description,
+      'FieldType': kind.index,
+      'ShortDescription': shortDescription,
+      'Values': values,
     };
   }
 }
@@ -98,40 +134,43 @@ class BookingFormField {
 class BookingFormSection {
   const BookingFormSection({
     required this.identity,
-    required this.title,
+    required this.name,
+    required this.rank,
     required this.fields,
-    this.raw = const {},
   });
 
   final String identity;
-  final String title;
+  final String name;
+  final int rank;
   final List<BookingFormField> fields;
-  final Map<String, Object?> raw;
 
   factory BookingFormSection.fromJson(Map<String, Object?> json) {
-    final rawFields = json['Fields'] ?? json['FormFields'];
+    final rawFields = json['Fields'];
+    final fields = [
+      if (rawFields is List)
+        for (final field in rawFields)
+          if (field is Map)
+            BookingFormField.fromJson(field.cast<String, Object?>()),
+    ]..sort((a, b) => a.rank.compareTo(b.rank));
     return BookingFormSection(
       identity: (json['Identity'] as String?) ?? '',
-      title: (json['Title'] as String?) ?? (json['Name'] as String?) ?? '',
-      fields: [
-        if (rawFields is List)
-          for (final f in rawFields)
-            if (f is Map) BookingFormField.fromJson(f.cast<String, Object?>()),
-      ],
-      raw: Map<String, Object?>.of(json),
+      name: (json['Name'] as String?) ?? '',
+      rank: (json['Rank'] as num?)?.toInt() ?? 0,
+      fields: fields,
     );
   }
 
-  Map<String, Object?> toFilledJson(Map<String, Object?> valuesByFieldId) {
-    final updated = [
-      for (final f in fields)
-        valuesByFieldId.containsKey(f.identity)
-            ? f.withValue(valuesByFieldId[f.identity]).toFilledJson()
-            : f.toFilledJson(),
+  Map<String, Object?>? buildFormValue(Map<String, Object?> valuesByFieldId) {
+    final fields = [
+      for (final field in this.fields)
+        if (field.isActive) field._toFormValue(valuesByFieldId),
     ];
+    if (fields.isEmpty) return null;
     return {
-      ...raw,
-      if (raw.containsKey('FormFields')) 'FormFields': updated else 'Fields': updated,
+      'Identity': identity,
+      'Name': name,
+      'Rank': rank,
+      'Fields': fields,
     };
   }
 }
@@ -139,38 +178,49 @@ class BookingFormSection {
 class BookingForm {
   const BookingForm({
     required this.identity,
+    required this.name,
     required this.sections,
-    this.raw = const {},
   });
 
   final String identity;
+  final String name;
   final List<BookingFormSection> sections;
-  final Map<String, Object?> raw;
+
+  bool get needsWebFallback {
+    for (final section in sections) {
+      for (final field in section.fields) {
+        if (!field.isActive) continue;
+        if (field.kind == BookingFormFieldKind.attachment ||
+            field.kind == BookingFormFieldKind.unknown) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 
   factory BookingForm.fromJson(Map<String, Object?> json) {
-    final rawSections = json['Sections'] ?? json['FormSections'];
+    final rawSections = json['Sections'];
     return BookingForm(
       identity: (json['Identity'] as String?) ?? '',
+      name: (json['Name'] as String?) ?? '',
       sections: [
         if (rawSections is List)
-          for (final s in rawSections)
-            if (s is Map)
-              BookingFormSection.fromJson(s.cast<String, Object?>()),
+          for (final section in rawSections)
+            if (section is Map)
+              BookingFormSection.fromJson(section.cast<String, Object?>()),
       ],
-      raw: Map<String, Object?>.of(json),
     );
   }
 
   Map<String, Object?> buildFormValue(Map<String, Object?> valuesByFieldId) {
-    final updated = [
-      for (final s in sections) s.toFilledJson(valuesByFieldId),
-    ];
     return {
-      ...raw,
-      if (raw.containsKey('FormSections'))
-        'FormSections': updated
-      else
-        'Sections': updated,
+      'Identity': identity,
+      'Name': name,
+      'Sections': [
+        for (final section in sections)
+          ?section.buildFormValue(valuesByFieldId),
+      ],
     };
   }
 }

@@ -1,0 +1,68 @@
+{
+  "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e010",
+  "Name": "MECD Meeting Rooms",
+  "Description": null,
+  "Sections": [
+    {
+      "Identity": "s1",
+      "Name": "Main",
+      "Rank": 0,
+      "Fields": [
+        {
+          "Identity": "f1",
+          "Rank": 0,
+          "FieldType": 1,
+          "Description": "Please enter the number of attendees and the reason for your booking below.",
+          "ShortDescription": "Introduction",
+          "IsMandatory": false,
+          "IsActive": true,
+          "DefaultValue": null
+        },
+        {
+          "Identity": "f2",
+          "Rank": 1,
+          "FieldType": 3,
+          "Description": "Number of attendees",
+          "ShortDescription": "Attendees",
+          "IsMandatory": true,
+          "IsActive": true,
+          "DefaultValue": null,
+          "Minimum": 1,
+          "Maximum": 25,
+          "IsMinMaxRestricted": true,
+          "AllowDecimal": false,
+          "MaxDecimalPlaces": 0
+        },
+        {
+          "Identity": "f3",
+          "Rank": 2,
+          "FieldType": 1,
+          "Description": "Bookings are for university business only.",
+          "ShortDescription": "Terms",
+          "IsMandatory": false,
+          "IsActive": true,
+          "DefaultValue": null
+        },
+        {
+          "Identity": "f4",
+          "Rank": 3,
+          "FieldType": 4,
+          "Description": "Reason for booking",
+          "ShortDescription": "Reason",
+          "IsMandatory": true,
+          "IsActive": true,
+          "DefaultValue": null,
+          "SingleChoiceType": 0,
+          "Items": [
+            {"Value": "Staff Meeting", "Text": "Staff Meeting"},
+            {"Value": "Student Study/Meeting", "Text": "Student Study/Meeting"},
+            {"Value": "Teaching", "Text": "Teaching"},
+            {"Value": "Other", "Text": "Other"}
+          ]
+        }
+      ]
+    }
+  ],
+  "AssociatedBookingTypes": [],
+  "CanDelete": false
+}
