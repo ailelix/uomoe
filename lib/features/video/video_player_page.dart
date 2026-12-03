@@ -7,9 +7,11 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/features/courses/module_sequence_bar.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
+import 'package:uomoe/shared/local_file_actions.dart';
 
 import 'fullscreen.dart';
 import 'video_download_action.dart';
+import 'video_downloads.dart';
 import 'video_fullscreen.dart';
 import 'video_playback_controller.dart';
 import 'video_player_view.dart';
@@ -137,6 +139,14 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     final subtitle = source is StudioSource
         ? l10n.studioVideo
         : l10n.lectureRecording;
+    final downloaded = source == null || !canRevealInFileManager()
+        ? null
+        : ref
+              .watch(downloadedVideosProvider)
+              .asData
+              ?.value
+              .where((v) => v.key == source.downloadKey)
+              .firstOrNull;
 
     return SingleChildScrollView(
       child: Column(
@@ -176,6 +186,28 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (downloaded != null) ...[
+                      const SizedBox(height: 12),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: () async {
+                            final ok = await revealInFileManager(
+                              downloaded.video,
+                            );
+                            if (ok || !mounted) return;
+                            ScaffoldMessenger.maybeOf(context)
+                              ?..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.fileShowInFolderFailed),
+                                ),
+                              );
+                          },
+                          icon: const Icon(Icons.folder_open_outlined),
+                          label: Text(l10n.fileShowInFolder),
+                        ),
+                      ),
+                    ],
                     if (widget.courseId != null &&
                         widget.moduleItemId != null) ...[
                       const SizedBox(height: 12),

@@ -72,6 +72,7 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
   int _totalBytes = 0;
   Object? _error;
   bool _openingExternalAction = false;
+  final PdfViewerController _pdfController = PdfViewerController();
   bool _deletingLocal = false;
 
   Uri get _canvasFallbackUrl =>
@@ -576,8 +577,18 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
         }
         return PdfViewer.file(
           local.file.path,
+          controller: _pdfController,
           params: PdfViewerParams(
             backgroundColor: colorScheme.surfaceContainerLowest,
+            // Draggable scroll thumb on the right showing the current page.
+            viewerOverlayBuilder: (context, size, handleLinkTap) => [
+              PdfViewerScrollThumb(
+                controller: _pdfController,
+                thumbSize: const Size(44, 26),
+                thumbBuilder: (context, thumbSize, pageNumber, controller) =>
+                    _PdfScrollThumb(pageNumber: pageNumber),
+              ),
+            ],
             loadingBannerBuilder: (context, bytesDownloaded, totalBytes) =>
                 const Center(child: CircularProgressIndicator()),
             errorBannerBuilder: (context, error, stackTrace, documentRef) =>
@@ -677,6 +688,35 @@ class _FilePreviewPageState extends ConsumerState<FilePreviewPage> {
           onRetry: () => unawaited(_startPreviewFlow()),
         );
     }
+  }
+}
+
+/// Right-edge PDF scroll thumb: a pill with the current page number.
+class _PdfScrollThumb extends StatelessWidget {
+  const _PdfScrollThumb({required this.pageNumber});
+
+  final int? pageNumber;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return MouseRegion(
+      cursor: SystemMouseCursors.grab,
+      child: Material(
+        color: colorScheme.surfaceContainerHighest,
+        elevation: 2,
+        shape: const StadiumBorder(),
+        child: Center(
+          child: Text(
+            pageNumber?.toString() ?? '',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

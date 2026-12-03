@@ -73,6 +73,27 @@ Future<bool> revealInFileManager(File file) async {
   return false;
 }
 
+/// Opens [file] with the system default app for its type.
+///
+/// On Linux this runs `xdg-open <path>` (detached) instead of launching a
+/// `file://` URI: GIO resolves URIs by the `x-scheme-handler/file` default
+/// first, so a user setting like `x-scheme-handler/file=thunar.desktop` would
+/// open every file in the file manager. With a plain path, xdg-open picks the
+/// app by MIME type. Falls back to `url_launcher` when xdg-open is missing.
+Future<bool> openWithDefaultApp(File file) async {
+  if (Platform.isLinux) {
+    try {
+      await Process.start('xdg-open', [
+        file.path,
+      ], mode: ProcessStartMode.detached);
+      return true;
+    } on ProcessException {
+      // No xdg-utils: fall through to url_launcher.
+    }
+  }
+  return launchUrl(Uri.file(file.path), mode: LaunchMode.externalApplication);
+}
+
 /// Builds a user-facing file name from [title], keeping the extension of
 /// [storedPath] (e.g. `COMP22111 - 06-Oct.mp4` for `.../video.mp4`).
 ///
@@ -103,12 +124,7 @@ Future<bool> shareLocalFile(
   required String fileName,
 }) async {
   try {
-    if (shareOpensWithDefaultApp()) {
-      return await launchUrl(
-        Uri.file(file.path),
-        mode: LaunchMode.externalApplication,
-      );
-    }
+    if (shareOpensWithDefaultApp()) return await openWithDefaultApp(file);
     final box = context.findRenderObject() as RenderBox?;
     final origin = box != null && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
