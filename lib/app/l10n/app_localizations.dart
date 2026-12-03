@@ -1101,6 +1101,12 @@ abstract class AppLocalizations {
   /// **'Open in browser'**
   String get openInBrowser;
 
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get openLink;
+
   /// No description provided for @codeBlockCopy.
   ///
   /// In en, this message translates to:

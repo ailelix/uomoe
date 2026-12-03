@@ -1,7 +1,12 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/core/storage/image_cache_store.dart';
 import 'package:uomoe/features/html/canvas_html.dart';
 
 // 10x20 red PNG.
@@ -11,7 +16,13 @@ const _png =
 Future<void> _pumpHtml(WidgetTester tester, String html) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [canvasAccessTokenProvider.overrideWith((ref) async => null)],
+      overrides: [
+        canvasAccessTokenProvider.overrideWith((ref) async => null),
+        imageCacheStoreProvider.overrideWithValue(
+          ImageCacheStore(Directory.systemTemp),
+        ),
+        canvasImageAccountProvider.overrideWithValue('test'),
+      ],
       child: MaterialApp(
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -28,6 +39,30 @@ Future<void> _pumpHtml(WidgetTester tester, String html) async {
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 200)),
   );
+  await tester.pump();
+}
+
+Future<void> _loadImages(WidgetTester tester) async {
+  final images = tester.widgetList<Image>(find.byType(Image)).toList();
+  await tester.runAsync(() async {
+    for (final image in images) {
+      final stream = image.image.resolve(ImageConfiguration.empty);
+      final completer = Completer<void>();
+      late final ImageStreamListener listener;
+      listener = ImageStreamListener(
+        (_, _) {
+          stream.removeListener(listener);
+          if (!completer.isCompleted) completer.complete();
+        },
+        onError: (error, stack) {
+          stream.removeListener(listener);
+          if (!completer.isCompleted) completer.completeError(error, stack);
+        },
+      );
+      stream.addListener(listener);
+      await completer.future;
+    }
+  });
   await tester.pump();
 }
 
@@ -92,6 +127,46 @@ void main() {
     );
     expect(name.width, greaterThan(150));
     expect(name.height, lessThan(70));
+  });
+
+  testWidgets('tapping a loaded image opens an in-page zoom overlay', (
+    tester,
+  ) async {
+    await _pumpHtml(tester, '<p>before</p><img src="$_png">');
+    await _loadImages(tester);
+
+    await tester.tap(find.byType(Image));
+    await tester.pump();
+
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.text('Open link'), findsNothing);
+    await _loadImages(tester);
+
+    // Tapping the image keeps the viewer open.
+    await tester.tap(find.byType(Image).last);
+    await tester.pump();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+
+    // Tapping the dark area around the image dismisses the overlay.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump();
+    expect(find.byType(InteractiveViewer), findsNothing);
+  });
+
+  testWidgets('an image wrapped in a link keeps its link in the viewer', (
+    tester,
+  ) async {
+    await _pumpHtml(
+      tester,
+      '<a href="https://example.com/article"><img src="$_png"></a>',
+    );
+    await _loadImages(tester);
+
+    await tester.tap(find.byType(Image));
+    await tester.pump();
+
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.text('Open link'), findsOneWidget);
   });
 
   testWidgets('code block ignores the Canvas padding-left', (tester) async {

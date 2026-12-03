@@ -9,6 +9,7 @@ import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
+import 'package:uomoe/features/html/disk_cached_image.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/html/style_filter.dart';
 import 'package:uomoe/features/video/canvas_media_video_card.dart';
@@ -61,6 +62,7 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
   String? _accessToken;
   bool _isTokenLoading = true;
   int _tokenVersion = 0;
+  OverlayEntry? _imageOverlay;
 
   Uri get _baseUrl => widget.courseId == null
       ? Uri.https(defaultCanvasHost, '/')
@@ -92,6 +94,47 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
     );
     await openLinkTarget(context, ref, target);
     return true;
+  }
+
+  @override
+  void dispose() {
+    _dismissImageViewer();
+    super.dispose();
+  }
+
+  void _openImageViewer(ImageProvider image, Uri? linkUrl) {
+    _dismissImageViewer();
+    final overlay = Overlay.of(context, rootOverlay: true);
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (overlayContext) => _ImageViewer(
+        image: image,
+        onClose: _dismissImageViewer,
+        onOpenLink: linkUrl == null
+            ? null
+            : () {
+                _dismissImageViewer();
+                if (!mounted) return;
+                unawaited(
+                  openLinkTarget(
+                    context,
+                    ref,
+                    linkTargetFor(
+                      linkUrl,
+                      videoBranchRoot: videoBranchRootOf(context),
+                    ),
+                  ),
+                );
+              },
+      ),
+    );
+    _imageOverlay = entry;
+    overlay.insert(entry);
+  }
+
+  void _dismissImageViewer() {
+    _imageOverlay?.remove();
+    _imageOverlay = null;
   }
 
   Map<String, String>? _customStylesBuilder(
@@ -288,6 +331,13 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
 
     final baseTextStyle = (theme.textTheme.bodyMedium ?? const TextStyle())
         .copyWith(color: colorScheme.onSurface);
+    final imageCache = ref.watch(imageCacheStoreProvider);
+    final imageAccount = ref.watch(canvasImageAccountProvider);
+    final decodeWidth =
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
+            .round()
+            .clamp(1, 2048);
 
     // Without a SelectionArea ancestor the RichTexts built by HtmlWidget have
     // no selection registrar, so body text can't be selected or copied.
@@ -299,6 +349,11 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
         factoryBuilder: () => _CanvasWidgetFactory(
           getAccessToken: () => _accessToken,
           isTokenLoading: () => _isTokenLoading,
+          imageCache: imageCache,
+          imageAccount: imageAccount,
+          decodeWidth: decodeWidth,
+          baseUrl: _baseUrl,
+          onImageTap: _openImageViewer,
         ),
         customStylesBuilder: (element) => _customStylesBuilder(element, theme),
         customWidgetBuilder: _customWidgetBuilder,
@@ -309,6 +364,7 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
           colorScheme.primary,
           colorScheme.onSurface,
           widget.courseId,
+          imageAccount,
         ],
       ),
     );
@@ -435,10 +491,20 @@ class _CanvasWidgetFactory extends WidgetFactory {
   _CanvasWidgetFactory({
     required this.getAccessToken,
     required this.isTokenLoading,
+    required this.imageCache,
+    required this.imageAccount,
+    required this.decodeWidth,
+    required this.baseUrl,
+    required this.onImageTap,
   });
 
   final String? Function() getAccessToken;
   final bool Function() isTokenLoading;
+  final ImageCacheStore imageCache;
+  final String imageAccount;
+  final int decodeWidth;
+  final Uri baseUrl;
+  final void Function(ImageProvider image, Uri? linkUrl) onImageTap;
 
   @override
   void parse(BuildTree tree) {
@@ -525,18 +591,40 @@ class _CanvasWidgetFactory extends WidgetFactory {
       final secureUrl = uri.replace(scheme: 'https').toString();
       final token = getAccessToken();
       if (token != null && token.isNotEmpty) {
-        return NetworkImage(
-          secureUrl,
+        return DiskCachedNetworkImage(
+          cache: imageCache,
+          account: imageAccount,
+          url: secureUrl,
           headers: {'Authorization': 'Bearer $token'},
         );
       }
       if (isTokenLoading()) {
         return null;
       }
-      return NetworkImage(secureUrl);
+      return DiskCachedNetworkImage(
+        cache: imageCache,
+        account: imageAccount,
+        url: secureUrl,
+      );
     }
 
-    return NetworkImage(url);
+    return DiskCachedNetworkImage(
+      cache: imageCache,
+      account: 'public',
+      url: url,
+    );
+  }
+
+  Uri? _enclosingLinkUrl(dom.Element element) {
+    for (var node = element.parent; node != null; node = node.parent) {
+      if (node.localName != 'a') continue;
+      final href = node.attributes['href']?.trim();
+      if (href == null || href.isEmpty) return null;
+      final parsed = Uri.tryParse(href);
+      if (parsed == null) return null;
+      return parsed.hasScheme ? parsed : baseUrl.resolveUri(parsed);
+    }
+    return null;
   }
 
   @override
@@ -559,13 +647,94 @@ class _CanvasWidgetFactory extends WidgetFactory {
     if (built is! Image) return built;
     // The renderer uses BoxFit.fill, which distorts images whose box (e.g. a
     // table cell) has a different aspect ratio; keep the aspect instead.
+    final linkUrl = _enclosingLinkUrl(tree.element);
     return Image(
-      image: built.image,
+      image: ResizeImage.resizeIfNeeded(decodeWidth, null, built.image),
       fit: BoxFit.contain,
+      // Only make the image tappable once a frame has decoded; placeholders
+      // and failed images stay inert.
+      frameBuilder: (context, child, frame, _) {
+        if (frame == null) return child;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onImageTap(built.image, linkUrl),
+          child: child,
+        );
+      },
       errorBuilder: built.errorBuilder,
       loadingBuilder: built.loadingBuilder,
       excludeFromSemantics: built.excludeFromSemantics,
       semanticLabel: built.semanticLabel,
+    );
+  }
+}
+
+class _ImageViewer extends StatelessWidget {
+  const _ImageViewer({
+    required this.image,
+    required this.onClose,
+    this.onOpenLink,
+  });
+
+  final ImageProvider image;
+  final VoidCallback onClose;
+  final VoidCallback? onOpenLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Material(
+      color: Colors.black.withValues(alpha: 0.92),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onClose,
+              child: InteractiveViewer(
+                minScale: 0.5,
+                maxScale: 5,
+                child: Center(
+                  // Absorb taps on the image itself; taps on the dark area
+                  // reach the dismissing GestureDetector above.
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {},
+                    child: Image(image: image, fit: BoxFit.contain),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: SafeArea(
+              child: IconButton(
+                tooltip: l10n.close,
+                onPressed: onClose,
+                color: Colors.white,
+                icon: const Icon(Icons.close),
+              ),
+            ),
+          ),
+          if (onOpenLink != null)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: SafeArea(
+                child: Center(
+                  child: FilledButton.tonalIcon(
+                    onPressed: onOpenLink,
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(l10n.openLink),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

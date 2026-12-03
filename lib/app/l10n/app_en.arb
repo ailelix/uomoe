@@ -246,6 +246,7 @@
   "aboutDescription": "An unofficial, 3rd party, open source utility app for The University of Manchester.",
   "close": "Close",
   "openInBrowser": "Open in browser",
+  "openLink": "Open link",
   "codeBlockCopy": "Copy code",
   "codeBlockCopied": "Copied to clipboard",
   "webRefresh": "Refresh",

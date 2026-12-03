@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +42,10 @@ void main() {
             const AsyncData(SessionState.signedIn),
           ),
           canvasAccessTokenProvider.overrideWith((ref) async => null),
+          imageCacheStoreProvider.overrideWithValue(
+            ImageCacheStore(Directory.systemTemp),
+          ),
+          canvasImageAccountProvider.overrideWithValue('test'),
           discussionTopicProvider.overrideWith(
             (ref, key) => Stream<StreamSnapshot<DiscussionTopic>>.error(
               const ServerRejectedException(404, 'Not Found'),

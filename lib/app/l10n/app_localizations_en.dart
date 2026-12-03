@@ -578,6 +578,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openInBrowser => 'Open in browser';
 
   @override
+  String get openLink => 'Open link';
+
+  @override
   String get codeBlockCopy => 'Copy code';
 
   @override

@@ -15,7 +15,9 @@ import 'package:uomoe/core/uomoe_core.dart';
 
 void _registerFontLicenses() {
   LicenseRegistry.addLicense(() async* {
-    final license = await rootBundle.loadString('assets/fonts/NotoSans/OFL.txt');
+    final license = await rootBundle.loadString(
+      'assets/fonts/NotoSans/OFL.txt',
+    );
     yield LicenseEntryWithLineBreaks(const [notoSansFontFamily], license);
   });
 }
@@ -27,10 +29,17 @@ Future<void> main() async {
   // FFmpeg software decoding. Other platforms keep fvp's defaults.
   fvp.registerWith(
     options: !kIsWeb && Platform.isLinux
-        ? {'video.decoders': ['FFmpeg']}
+        ? {
+            'video.decoders': ['FFmpeg'],
+          }
         : null,
   );
   _registerFontLicenses();
+  final isDesktop =
+      !kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS);
+  final imageCache = PaintingBinding.instance.imageCache;
+  imageCache.maximumSizeBytes = isDesktop ? 512 << 20 : 256 << 20;
+  imageCache.maximumSize = isDesktop ? 2000 : 1000;
 
   final navigatorKey = GlobalKey<NavigatorState>();
   final prefs = await SharedPreferences.getInstance();

@@ -211,6 +211,7 @@
   "aboutDescription": "个人制作的开源第三方曼彻斯特大学助手应用。",
   "close": "关闭",
   "openInBrowser": "在网页中打开",
+  "openLink": "打开链接",
   "codeBlockCopy": "复制代码",
   "codeBlockCopied": "已复制到剪贴板",
   "webRefresh": "刷新",

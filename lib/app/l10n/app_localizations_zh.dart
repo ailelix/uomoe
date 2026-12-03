@@ -537,6 +537,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openInBrowser => '在网页中打开';
 
   @override
+  String get openLink => '打开链接';
+
+  @override
   String get codeBlockCopy => '复制代码';
 
   @override

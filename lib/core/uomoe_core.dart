@@ -19,6 +19,7 @@ import 'resource_booker/rb_client.dart';
 import 'resource_booker/rb_http.dart';
 import 'storage/core_storage.dart';
 import 'storage/download_store.dart';
+import 'storage/image_cache_store.dart';
 import 'storage/video_download_store.dart';
 
 export 'auth/canvas/canvas_auth.dart' show CanvasAuth;
@@ -69,6 +70,7 @@ export 'resource_booker/models/profile.dart';
 export 'resource_booker/models/resource.dart';
 export 'resource_booker/rb_client.dart' show RbClient;
 export 'storage/download_store.dart' show DownloadStore, DownloadedFile;
+export 'storage/image_cache_store.dart' show ImageCacheStore;
 export 'storage/video_download_store.dart'
     show
         DownloadedVideo,
@@ -89,6 +91,7 @@ class UomoeCore {
     required this.studio,
     required this.downloads,
     required this.videoDownloads,
+    required this.imageCache,
   });
 
   final CanvasAuth canvasAuth;
@@ -99,6 +102,7 @@ class UomoeCore {
   final CanvasStudioApi studio;
   final DownloadStore downloads;
   final VideoDownloadStore videoDownloads;
+  final ImageCacheStore imageCache;
 
   static Future<UomoeCore> create({
     required GlobalKey<NavigatorState> navigatorKey,
@@ -209,6 +213,7 @@ class UomoeCore {
       studio: studio,
       downloads: storage.downloads,
       videoDownloads: storage.videoDownloads,
+      imageCache: storage.imageCache,
     );
   }
 }

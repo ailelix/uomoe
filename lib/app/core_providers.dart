@@ -42,6 +42,22 @@ final videoDownloadStoreProvider = Provider<VideoDownloadStore>(
   (ref) => ref.watch(uomoeCoreProvider).videoDownloads,
 );
 
+/// Provides the per-account disk cache for images rendered in Canvas HTML.
+final imageCacheStoreProvider = Provider<ImageCacheStore>(
+  (ref) => ref.watch(uomoeCoreProvider).imageCache,
+);
+
+/// Partition key for the HTML image disk/memory cache.
+///
+/// Canvas images are authorised with the signed-in student's token, so cached
+/// files must never cross accounts. The session stream rebuilds this provider
+/// after sign-in/sign-out.
+final canvasImageAccountProvider = Provider<String>((ref) {
+  ref.watch(canvasSessionProvider);
+  final userId = ref.read(canvasAuthProvider).userId;
+  return userId == null ? 'anonymous' : 'user-$userId';
+});
+
 /// Provides [LectureVideoApi] from [uomoeCoreProvider].
 final lectureVideoApiProvider = Provider<LectureVideoApi>(
   (ref) => ref.watch(uomoeCoreProvider).lectureVideos,

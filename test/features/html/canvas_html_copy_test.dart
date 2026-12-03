@@ -1,15 +1,25 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:material_ui/material_ui.dart';
+import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
+import 'package:uomoe/core/storage/image_cache_store.dart';
 import 'package:uomoe/features/html/canvas_html.dart';
 
 Future<void> _pumpHtml(WidgetTester tester, String html) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [canvasAccessTokenProvider.overrideWith((ref) async => null)],
+      overrides: [
+        canvasAccessTokenProvider.overrideWith((ref) async => null),
+        imageCacheStoreProvider.overrideWithValue(
+          ImageCacheStore(Directory.systemTemp),
+        ),
+        canvasImageAccountProvider.overrideWithValue('test'),
+      ],
       child: MaterialApp(
         localizationsDelegates: const [
           AppLocalizations.delegate,
