@@ -54,6 +54,8 @@ class LondonDay {
   final int month;
   final int day;
 
+  int get weekday => DateTime.utc(year, month, day).weekday;
+
   DateTime get startInstant => londonToInstant(year, month, day);
   DateTime get endInstant => addDays(1).startInstant;
 

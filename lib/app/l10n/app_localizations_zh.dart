@@ -214,6 +214,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookingTypeUnavailable => '此预订类型当前不可用。';
 
   @override
+  String get bookingOtherRooms => '其他房间';
+
+  @override
+  String get bookingNoResources => '此预订类型暂无可预订房间。';
+
+  @override
+  String get bookingLoadFailed => '加载失败';
+
+  @override
+  String bookingCapacity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个座位',
+      one: '$count 个座位',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookingRoomFreeCount(int free, int total) {
+    return '$free/$total 间空闲';
+  }
+
+  @override
+  String get bookingLocation => '位置';
+
+  @override
+  String get bookingFloor => '楼层';
+
+  @override
   String get settingsSectionAccount => '账号';
 
   @override

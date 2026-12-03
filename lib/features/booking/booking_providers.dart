@@ -24,6 +24,48 @@ final floorPlansProvider = FutureProvider<List<FloorPlanBuilding>>(
   (ref) => loadFloorPlans(rootBundle),
 );
 
+class BookingSelection {
+  const BookingSelection({this.locationIndex = 0, this.floorIndex = 0});
+
+  final int locationIndex;
+  final int floorIndex;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BookingSelection &&
+      other.locationIndex == locationIndex &&
+      other.floorIndex == floorIndex;
+
+  @override
+  int get hashCode => Object.hash(locationIndex, floorIndex);
+}
+
+/// Remembers the chosen location and floor per Booking Type for the session.
+class BookingSelectionNotifier extends Notifier<BookingSelection> {
+  BookingSelectionNotifier(this.bookingTypeId);
+
+  final String bookingTypeId;
+
+  @override
+  BookingSelection build() => const BookingSelection();
+
+  void selectLocation(int index) {
+    state = BookingSelection(locationIndex: index);
+  }
+
+  void selectFloor(int index) {
+    state = BookingSelection(
+      locationIndex: state.locationIndex,
+      floorIndex: index,
+    );
+  }
+}
+
+final bookingSelectionProvider = NotifierProvider.family<
+    BookingSelectionNotifier, BookingSelection, String>(
+  BookingSelectionNotifier.new,
+);
+
 class BookingTypeData {
   const BookingTypeData({
     required this.type,

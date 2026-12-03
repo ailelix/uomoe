@@ -239,6 +239,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'This booking type is currently unavailable.';
 
   @override
+  String get bookingOtherRooms => 'Other rooms';
+
+  @override
+  String get bookingNoResources =>
+      'No bookable rooms are available for this booking type.';
+
+  @override
+  String get bookingLoadFailed => 'Load failed';
+
+  @override
+  String bookingCapacity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats',
+      one: '1 seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookingRoomFreeCount(int free, int total) {
+    return '$free/$total rooms free';
+  }
+
+  @override
+  String get bookingLocation => 'Location';
+
+  @override
+  String get bookingFloor => 'Floor';
+
+  @override
   String get settingsSectionAccount => 'Account';
 
   @override

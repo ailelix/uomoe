@@ -483,6 +483,48 @@ abstract class AppLocalizations {
   /// **'This booking type is currently unavailable.'**
   String get bookingTypeUnavailable;
 
+  /// No description provided for @bookingOtherRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Other rooms'**
+  String get bookingOtherRooms;
+
+  /// No description provided for @bookingNoResources.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookable rooms are available for this booking type.'**
+  String get bookingNoResources;
+
+  /// No description provided for @bookingLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Load failed'**
+  String get bookingLoadFailed;
+
+  /// No description provided for @bookingCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 seat} other{{count} seats}}'**
+  String bookingCapacity(int count);
+
+  /// No description provided for @bookingRoomFreeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{free}/{total} rooms free'**
+  String bookingRoomFreeCount(int free, int total);
+
+  /// No description provided for @bookingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get bookingLocation;
+
+  /// No description provided for @bookingFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get bookingFloor;
+
   /// No description provided for @settingsSectionAccount.
   ///
   /// In en, this message translates to:

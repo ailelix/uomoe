@@ -99,6 +99,30 @@
   "bookingNeedsLoginTitle": "Resource Booker session expired",
   "bookingMyBookings": "My bookings",
   "bookingTypeUnavailable": "This booking type is currently unavailable.",
+  "bookingOtherRooms": "Other rooms",
+  "bookingNoResources": "No bookable rooms are available for this booking type.",
+  "bookingLoadFailed": "Load failed",
+  "bookingCapacity": "{count, plural, =1{1 seat} other{{count} seats}}",
+  "@bookingCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingRoomFreeCount": "{free}/{total} rooms free",
+  "@bookingRoomFreeCount": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingLocation": "Location",
+  "bookingFloor": "Floor",
   "settingsSectionAccount": "Account",
   "settingsAccountCanvas": "Canvas",
   "settingsAccountResourceBooker": "Resource Booker",

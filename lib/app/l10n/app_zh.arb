@@ -64,6 +64,30 @@
   "bookingNeedsLoginTitle": "Resource Booker 会话已过期",
   "bookingMyBookings": "我的预订",
   "bookingTypeUnavailable": "此预订类型当前不可用。",
+  "bookingOtherRooms": "其他房间",
+  "bookingNoResources": "此预订类型暂无可预订房间。",
+  "bookingLoadFailed": "加载失败",
+  "bookingCapacity": "{count, plural, =1{{count} 个座位} other{{count} 个座位}}",
+  "@bookingCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingRoomFreeCount": "{free}/{total} 间空闲",
+  "@bookingRoomFreeCount": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingLocation": "位置",
+  "bookingFloor": "楼层",
   "settingsSectionAccount": "账号",
   "settingsAccountCanvas": "Canvas",
   "settingsAccountResourceBooker": "Resource Booker",
