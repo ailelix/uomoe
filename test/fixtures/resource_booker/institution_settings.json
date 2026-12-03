@@ -1,0 +1,11 @@
+{
+  "TimeZone": "Europe/London",
+  "CalendarStartTime": "08:00",
+  "CalendarEndTime": "21:00",
+  "CalendarShowWeekends": true,
+  "CalendarBookingTimes": 1,
+  "BookingSpanMultipleDays": false,
+  "WeekendDays": [6, 0],
+  "MaxBookingTitleTextLength": 255,
+  "MaxBookingFormTextLength": 2000
+}

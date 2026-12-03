@@ -89,15 +89,11 @@ class RbClient {
     );
   }
 
-  Future<List<RuleWarning>> validateBooking(NewBooking booking) {
+  Future<List<RbRuleMessage>> validateBooking(NewBooking booking) {
     return _http.postJson(
       'BookingTypes/${booking.bookingTypeId}/BookingRequestsGetRulesWarningsValidation',
       (json) {
-        if (json == null) return const [];
-        if (json is List) return _asList(json, RuleWarning.fromJson);
-        if (json is Map && json['Warnings'] is List) {
-          return _asList(json['Warnings'], RuleWarning.fromJson);
-        }
+        if (json is List) return _asList(json, RbRuleMessage.fromJson);
         return const [];
       },
       data: booking.toJson(),

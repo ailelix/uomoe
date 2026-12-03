@@ -1,0 +1,105 @@
+[
+  {
+    "Identity": "c03939fe-7180-4d5a-bb00-f57f19ad8ded",
+    "Name": "Library Group Study Rooms",
+    "Description": null,
+    "ImageUri": "https://resourcebooker.manchester.ac.uk/assets/images/meeting-room.svg",
+    "InfoEnabled": true,
+    "InfoMessage": "<p>Bookings can be made up to 28 days in advance.</p>",
+    "AlertEnabled": false,
+    "AlertMessage": null,
+    "HelpEnabled": false,
+    "HelpMessage": null,
+    "TileMessage": "",
+    "CanBookRecurring": false,
+    "Mode": 0,
+    "DisabledModeMessage": null,
+    "BookingForm": null,
+    "CalendarOptions": {
+      "Identity": "0d1b7d51-0000-0000-0000-000000000001",
+      "CalendarStartTime": "09:00",
+      "CalendarEndTime": "20:00",
+      "CalendarShowWeekends": true,
+      "CalendarBookingTimes": 2,
+      "BookingSpanMultipleDays": false,
+      "UseCustomCalendarOptions": false
+    },
+    "ResourceRestrictionRules": [
+      {
+        "Identity": "0d1b7d51-0000-0000-0000-000000000002",
+        "Name": null,
+        "IsPrimary": true,
+        "Min": 1,
+        "Max": 1,
+        "AllowResourceSelection": false,
+        "ResourceType": {
+          "Identity": "0d1b7d51-0000-0000-0000-000000000003",
+          "Name": "Library Group Study Rooms"
+        },
+        "ResourceGroups": [
+          {
+            "Identity": "0d1b7d51-0000-0000-0000-000000000004",
+            "Name": "Main Library"
+          },
+          {
+            "Identity": "0d1b7d51-0000-0000-0000-000000000005",
+            "Name": "Learning Commons"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e001",
+    "Name": "MECD Meet & Teach Rooms",
+    "Description": null,
+    "ImageUri": "https://resourcebooker.manchester.ac.uk/assets/images/meeting-room.svg",
+    "InfoEnabled": true,
+    "InfoMessage": "<p>MECD rooms are for meetings and teaching.</p>",
+    "AlertEnabled": true,
+    "AlertMessage": "<p>Please ensure your booking title clearly identifies the purpose of your meeting.</p>",
+    "HelpEnabled": false,
+    "HelpMessage": null,
+    "TileMessage": "<p>Some MECD rooms are currently unavailable for maintenance.</p>",
+    "CanBookRecurring": false,
+    "Mode": 0,
+    "DisabledModeMessage": null,
+    "BookingForm": {
+      "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e002",
+      "Name": "MECD Meeting Rooms"
+    },
+    "CalendarOptions": {
+      "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e003",
+      "CalendarStartTime": "08:00",
+      "CalendarEndTime": "19:00",
+      "CalendarShowWeekends": false,
+      "CalendarBookingTimes": 1,
+      "BookingSpanMultipleDays": true,
+      "UseCustomCalendarOptions": true
+    },
+    "ResourceRestrictionRules": [
+      {
+        "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e004",
+        "Name": null,
+        "IsPrimary": true,
+        "Min": 1,
+        "Max": 1,
+        "AllowResourceSelection": false,
+        "ResourceType": {
+          "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e005",
+          "Name": "Meet & Teach Rooms"
+        },
+        "ResourceGroups": [
+          {
+            "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e006",
+            "Name": "Engineering A"
+          },
+          {
+            "Identity": "4b0e7b2d-0d43-4e1f-9b2b-57e5a5c7e007",
+            "Name": "Engineering B"
+          }
+        ]
+      }
+    ]
+  }
+]

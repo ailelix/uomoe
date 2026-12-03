@@ -96,25 +96,25 @@ class Booking {
   }
 }
 
-class RuleWarning {
-  const RuleWarning({
+class RbRuleMessage {
+  const RbRuleMessage({
+    this.key,
     required this.message,
-    this.ruleName,
-    this.isError = false,
+    this.params = const {},
   });
 
+  final String? key;
   final String message;
-  final String? ruleName;
-  final bool isError;
+  final Map<String, Object?> params;
 
-  factory RuleWarning.fromJson(Map<String, Object?> json) {
-    return RuleWarning(
-      message: (json['Message'] as String?) ??
-          (json['WarningMessage'] as String?) ??
-          (json['Description'] as String?) ??
-          '',
-      ruleName: json['RuleName'] as String?,
-      isError: (json['IsError'] as bool?) ?? false,
+  factory RbRuleMessage.fromJson(Map<String, Object?> json) {
+    final rawParams = json['ExceptionMessageParams'];
+    return RbRuleMessage(
+      key: json['ExceptionMessageKey'] as String?,
+      message: (json['ExceptionMessage'] as String?) ?? '',
+      params: rawParams is Map
+          ? rawParams.cast<String, Object?>()
+          : const {},
     );
   }
 }
