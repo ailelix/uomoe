@@ -1,3 +1,4 @@
+import '../../common/london_time.dart';
 import 'booking_form.dart';
 
 class Occurrence {
@@ -191,21 +192,4 @@ class NewBooking {
     return '${u.year.toString().padLeft(4, '0')}-${two(u.month)}-${two(u.day)}'
         'T${two(u.hour)}:${two(u.minute)}:00Z';
   }
-}
-
-/// Returns `+01:00` during UK BST (last Sunday of March 01:00 UTC to last
-/// Sunday of October 01:00 UTC) and `+00:00` otherwise.
-String europeLondonOffsetAt(DateTime dt) {
-  final utc = dt.toUtc();
-  final year = utc.year;
-  final bstStart = _lastSundayOfMonthUtc(year, DateTime.march, hour: 1);
-  final bstEnd = _lastSundayOfMonthUtc(year, DateTime.october, hour: 1);
-  final inBst = !utc.isBefore(bstStart) && utc.isBefore(bstEnd);
-  return inBst ? '+01:00' : '+00:00';
-}
-
-DateTime _lastSundayOfMonthUtc(int year, int month, {required int hour}) {
-  final lastDay = DateTime.utc(year, month + 1, 0, hour);
-  final daysBack = lastDay.weekday % 7; // Sunday == 7 -> 0
-  return lastDay.subtract(Duration(days: daysBack));
 }

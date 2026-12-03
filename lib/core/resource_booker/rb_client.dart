@@ -61,6 +61,49 @@ class RbClient {
     );
   }
 
+  Future<List<RbResource>> allResources(String bookingTypeId) async {
+    final all = <RbResource>[];
+    while (true) {
+      final page = await searchResources(
+        bookingTypeId,
+        pageSize: 50,
+        alreadyLoaded: [for (final resource in all) resource.identity],
+      );
+      final before = all.length;
+      all.addAll(page);
+      if (page.length < 50 || all.length == before) break;
+    }
+    return all;
+  }
+
+  Future<RbResourceDetail> resourceDetail(
+    String bookingTypeId,
+    String resourceId,
+  ) {
+    return _http.get(
+      'BookingTypes/$bookingTypeId/Resources/$resourceId',
+      (json) => RbResourceDetail.fromJson(_asMap(json)),
+    );
+  }
+
+  Future<List<RbResourceGroup>> resourceGroups(String bookingTypeId) {
+    return _http.get(
+      'BookingTypes/$bookingTypeId/ResourceGroups',
+      (json) {
+        final results = _asMap(json)['Results'];
+        if (results is! List) return const <RbResourceGroup>[];
+        return _asList(results, RbResourceGroup.fromJson);
+      },
+    );
+  }
+
+  Future<Booking> booking(String bookingId) {
+    return _http.get(
+      'BookingRequests/$bookingId',
+      (json) => Booking.fromJson(_asMap(json)),
+    );
+  }
+
   Future<List<BusyTime>> busyTimes(
     String bookingTypeId,
     String resourceId,

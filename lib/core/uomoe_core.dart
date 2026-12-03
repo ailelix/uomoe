@@ -52,13 +52,14 @@ export 'canvas_studio/canvas_studio_api.dart'
     show CanvasStudioApi, StudioVideo;
 export 'canvas_studio/studio_embed.dart' show StudioEmbed, studioEmbedOf;
 export 'common/errors.dart';
+export 'common/london_time.dart';
 export 'common/paged.dart';
 export 'common/service.dart';
 export 'lecture_video/embed_page_parser.dart' show parseEmbedPage;
 export 'lecture_video/lecture_video_api.dart' show LectureVideoApi;
 export 'lecture_video/lecture_video_id.dart' show lectureVideoIdOf;
 export 'lecture_video/lecture_video_models.dart';
-export 'resource_booker/models/booking.dart' hide europeLondonOffsetAt;
+export 'resource_booker/models/booking.dart';
 export 'resource_booker/models/booking_form.dart';
 export 'resource_booker/models/booking_type.dart';
 export 'resource_booker/models/busy_time.dart';

@@ -37,23 +37,118 @@ class RbResource {
     required this.identity,
     required this.name,
     this.description,
-    this.resourceGroupIdentity,
-    this.capacity,
   });
 
   final String identity;
   final String name;
   final String? description;
-  final String? resourceGroupIdentity;
-  final int? capacity;
 
   factory RbResource.fromJson(Map<String, Object?> json) {
     return RbResource(
       identity: (json['Identity'] as String?) ?? '',
       name: (json['Name'] as String?) ?? '',
       description: json['Description'] as String?,
-      resourceGroupIdentity: json['ResourceGroupIdentity'] as String?,
-      capacity: (json['Capacity'] as num?)?.toInt(),
+    );
+  }
+}
+
+class RbProperty {
+  const RbProperty({
+    required this.name,
+    this.displayName,
+    this.valueType,
+    this.value,
+  });
+
+  final String name;
+  final String? displayName;
+  final String? valueType;
+  final Object? value;
+
+  String get label {
+    final display = displayName;
+    if (display != null && display.isNotEmpty) return display;
+    return name;
+  }
+
+  factory RbProperty.fromJson(Map<String, Object?> json) {
+    return RbProperty(
+      name: (json['Name'] as String?) ?? '',
+      displayName: json['DisplayName'] as String?,
+      valueType: json['ValueType'] as String?,
+      value: json['Value'],
+    );
+  }
+}
+
+class RbResourceDetail {
+  const RbResourceDetail({
+    required this.identity,
+    required this.name,
+    this.description,
+    this.imageUri,
+    this.properties = const [],
+  });
+
+  final String identity;
+  final String name;
+  final String? description;
+  final String? imageUri;
+  final List<RbProperty> properties;
+
+  /// Capacity from the `Capacity` property, or null when absent/non-numeric.
+  int? get capacity {
+    for (final property in properties) {
+      if (property.name.toLowerCase() == 'capacity' ||
+          (property.displayName?.toLowerCase() == 'capacity')) {
+        final value = property.value;
+        if (value is num) return value.round();
+        if (value is String) return num.tryParse(value.trim())?.round();
+        return null;
+      }
+    }
+    return null;
+  }
+
+  factory RbResourceDetail.fromJson(Map<String, Object?> json) {
+    final rawProperties = json['Properties'];
+    return RbResourceDetail(
+      identity: (json['Identity'] as String?) ?? '',
+      name: (json['Name'] as String?) ?? '',
+      description: json['Description'] as String?,
+      imageUri: json['ImageUri'] as String?,
+      properties: [
+        if (rawProperties is List)
+          for (final property in rawProperties)
+            if (property is Map)
+              RbProperty.fromJson(property.cast<String, Object?>()),
+      ],
+    );
+  }
+}
+
+class RbResourceGroup {
+  const RbResourceGroup({
+    required this.identity,
+    required this.name,
+    this.resourceIds = const [],
+  });
+
+  final String identity;
+  final String name;
+  final List<String> resourceIds;
+
+  factory RbResourceGroup.fromJson(Map<String, Object?> json) {
+    final rawResources = json['ResourceIdentities'];
+    return RbResourceGroup(
+      identity: (json['Identity'] as String?) ?? '',
+      name: (json['Name'] as String?) ?? '',
+      resourceIds: [
+        if (rawResources is List)
+          for (final resource in rawResources)
+            if (resource is Map && resource['Identity'] is String)
+              resource['Identity'] as String,
+      ],
     );
   }
 }
