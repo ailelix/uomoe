@@ -8,6 +8,7 @@ import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/discussions/discussion_web.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/todo/todo_grouping.dart';
@@ -160,7 +161,13 @@ class _TodoPageState extends ConsumerState<TodoPage> {
 
     if (type == 'discussion_topic' || type == 'discussion') {
       if (courseId != null && plannableId > 0) {
-        unawaited(context.push('/courses/$courseId/discussions/$plannableId'));
+        final location = '/courses/$courseId/discussions/$plannableId';
+        final anonymous = anonymousDiscussionWebTarget(ref, location);
+        if (anonymous != null) {
+          unawaited(openLinkTarget(context, ref, anonymous));
+        } else {
+          unawaited(context.push(location));
+        }
         return;
       }
       await _openHtmlFallback(item);

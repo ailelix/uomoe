@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
 import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
+import 'package:uomoe/features/discussions/discussion_web.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/disk_cached_image.dart';
 import 'package:uomoe/features/html/open_link.dart';
@@ -92,6 +93,13 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
       resolved,
       videoBranchRoot: videoBranchRootOf(context),
     );
+    if (target is AppRoute) {
+      final anonymous = anonymousDiscussionWebTarget(ref, target.location);
+      if (anonymous != null) {
+        await openLinkTarget(context, ref, anonymous);
+        return true;
+      }
+    }
     await openLinkTarget(context, ref, target);
     return true;
   }

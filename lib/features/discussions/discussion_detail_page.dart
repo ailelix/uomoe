@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uomoe/app/core_providers.dart';
@@ -10,6 +11,7 @@ import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/features/courses/module_sequence_bar.dart';
 import 'package:uomoe/features/courses/tabs/module_sequence.dart';
 import 'package:uomoe/features/discussions/discussion_providers.dart';
+import 'package:uomoe/features/discussions/discussion_web.dart';
 import 'package:uomoe/features/discussions/reply_tree.dart';
 import 'package:uomoe/features/html/canvas_html.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
@@ -51,6 +53,8 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
   String? _replyingToAuthorName;
   bool _submitting = false;
   bool _openingInBrowser = false;
+  bool _autoWebRedirectScheduled = false;
+  bool _autoWebRedirectFailed = false;
 
   CourseTopicKey get _key =>
       (courseId: widget.courseId, topicId: widget.topicId);
@@ -99,19 +103,16 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
         .refreshDetail(widget.courseId, widget.topicId);
   }
 
-  Future<void> _refreshTopics() {
-    return ref
+  Future<void> _refreshTopics() async {
+    if (_autoWebRedirectFailed) {
+      setState(() {
+        _autoWebRedirectFailed = false;
+        _autoWebRedirectScheduled = false;
+      });
+    }
+    await ref
         .read(discussionsActionsProvider.notifier)
         .refreshTopics(widget.courseId);
-  }
-
-  /// The topic as returned by the discussion list, used when the detail
-  /// endpoint is unavailable (anonymous topics answer 404 by design).
-  DiscussionTopic? _cachedTopicFromList() {
-    final feed = ref
-        .watch(courseDiscussionsFirstPageProvider(widget.courseId))
-        .value;
-    return feed?.data.items.where((t) => t.id == widget.topicId).firstOrNull;
   }
 
   Future<void> _handleSignInAgain() async {
@@ -128,12 +129,11 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
     if (_openingInBrowser) return;
     setState(() => _openingInBrowser = true);
     try {
-      final url =
-          topic?.htmlUrl ??
-          Uri.https(
-            defaultCanvasHost,
-            '/courses/${widget.courseId}/discussion_topics/${widget.topicId}',
-          );
+      final url = discussionWebUrl(
+        courseId: widget.courseId,
+        topicId: widget.topicId,
+        htmlUrl: topic?.htmlUrl,
+      );
       await openLinkTarget(context, ref, CanvasWeb(url));
     } finally {
       if (mounted) {
@@ -222,7 +222,16 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
     final threadAsync = ref.watch(discussionThreadProvider(_key));
     final topicUnavailable =
         topicAsync.hasError && discussionNotFound(topicAsync.error);
-    final cachedTopic = topicUnavailable ? _cachedTopicFromList() : null;
+    final listAsync = topicUnavailable
+        ? ref.watch(courseDiscussionsFirstPageProvider(widget.courseId))
+        : null;
+    final cachedTopic = listAsync?.value?.data.items
+        .where((t) => t.id == widget.topicId)
+        .firstOrNull;
+    final cachedAnonymous =
+        cachedTopic != null && isAnonymousDiscussion(cachedTopic);
+    final listSettled =
+        listAsync == null || listAsync.hasValue || listAsync.hasError;
     final sessionState = ref
         .watch(canvasSessionProvider)
         .whenOrNull(data: (s) => s);
@@ -234,6 +243,13 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
     final loadedTopic = topicSnapshot?.data;
 
     if (topicUnavailable) {
+      if (cachedAnonymous && !_autoWebRedirectFailed) {
+        _scheduleAutoWebRedirect(cachedTopic);
+        return _buildRedirectingToWeb(l10n, cachedTopic);
+      }
+      if (!listSettled) {
+        return _buildRedirectingToWeb(l10n, cachedTopic);
+      }
       return _buildUnavailableTopic(l10n, cachedTopic);
     }
 
@@ -248,7 +264,7 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
         actions: [
           RefreshButton(onRefresh: _handleRefresh),
           IconButton(
-            tooltip: l10n.openInBrowser,
+            tooltip: l10n.discussionOpenInCanvas,
             onPressed: _openingInBrowser
                 ? null
                 : () => unawaited(_openInBrowser(loadedTopic)),
@@ -419,12 +435,54 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
     );
   }
 
+  void _scheduleAutoWebRedirect(DiscussionTopic topic) {
+    if (_autoWebRedirectScheduled) return;
+    _autoWebRedirectScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final url = discussionWebUrl(
+        courseId: widget.courseId,
+        topicId: widget.topicId,
+        htmlUrl: topic.htmlUrl,
+      );
+      try {
+        final authenticated = await ref
+            .read(canvasClientProvider)
+            .webSession
+            .authenticatedUrl(url);
+        if (!mounted) return;
+        // Replace the detail page so Back returns to the list/caller instead
+        // of the intermediary page.
+        context.replace('/web', extra: authenticated);
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _autoWebRedirectFailed = true;
+          _autoWebRedirectScheduled = false;
+        });
+      }
+    });
+  }
+
+  Widget _buildRedirectingToWeb(AppLocalizations l10n, DiscussionTopic? topic) {
+    final title = topic != null && topic.title.trim().isNotEmpty
+        ? topic.title.trim()
+        : l10n.routeDiscussionDetail;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      body: const Center(child: CircularProgressIndicator()),
+    );
+  }
+
   Widget _buildUnavailableTopic(AppLocalizations l10n, DiscussionTopic? topic) {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final title = topic != null && topic.title.trim().isNotEmpty
         ? topic.title.trim()
         : l10n.routeDiscussionDetail;
-    final message = topic != null
+    final anonymous = topic != null && isAnonymousDiscussion(topic);
+    final message = anonymous
         ? l10n.discussionAnonymousNotice
         : l10n.discussionUnavailableBody;
 
@@ -434,7 +492,7 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
         actions: [
           RefreshButton(onRefresh: _refreshTopics),
           IconButton(
-            tooltip: l10n.openInBrowser,
+            tooltip: l10n.discussionOpenInCanvas,
             onPressed: _openingInBrowser
                 ? null
                 : () => unawaited(_openInBrowser(topic)),
@@ -608,7 +666,7 @@ class _DiscussionUnavailableNotice extends StatelessWidget {
           child: FilledButton.tonalIcon(
             onPressed: onOpen,
             icon: const Icon(Icons.open_in_browser),
-            label: Text(l10n.openInBrowser),
+            label: Text(l10n.discussionOpenInCanvas),
           ),
         ),
       ],

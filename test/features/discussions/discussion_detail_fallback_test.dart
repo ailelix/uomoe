@@ -13,7 +13,7 @@ import 'package:uomoe/features/discussions/discussion_providers.dart';
 import 'package:uomoe/features/html/canvas_html.dart';
 
 void main() {
-  testWidgets('404 falls back to the list topic instead of an empty page', (
+  testWidgets('a failed web redirect falls back instead of a blank page', (
     tester,
   ) async {
     const topic = DiscussionTopic(
@@ -80,11 +80,10 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Assignment 1 Discussion'), findsWidgets);
     expect(find.textContaining('Canvas hides replies'), findsOneWidget);
-    expect(find.text('Open in browser'), findsOneWidget);
+    expect(find.text('Open in Canvas'), findsOneWidget);
   });
 }

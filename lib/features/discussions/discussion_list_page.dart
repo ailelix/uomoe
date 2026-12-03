@@ -10,7 +10,10 @@ import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/courses/course_detail_shell.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/features/discussions/discussion_providers.dart';
+import 'package:uomoe/features/discussions/discussion_web.dart';
 import 'package:uomoe/features/discussions/reply_tree.dart';
+import 'package:uomoe/features/html/canvas_link.dart';
+import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/async_value_view.dart';
 import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
@@ -252,11 +255,29 @@ class _DiscussionListPageState extends ConsumerState<DiscussionListPage> {
                           theme: theme,
                           colorScheme: colorScheme,
                           l10n: l10n,
-                          onTap: () => unawaited(
-                            context.push(
-                              '/courses/${widget.courseId}/discussions/${topic.id}',
-                            ),
-                          ),
+                          onTap: () {
+                            if (isAnonymousDiscussion(topic)) {
+                              unawaited(
+                                openLinkTarget(
+                                  context,
+                                  ref,
+                                  CanvasWeb(
+                                    discussionWebUrl(
+                                      courseId: widget.courseId,
+                                      topicId: topic.id,
+                                      htmlUrl: topic.htmlUrl,
+                                    ),
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
+                            unawaited(
+                              context.push(
+                                '/courses/${widget.courseId}/discussions/${topic.id}',
+                              ),
+                            );
+                          },
                         );
                       },
                     ),

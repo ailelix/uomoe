@@ -1009,6 +1009,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Canvas hides replies to anonymous discussions from apps. Open this discussion in Canvas to read and reply.';
 
   @override
+  String get discussionOpenInCanvas => 'Open in Canvas';
+
+  @override
   String get discussionUnavailableBody =>
       'This discussion couldn\'t be loaded in the app. Open it in Canvas to continue.';
 

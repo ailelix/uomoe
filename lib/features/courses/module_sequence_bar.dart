@@ -8,6 +8,7 @@ import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/courses/course_providers.dart';
 import 'package:uomoe/features/courses/tabs/module_sequence.dart';
 import 'package:uomoe/features/courses/tabs/modules_logic.dart';
+import 'package:uomoe/features/discussions/discussion_web.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/features/video/video_routes.dart';
@@ -91,6 +92,11 @@ class ModuleSequenceBar extends ConsumerWidget {
         return;
 
       case ModuleNativeRoute(:final location):
+        final anonymous = anonymousDiscussionWebTarget(ref, location);
+        if (anonymous != null) {
+          unawaited(openLinkTarget(context, ref, anonymous));
+          return;
+        }
         final destination = moduleItemLocation(
           location,
           courseId: courseId,

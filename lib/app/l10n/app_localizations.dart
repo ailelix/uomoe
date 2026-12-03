@@ -1875,6 +1875,12 @@ abstract class AppLocalizations {
   /// **'Canvas hides replies to anonymous discussions from apps. Open this discussion in Canvas to read and reply.'**
   String get discussionAnonymousNotice;
 
+  /// No description provided for @discussionOpenInCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Canvas'**
+  String get discussionOpenInCanvas;
+
   /// No description provided for @discussionUnavailableBody.
   ///
   /// In en, this message translates to:
