@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:html/dom.dart' as dom;
@@ -235,24 +236,28 @@ class _CanvasHtmlState extends ConsumerState<CanvasHtml> {
     final baseTextStyle = (theme.textTheme.bodyMedium ?? const TextStyle())
         .copyWith(color: colorScheme.onSurface);
 
-    return HtmlWidget(
-      widget.html,
-      baseUrl: _baseUrl,
-      textStyle: baseTextStyle,
-      factoryBuilder: () => _CanvasWidgetFactory(
-        getAccessToken: () => _accessToken,
-        isTokenLoading: () => _isTokenLoading,
+    // Without a SelectionArea ancestor the RichTexts built by HtmlWidget have
+    // no selection registrar, so body text can't be selected or copied.
+    return SelectionArea(
+      child: HtmlWidget(
+        widget.html,
+        baseUrl: _baseUrl,
+        textStyle: baseTextStyle,
+        factoryBuilder: () => _CanvasWidgetFactory(
+          getAccessToken: () => _accessToken,
+          isTokenLoading: () => _isTokenLoading,
+        ),
+        customStylesBuilder: (element) => _customStylesBuilder(element, theme),
+        customWidgetBuilder: _customWidgetBuilder,
+        onTapUrl: _handleTapUrl,
+        rebuildTriggers: [
+          _tokenVersion,
+          theme.brightness,
+          colorScheme.primary,
+          colorScheme.onSurface,
+          widget.courseId,
+        ],
       ),
-      customStylesBuilder: (element) => _customStylesBuilder(element, theme),
-      customWidgetBuilder: _customWidgetBuilder,
-      onTapUrl: _handleTapUrl,
-      rebuildTriggers: [
-        _tokenVersion,
-        theme.brightness,
-        colorScheme.primary,
-        colorScheme.onSurface,
-        widget.courseId,
-      ],
     );
   }
 }
@@ -384,8 +389,28 @@ class _CanvasWidgetFactory extends WidgetFactory {
         tag: element.localName,
       ).entries.map((e) => '${e.key}: ${e.value}').join('; ');
     }
+    if (element.localName == 'pre') {
+      tree.register(_codeBlockCopyOp);
+    }
     super.parse(tree);
   }
+
+  /// Overlays a copy button on `<pre>` blocks. Runs after the box-model
+  /// padding/background ops (so the button sits inside the shaded box) but
+  /// before margin (so it isn't offset by the block's outer spacing).
+  static final _codeBlockCopyOp = BuildOp(
+    debugLabel: 'uomoe-code-block-copy',
+    // Between the package's internal BoxModel.background and BoxModel.margin
+    // priorities (5e15 + 5e9 and 5e15 + 6e9).
+    priority: 5000005500000000,
+    onRenderBlock: (tree, placeholder) {
+      final text = codeBlockText(tree.element);
+      if (text.trim().isEmpty) return placeholder;
+      return placeholder.wrapWith(
+        (_, child) => _CodeBlockWithCopy(text: text, child: child),
+      );
+    },
+  );
 
   @override
   ImageProvider? imageProviderFromFileUri(String url) => null;
@@ -446,6 +471,92 @@ class _CanvasWidgetFactory extends WidgetFactory {
       loadingBuilder: built.loadingBuilder,
       excludeFromSemantics: built.excludeFromSemantics,
       semanticLabel: built.semanticLabel,
+    );
+  }
+}
+
+/// Plain text of a `<pre>` element as it should land on the clipboard:
+/// `<br>` becomes a newline and trailing blank lines are dropped.
+@visibleForTesting
+String codeBlockText(dom.Element element) {
+  final buffer = StringBuffer();
+  void visit(dom.Node node) {
+    if (node is dom.Text) {
+      buffer.write(node.data);
+    } else if (node is dom.Element && node.localName == 'br') {
+      buffer.write('\n');
+    } else {
+      node.nodes.forEach(visit);
+    }
+  }
+
+  element.nodes.forEach(visit);
+  return buffer.toString().replaceFirst(RegExp(r'\s+$'), '');
+}
+
+class _CodeBlockWithCopy extends StatefulWidget {
+  const _CodeBlockWithCopy({required this.text, required this.child});
+
+  final String text;
+  final Widget child;
+
+  @override
+  State<_CodeBlockWithCopy> createState() => _CodeBlockWithCopyState();
+}
+
+class _CodeBlockWithCopyState extends State<_CodeBlockWithCopy> {
+  Timer? _resetTimer;
+  bool _copied = false;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _resetTimer?.cancel();
+    _resetTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Stack(
+      children: [
+        widget.child,
+        Positioned(
+          top: 4,
+          right: 4,
+          // Keep the button out of text selection so selecting across the
+          // block doesn't pick up stray characters.
+          child: SelectionContainer.disabled(
+            child: IconButton(
+              key: const ValueKey('code-block-copy'),
+              tooltip: _copied ? l10n.codeBlockCopied : l10n.codeBlockCopy,
+              visualDensity: VisualDensity.compact,
+              iconSize: 18,
+              style: IconButton.styleFrom(
+                backgroundColor: colorScheme.surfaceContainerHigh.withValues(
+                  alpha: 0.85,
+                ),
+              ),
+              color: _copied
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant,
+              icon: Icon(_copied ? Icons.check : Icons.content_copy),
+              onPressed: _copy,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
