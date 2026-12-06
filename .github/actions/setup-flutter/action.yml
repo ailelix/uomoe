@@ -1,0 +1,39 @@
+name: Set up Flutter
+description: >
+  Installs the pinned Flutter SDK. Flutter publishes no SDK archive for arm64
+  Linux or Windows, so those runners check out the release tag with git and
+  let the tool download the arm64 engine on first run.
+
+inputs:
+  version:
+    description: Flutter release to install.
+    default: "3.50.1"
+
+runs:
+  using: composite
+  steps:
+    - if: runner.arch == 'X64' || runner.os == 'macOS'
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: ${{ inputs.version }}
+        cache: true
+
+    - if: runner.arch == 'ARM64' && runner.os != 'macOS'
+      shell: bash
+      env:
+        FLUTTER_VERSION: ${{ inputs.version }}
+      run: |
+        dir="$RUNNER_TEMP/flutter"
+        git clone --depth 1 --branch "$FLUTTER_VERSION" \
+          https://github.com/flutter/flutter.git "$dir"
+        if command -v cygpath >/dev/null; then
+          cygpath -w "$dir/bin" >>"$GITHUB_PATH"
+        else
+          echo "$dir/bin" >>"$GITHUB_PATH"
+        fi
+
+    - shell: pwsh
+      run: |
+        flutter config --no-analytics
+        flutter --version

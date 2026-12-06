@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=uomoe
+Comment=An unofficial utility app for The University of Manchester
+Exec=uomoe %U
+Icon=uk.felixchen.uomoe
+Terminal=false
+Categories=Education;
+StartupWMClass=uk.felixchen.uomoe
