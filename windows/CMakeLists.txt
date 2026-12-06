@@ -52,6 +52,10 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
+# flutter_inappwebview_windows still includes <experimental/coroutine>, which
+# MSVC 14.5x turns into a hard error (STL1011). The plugin skips
+# apply_standard_settings, so set the opt-out for every plugin directory.
+add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
