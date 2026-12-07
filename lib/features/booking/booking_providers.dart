@@ -1,12 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uomoe/app/core_providers.dart';
+import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 
 import 'booking_locations.dart';
 import 'booking_time.dart';
 import 'floor_plan/floor_plan.dart';
 import 'request_pool.dart';
+import 'room_capacity_cache.dart';
 
 final rbRequestPoolProvider = Provider<RequestPool>((ref) => RequestPool());
 
@@ -108,15 +110,37 @@ final bookingTypeDataProvider = FutureProvider.autoDispose
       );
     });
 
-/// Resource details are kept for the session (in memory only) because the UI
-/// needs capacity when scrolling the timeline.
-final resourceDetailProvider =
-    FutureProvider.family<RbResourceDetail, (String, String)>((ref, key) {
-      final (bookingTypeId, resourceId) = key;
-      return ref
-          .watch(rbClientProvider)
-          .resourceDetail(bookingTypeId, resourceId);
-    });
+final roomCapacityCacheProvider = Provider<RoomCapacityCache>(
+  (ref) => RoomCapacityCache(ref.watch(sharedPreferencesProvider)),
+);
+
+/// Capacity of a room, or null when it has none listed. Kept on disk (see
+/// [RoomCapacityCache]); a miss costs one background-priority request so busy
+/// times, which the timeline actually needs, go first.
+final roomCapacityProvider = FutureProvider.family<int?, (String, String)>((
+  ref,
+  key,
+) async {
+  final (bookingTypeId, resourceId) = key;
+  final cache = ref.watch(roomCapacityCacheProvider);
+  final cached = cache.read(resourceId);
+  if (cached != null) return cached.capacity;
+
+  final client = ref.watch(rbClientProvider);
+  final detail = await ref
+      .watch(rbRequestPoolProvider)
+      .run(
+        () => client.resourceDetail(bookingTypeId, resourceId),
+        priority: RequestPriority.background,
+        retryIf: _isTimeoutLike,
+      );
+  await cache.write(resourceId, detail.capacity);
+  return detail.capacity;
+});
+
+/// Per-room requests time out as [OfflineException]; one more try at the
+/// back of the queue usually lands on a server that answers.
+bool _isTimeoutLike(Object error) => error is OfflineException;
 
 final roomDayProvider = FutureProvider.autoDispose
     .family<List<Segment>, (String, String, LondonDay)>((ref, key) async {
@@ -133,6 +157,7 @@ final roomDayProvider = FutureProvider.autoDispose
           day.startInstant,
           day.endInstant,
         ),
+        retryIf: _isTimeoutLike,
       );
       return daySegments(
         busy: busy,

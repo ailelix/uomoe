@@ -159,10 +159,9 @@ class _BookingTypeContentState extends ConsumerState<_BookingTypeContent> {
     Map<String, List<TimeRange>> mine,
   ) {
     final capacity = ref
-        .watch(resourceDetailProvider((_bookingTypeId, resource.identity)))
+        .watch(roomCapacityProvider((_bookingTypeId, resource.identity)))
         .asData
-        ?.value
-        .capacity;
+        ?.value;
     final segments = ref.watch(
       roomDayProvider((_bookingTypeId, resource.identity, day)),
     );

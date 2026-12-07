@@ -300,14 +300,9 @@ void main() {
         myBookingsProvider.overrideWith((ref) async => _fakeBookings()),
         rbInstitutionSettingsProvider.overrideWith((ref) async => settings),
         bookingTypeDataProvider.overrideWith((ref, id) async => data),
-        resourceDetailProvider.overrideWith((ref, key) async {
-          final cap = 2 + _hash(key.$2) % 11;
-          return RbResourceDetail(
-            identity: key.$2,
-            name: key.$2,
-            properties: [RbProperty(name: 'Capacity', value: cap)],
-          );
-        }),
+        roomCapacityProvider.overrideWith(
+          (ref, key) async => 2 + _hash(key.$2) % 11,
+        ),
         roomDayProvider.overrideWith((ref, key) async {
           final (_, rid, day) = key;
           return daySegments(

@@ -40,6 +40,7 @@ class RbHttp {
     String path,
     T Function(Object? json) parse, {
     Map<String, Object?>? query,
+    Duration? receiveTimeout,
   }) async {
     try {
       final url = await _resolve(path, query);
@@ -48,6 +49,7 @@ class RbHttp {
         options: Options(
           responseType: ResponseType.plain,
           headers: _institutionHeaders,
+          receiveTimeout: receiveTimeout,
         ),
       );
       return parse(_decodeNullable(resp.data));

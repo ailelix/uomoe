@@ -163,4 +163,35 @@ void main() {
     expect(booking.canCancel, isTrue);
     expect(booking.start, DateTime.utc(2026, 12, 7, 19));
   });
+
+  group('per-room requests give up after 10 s', () {
+    test('busyTimes', () async {
+      adapter.enqueue(const FakeResponse(200, body: '[]'));
+
+      await client.busyTimes(
+        'bt',
+        'rid',
+        DateTime.utc(2026, 12, 7),
+        DateTime.utc(2026, 12, 8),
+      );
+
+      expect(
+        adapter.requests.single.receiveTimeout,
+        const Duration(seconds: 10),
+      );
+    });
+
+    test('resourceDetail', () async {
+      adapter.enqueue(
+        FakeResponse(200, body: jsonEncode({'Identity': 'rid', 'Name': 'R'})),
+      );
+
+      await client.resourceDetail('bt', 'rid');
+
+      expect(
+        adapter.requests.single.receiveTimeout,
+        const Duration(seconds: 10),
+      );
+    });
+  });
 }

@@ -14,6 +14,10 @@ class RbClient {
 
   final RbHttp _http;
 
+  /// Per-room requests run in a small pool; one the server sits on would
+  /// otherwise hold its slot indefinitely. Times out as [OfflineException].
+  static const perRoomTimeout = Duration(seconds: 10);
+
   Future<RbProfile> profile() {
     return _http.get(
       'UserProfile',
@@ -83,6 +87,7 @@ class RbClient {
     return _http.get(
       'BookingTypes/$bookingTypeId/Resources/$resourceId',
       (json) => RbResourceDetail.fromJson(_asMap(json)),
+      receiveTimeout: perRoomTimeout,
     );
   }
 
@@ -122,6 +127,7 @@ class RbClient {
         'IncludeLinkedAvailability': false,
         'ExcludeExamEvents': false,
       },
+      receiveTimeout: perRoomTimeout,
     );
   }
 
