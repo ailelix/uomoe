@@ -52,6 +52,11 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   String _title = '';
   bool _isFullscreen = false;
 
+  /// Completes once the page has finished sliding in; playback starts then
+  /// so the native player's start-up stall does not hitch the transition.
+  final Completer<void> _entered = Completer<void>();
+  Animation<double>? _routeAnimation;
+
   @override
   void initState() {
     super.initState();
@@ -62,14 +67,34 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       onLockedStudio: _handleLockedStudio,
     );
     _controller.addListener(_onControllerChanged);
-    unawaited(_controller.initialize());
+    unawaited(_controller.initialize(autoplayAfter: _entered.future));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_entered.isCompleted || _routeAnimation != null) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.isCompleted) {
+      _entered.complete();
+      return;
+    }
+    _routeAnimation = animation..addStatusListener(_onRouteAnimationStatus);
+  }
+
+  void _onRouteAnimationStatus(AnimationStatus status) {
+    if (status.isAnimating) return;
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+    _routeAnimation = null;
+    if (!_entered.isCompleted) _entered.complete();
+  }
+
+  @override
   void dispose() {
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     _focusNode.dispose();

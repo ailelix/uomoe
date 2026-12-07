@@ -6,6 +6,7 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/theme.dart';
 
 import 'floor_plan.dart';
+import 'floor_plan_labels.dart';
 
 enum RoomState {
   /// Free for the whole selected time.
@@ -125,6 +126,7 @@ class _FloorPlanViewState extends State<FloorPlanView>
     duration: const Duration(milliseconds: 250),
   )..addListener(_onResetTick);
   Matrix4Tween? _resetTween;
+  final FloorPlanLabelCache _labels = FloorPlanLabelCache();
 
   @override
   void didUpdateWidget(FloorPlanView old) {
@@ -140,6 +142,7 @@ class _FloorPlanViewState extends State<FloorPlanView>
   void dispose() {
     _reset.dispose();
     _zoom.dispose();
+    _labels.dispose();
     super.dispose();
   }
 
@@ -194,6 +197,7 @@ class _FloorPlanViewState extends State<FloorPlanView>
                       labelStyle:
                           theme.textTheme.labelSmall ?? const TextStyle(),
                       textScaler: MediaQuery.textScalerOf(context),
+                      labels: _labels,
                     ),
                   ),
                 ),
@@ -262,6 +266,7 @@ class _FloorPlanPainter extends CustomPainter {
     required this.colorScheme,
     required this.labelStyle,
     required this.textScaler,
+    required this.labels,
   });
 
   final FloorPlanFloor floor;
@@ -273,6 +278,7 @@ class _FloorPlanPainter extends CustomPainter {
   final ColorScheme colorScheme;
   final TextStyle labelStyle;
   final TextScaler textScaler;
+  final FloorPlanLabelCache labels;
 
   Color _fill(RoomState state) => switch (state) {
     RoomState.free => colors.bookingFree,
@@ -377,21 +383,13 @@ class _FloorPlanPainter extends CustomPainter {
     final tall = box.height > box.width;
     for (var size = baseSize; size >= _minLabelSize; size -= 1) {
       for (final text in texts) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: text,
-            style: labelStyle.copyWith(
-              color: color,
-              fontSize: size,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0,
-              height: 1,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
+        final painter = labels.painter(
+          text,
+          size,
+          color,
+          style: labelStyle,
           textScaler: textScaler,
-          maxLines: 1,
-        )..layout();
+        );
         if (painter.width <= box.width && painter.height <= box.height) {
           return (painter, false);
         }

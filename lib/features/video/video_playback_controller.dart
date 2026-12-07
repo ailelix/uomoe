@@ -97,6 +97,7 @@ class VideoPlaybackController extends ChangeNotifier
   Duration? _pendingSeekPosition;
   bool _wantsToPlay = true;
   bool _disposed = false;
+  Completer<void>? _autoplayHold;
 
   Timer? _hideTimer;
   Timer? _progressTimer;
@@ -117,7 +118,22 @@ class VideoPlaybackController extends ChangeNotifier
   bool get isInitialized => _video?.value.isInitialized ?? false;
 
   /// Resolves the source and starts playback.
-  Future<void> initialize() => _loadVideo();
+  ///
+  /// Starting playback blocks the UI thread for ~100 ms on some platforms
+  /// (fvp calls into the native player synchronously), so a page can pass
+  /// [autoplayAfter] — e.g. its entrance transition — to keep that stall out
+  /// of the animation. Loading starts right away either way.
+  Future<void> initialize({Future<void>? autoplayAfter}) {
+    if (autoplayAfter != null) {
+      final hold = _autoplayHold = Completer<void>();
+      void release([Object? _]) {
+        if (!hold.isCompleted) hold.complete();
+      }
+
+      autoplayAfter.then(release, onError: release);
+    }
+    return _loadVideo();
+  }
 
   /// Retries a failed load and keeps autoplay enabled.
   Future<void> retry() {
@@ -246,6 +262,12 @@ class VideoPlaybackController extends ChangeNotifier
       _loading = false;
       _hasError = false;
 
+      final hold = _autoplayHold;
+      if (_wantsToPlay && hold != null) {
+        await hold.future;
+        // Disposed meanwhile: [dispose] has already released [controller].
+        if (_disposed) return;
+      }
       if (_wantsToPlay) {
         onPlaybackStarted?.call();
         await controller.play();
@@ -514,6 +536,8 @@ class VideoPlaybackController extends ChangeNotifier
   @override
   void dispose() {
     _disposed = true;
+    final hold = _autoplayHold;
+    if (hold != null && !hold.isCompleted) hold.complete();
     _hideTimer?.cancel();
     _progressTimer?.cancel();
     saveProgress();

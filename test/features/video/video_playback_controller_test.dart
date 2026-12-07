@@ -18,11 +18,13 @@ class _MockStudioApi extends Mock implements CanvasStudioApi {}
 
 class _MockFilesApi extends Mock implements FilesApi {}
 
-/// Platform that initializes a 10-second video but fails seeking, exercising
-/// the post-initialize failure path before the controller is owned by
-/// [VideoPlaybackController].
+/// Platform that initializes a 120-second video. With [failSeek] seeking
+/// fails, exercising the post-initialize failure path before the controller is
+/// owned by [VideoPlaybackController].
 class _FakeVideoPlatform extends VideoPlayerPlatform {
+  bool failSeek = true;
   final disposed = <int>[];
+  final played = <int>[];
   final _events = <int, StreamController<VideoEvent>>{};
   int _nextId = 1;
 
@@ -73,14 +75,16 @@ class _FakeVideoPlatform extends VideoPlayerPlatform {
   Future<void> setVolume(int playerId, double volume) async {}
 
   @override
-  Future<void> play(int playerId) async {}
+  Future<void> play(int playerId) async {
+    played.add(playerId);
+  }
 
   @override
   Future<void> pause(int playerId) async {}
 
   @override
   Future<void> seekTo(int playerId, Duration position) async {
-    throw StateError('seekTo failed');
+    if (failSeek) throw StateError('seekTo failed');
   }
 
   @override
@@ -145,5 +149,66 @@ void main() {
     expect(platform.disposed, [
       1,
     ], reason: 'the controller created for the failed load must be disposed');
+  });
+
+  group('autoplayAfter', () {
+    late VideoPlaybackController controller;
+
+    /// Loading reads the downloaded file, which is real I/O: wait for the
+    /// result rather than a fixed number of event-loop turns.
+    Future<void> untilLoaded() async {
+      for (var i = 0; i < 200 && !controller.isInitialized; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(controller.isInitialized, isTrue, reason: 'video never loaded');
+    }
+
+    setUp(() async {
+      platform.failSeek = false;
+      final downloads = VideoDownloadStore(Directory('${tempDir.path}/v'));
+      await downloads.save(
+        'lecture-local',
+        'Local video',
+        (target) => target.writeAsBytes([0, 1, 2]),
+      );
+      controller = VideoPlaybackController(
+        source: const LectureSource('local'),
+        lectureApi: _MockLectureApi(),
+        studioApi: _MockStudioApi(),
+        filesApi: _MockFilesApi(),
+        downloads: downloads,
+        prefs: VideoPrefs(await SharedPreferences.getInstance()),
+      );
+    });
+
+    test('loads at once but starts playing only when released', () async {
+      final entered = Completer<void>();
+
+      final load = controller.initialize(autoplayAfter: entered.future);
+      await untilLoaded();
+
+      expect(platform.played, isEmpty);
+
+      entered.complete();
+      await load;
+
+      expect(platform.played, [1]);
+      controller.dispose();
+      await pumpEventQueue();
+    });
+
+    test('never plays when disposed while waiting', () async {
+      final load = controller.initialize(
+        autoplayAfter: Completer<void>().future,
+      );
+      await untilLoaded();
+
+      controller.dispose();
+      await load;
+      await pumpEventQueue();
+
+      expect(platform.played, isEmpty);
+      expect(platform.disposed, [1]);
+    });
   });
 }
