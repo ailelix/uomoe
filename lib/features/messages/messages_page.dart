@@ -415,13 +415,6 @@ class _MessagesListPaneState extends ConsumerState<MessagesListPane> {
       recentAnnouncementsUnreadCountProvider,
     );
 
-    final inboxLabel = inboxUnread > 0
-        ? l10n.messagesSegmentInboxCount(inboxUnread)
-        : l10n.messagesSegmentInbox;
-    final announcementsLabel = announcementsUnread > 0
-        ? l10n.messagesSegmentAnnouncementsCount(announcementsUnread)
-        : l10n.messagesSegmentAnnouncements;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -431,11 +424,13 @@ class _MessagesListPaneState extends ConsumerState<MessagesListPane> {
             options: [
               SegmentedToggleOption<MessagesSegment>(
                 value: MessagesSegment.inbox,
-                label: inboxLabel,
+                label: l10n.messagesSegmentInbox,
+                count: inboxUnread > 0 ? inboxUnread : null,
               ),
               SegmentedToggleOption<MessagesSegment>(
                 value: MessagesSegment.announcements,
-                label: announcementsLabel,
+                label: l10n.messagesSegmentAnnouncements,
+                count: announcementsUnread > 0 ? announcementsUnread : null,
               ),
             ],
             selected: selectedSegment,

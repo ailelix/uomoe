@@ -1155,17 +1155,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messagesSegmentInbox => '收件箱';
 
   @override
-  String messagesSegmentInboxCount(int count) {
-    return '收件箱 ($count)';
-  }
-
-  @override
   String get messagesSegmentAnnouncements => '公告';
-
-  @override
-  String messagesSegmentAnnouncementsCount(int count) {
-    return '公告 ($count)';
-  }
 
   @override
   String get messagesFilterInbox => '收件箱';

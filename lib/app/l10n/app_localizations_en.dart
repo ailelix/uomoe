@@ -1223,17 +1223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messagesSegmentInbox => 'Inbox';
 
   @override
-  String messagesSegmentInboxCount(int count) {
-    return 'Inbox ($count)';
-  }
-
-  @override
   String get messagesSegmentAnnouncements => 'Announcements';
-
-  @override
-  String messagesSegmentAnnouncementsCount(int count) {
-    return 'Announcements ($count)';
-  }
 
   @override
   String get messagesFilterInbox => 'Inbox';

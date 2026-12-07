@@ -617,23 +617,7 @@
   "fileShareFailed": "Couldn't open or share this file.",
   "downloadsVideos": "Videos",
   "messagesSegmentInbox": "Inbox",
-  "messagesSegmentInboxCount": "Inbox ({count})",
-  "@messagesSegmentInboxCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "messagesSegmentAnnouncements": "Announcements",
-  "messagesSegmentAnnouncementsCount": "Announcements ({count})",
-  "@messagesSegmentAnnouncementsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "messagesFilterInbox": "Inbox",
   "messagesFilterUnread": "Unread",
   "messagesFilterSent": "Sent",

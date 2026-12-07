@@ -2223,23 +2223,11 @@ abstract class AppLocalizations {
   /// **'Inbox'**
   String get messagesSegmentInbox;
 
-  /// No description provided for @messagesSegmentInboxCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Inbox ({count})'**
-  String messagesSegmentInboxCount(int count);
-
   /// No description provided for @messagesSegmentAnnouncements.
   ///
   /// In en, this message translates to:
   /// **'Announcements'**
   String get messagesSegmentAnnouncements;
-
-  /// No description provided for @messagesSegmentAnnouncementsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Announcements ({count})'**
-  String messagesSegmentAnnouncementsCount(int count);
 
   /// No description provided for @messagesFilterInbox.
   ///
