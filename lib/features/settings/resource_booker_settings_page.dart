@@ -6,6 +6,7 @@ import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/onboarding/feature_toggle.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
+import 'package:uomoe/features/settings/rb_credentials_dialog.dart';
 
 /// Settings → Resource Booker: turn booking on or off, remember the
 /// password, sign out.
@@ -100,7 +101,7 @@ class _ResourceBookerSettingsPageState
       return;
     }
 
-    final credentials = await _askForCredentials();
+    final credentials = await showRbCredentialsDialog(context);
     if (credentials == null || !mounted) return;
     setState(() => _rememberBusy = true);
     try {
@@ -113,72 +114,6 @@ class _ResourceBookerSettingsPageState
     } finally {
       if (mounted) setState(() => _rememberBusy = false);
     }
-  }
-
-  Future<RbCredentials?> _askForCredentials() async {
-    final l10n = AppLocalizations.of(context)!;
-    final username = TextEditingController();
-    final password = TextEditingController();
-    var canSubmit = false;
-    final result = await showDialog<RbCredentials>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) {
-          void update() {
-            setDialogState(() {
-              canSubmit =
-                  username.text.trim().isNotEmpty && password.text.isNotEmpty;
-            });
-          }
-
-          return AlertDialog(
-            title: Text(l10n.settingsRememberPasswordTitle),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.settingsRememberPasswordRisk),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: username,
-                  autofillHints: const [AutofillHints.username],
-                  decoration: InputDecoration(labelText: l10n.settingsUsername),
-                  onChanged: (_) => update(),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: password,
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(labelText: l10n.settingsPassword),
-                  onChanged: (_) => update(),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: canSubmit
-                    ? () => Navigator.of(dialogContext).pop(
-                        RbCredentials(
-                          username: username.text.trim(),
-                          password: password.text,
-                        ),
-                      )
-                    : null,
-                child: Text(l10n.settingsSignIn),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    username.dispose();
-    password.dispose();
-    return result;
   }
 
   String _sessionLabel(AppLocalizations l10n, SessionState state) =>

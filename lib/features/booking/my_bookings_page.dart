@@ -9,6 +9,7 @@ import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
 
 import 'booking_providers.dart';
+import 'cancel_booking_dialog.dart';
 
 class MyBookingsPage extends ConsumerStatefulWidget {
   const MyBookingsPage({super.key, this.highlightId});
@@ -73,52 +74,14 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
 
   Future<void> _cancel(Booking booking) async {
     final l10n = AppLocalizations.of(context)!;
-    final note = TextEditingController();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.bookingCancelTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.bookingCancelBody),
-            const SizedBox(height: 12),
-            TextField(
-              controller: note,
-              decoration: InputDecoration(
-                labelText: l10n.bookingCancelReason,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.bookingKeep),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.bookingCancelConfirm),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) {
-      note.dispose();
-      return;
-    }
+    final confirmed = await showCancelBookingDialog(context);
+    if (confirmed == null || !mounted) return;
 
     setState(() => _cancellingId = booking.identity);
     try {
-      final trimmed = note.text.trim();
       await ref
           .read(rbClientProvider)
-          .cancelBooking(
-            booking.identity,
-            note: trimmed.isEmpty ? null : trimmed,
-          );
+          .cancelBooking(booking.identity, note: confirmed.note);
       if (!mounted) return;
       ref.invalidate(myBookingsProvider);
       ScaffoldMessenger.maybeOf(context)
@@ -134,7 +97,6 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
       ScaffoldMessenger.maybeOf(context)
           ?.showSnackBar(SnackBar(content: Text(message)));
     } finally {
-      note.dispose();
       if (mounted) setState(() => _cancellingId = null);
     }
   }
