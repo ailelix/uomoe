@@ -20,6 +20,7 @@ void main() {
       expect(settings.textScale, 1.0);
       expect(settings.uiScale, 1.0);
       expect(settings.seedColor, SeedColorPref.uomPurple);
+      expect(settings.reduceMotion, isFalse);
       expect(settings.enabledFeatures, isEmpty);
       expect(settings.showCompletedTodos, isFalse);
     });
@@ -43,6 +44,7 @@ void main() {
       await settings.setTextScale(1.25);
       await settings.setUiScale(0.85);
       await settings.setSeedColor(SeedColorPref.blue);
+      await settings.setReduceMotion(true);
       await settings.setEnabledFeatures(const ['resource_booker']);
       await settings.setShowCompletedTodos(true);
 
@@ -62,6 +64,7 @@ void main() {
       expect(reloaded.textScale, 1.25);
       expect(reloaded.uiScale, 0.85);
       expect(reloaded.seedColor, SeedColorPref.blue);
+      expect(reloaded.reduceMotion, isTrue);
       expect(reloaded.enabledFeatures, const ['resource_booker']);
       expect(reloaded.showCompletedTodos, isTrue);
 
@@ -77,6 +80,7 @@ void main() {
       expect(prefs.getDouble('appearance.textScale'), 1.25);
       expect(prefs.getDouble('appearance.uiScale'), 0.85);
       expect(prefs.getString('appearance.seedColor'), 'blue');
+      expect(prefs.getBool('appearance.reduceMotion'), isTrue);
       expect(prefs.getStringList('features.enabled'), const ['resource_booker']);
       expect(prefs.getBool('todo.showCompleted'), isTrue);
     });

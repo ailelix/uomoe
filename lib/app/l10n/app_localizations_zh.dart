@@ -456,6 +456,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsFontSystem => '系统默认';
 
   @override
+  String get settingsReduceMotionTitle => '减少动画';
+
+  @override
+  String get settingsReduceMotionSubtitle => '简化页面过渡动画，并关闭按钮形变';
+
+  @override
   String get settingsTextSizeTitle => '字号';
 
   @override

@@ -494,6 +494,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontSystem => 'System default';
 
   @override
+  String get settingsReduceMotionTitle => 'Reduce motion';
+
+  @override
+  String get settingsReduceMotionSubtitle =>
+      'Simplify page transitions and disable button shape animations';
+
+  @override
   String get settingsTextSizeTitle => 'Text size';
 
   @override

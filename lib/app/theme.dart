@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
 import 'settings/app_settings.dart';
 
 /// University of Manchester purple seed color (spec §6.11).
@@ -296,6 +297,7 @@ ThemeData _buildTheme({
   required SeedColorPref seedColor,
   ColorScheme? dynamicColorScheme,
   required TargetPlatform platform,
+  required bool reduceMotion,
 }) {
   final colorScheme = colorSchemeFor(
     brightness: brightness,
@@ -312,6 +314,18 @@ ThemeData _buildTheme({
     // No ink ripple on taps; the pressed/hover state layer still gives
     // feedback.
     splashFactory: NoSplash.splashFactory,
+    pageTransitionsTheme: buildPageTransitionsTheme(reduceMotion: reduceMotion),
+    filledButtonTheme: buildFilledButtonTheme(reduceMotion: reduceMotion),
+    outlinedButtonTheme: buildOutlinedButtonTheme(reduceMotion: reduceMotion),
+    textButtonTheme: buildTextButtonTheme(reduceMotion: reduceMotion),
+    elevatedButtonTheme: buildElevatedButtonTheme(reduceMotion: reduceMotion),
+    iconButtonTheme: buildIconButtonTheme(reduceMotion: reduceMotion),
+    floatingActionButtonTheme: buildFloatingActionButtonTheme(
+      reduceMotion: reduceMotion,
+    ),
+    segmentedButtonTheme: buildSegmentedButtonTheme(
+      reduceMotion: reduceMotion,
+    ),
     typography: Typography.material2021(
       platform: platform,
       colorScheme: colorScheme,
@@ -326,7 +340,10 @@ ThemeData _buildTheme({
     fontFamilyFallback: platform == TargetPlatform.linux
         ? _linuxCjkFontFallback
         : null,
-    extensions: [BookingColors.fromScheme(colorScheme)],
+    extensions: [
+      BookingColors.fromScheme(colorScheme),
+      AppMotionTheme(reduceMotion: reduceMotion),
+    ],
   );
 }
 
@@ -338,12 +355,14 @@ ThemeData buildLightTheme({
   SeedColorPref seedColor = SeedColorPref.uomPurple,
   ColorScheme? dynamicColorScheme,
   TargetPlatform? platform,
+  bool reduceMotion = false,
 }) => _buildTheme(
   brightness: Brightness.light,
   font: font,
   seedColor: seedColor,
   dynamicColorScheme: dynamicColorScheme,
   platform: platform ?? defaultTargetPlatform,
+  reduceMotion: reduceMotion,
 );
 
 /// Builds the dark Material 3 [ThemeData] for uomoe.
@@ -354,12 +373,14 @@ ThemeData buildDarkTheme({
   SeedColorPref seedColor = SeedColorPref.uomPurple,
   ColorScheme? dynamicColorScheme,
   TargetPlatform? platform,
+  bool reduceMotion = false,
 }) => _buildTheme(
   brightness: Brightness.dark,
   font: font,
   seedColor: seedColor,
   dynamicColorScheme: dynamicColorScheme,
   platform: platform ?? defaultTargetPlatform,
+  reduceMotion: reduceMotion,
 );
 
 /// Converts [ThemePref] to Flutter's [ThemeMode].

@@ -319,6 +319,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     subtitle: Text(_fontLabel(l10n, settings.font)),
                     onTap: () => _pickFont(settings.font),
                   ),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.motion_photos_off_outlined),
+                    title: Text(l10n.settingsReduceMotionTitle),
+                    subtitle: Text(l10n.settingsReduceMotionSubtitle),
+                    value: settings.reduceMotion,
+                    onChanged: (value) => ref
+                        .read(appSettingsProvider.notifier)
+                        .setReduceMotion(value),
+                  ),
                   _ScaleSliderTile(
                     icon: Icons.format_size,
                     title: l10n.settingsTextSizeTitle,

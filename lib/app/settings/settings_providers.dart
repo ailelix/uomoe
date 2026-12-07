@@ -28,6 +28,7 @@ class AppSettingsState {
     required this.textScale,
     required this.uiScale,
     required this.seedColor,
+    required this.reduceMotion,
     required this.enabledFeatures,
     required this.showCompletedTodos,
   });
@@ -45,6 +46,7 @@ class AppSettingsState {
       textScale: settings.textScale,
       uiScale: settings.uiScale,
       seedColor: settings.seedColor,
+      reduceMotion: settings.reduceMotion,
       enabledFeatures: settings.enabledFeatures,
       showCompletedTodos: settings.showCompletedTodos,
     );
@@ -61,6 +63,7 @@ class AppSettingsState {
   final double textScale;
   final double uiScale;
   final SeedColorPref seedColor;
+  final bool reduceMotion;
   final List<String> enabledFeatures;
   final bool showCompletedTodos;
 
@@ -76,6 +79,7 @@ class AppSettingsState {
     double? textScale,
     double? uiScale,
     SeedColorPref? seedColor,
+    bool? reduceMotion,
     List<String>? enabledFeatures,
     bool? showCompletedTodos,
   }) {
@@ -93,6 +97,7 @@ class AppSettingsState {
       textScale: textScale ?? this.textScale,
       uiScale: uiScale ?? this.uiScale,
       seedColor: seedColor ?? this.seedColor,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
       enabledFeatures: enabledFeatures ?? this.enabledFeatures,
       showCompletedTodos: showCompletedTodos ?? this.showCompletedTodos,
     );
@@ -113,6 +118,7 @@ class AppSettingsState {
           textScale == other.textScale &&
           uiScale == other.uiScale &&
           seedColor == other.seedColor &&
+          reduceMotion == other.reduceMotion &&
           listEquals(enabledFeatures, other.enabledFeatures) &&
           showCompletedTodos == other.showCompletedTodos;
 
@@ -129,6 +135,7 @@ class AppSettingsState {
     textScale,
     uiScale,
     seedColor,
+    reduceMotion,
     Object.hashAll(enabledFeatures),
     showCompletedTodos,
   );
@@ -204,6 +211,11 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   Future<void> setSeedColor(SeedColorPref value) async {
     await _settings.setSeedColor(value);
     state = state.copyWith(seedColor: value);
+  }
+
+  Future<void> setReduceMotion(bool value) async {
+    await _settings.setReduceMotion(value);
+    state = state.copyWith(reduceMotion: value);
   }
 
   Future<void> setEnabledFeatures(List<String> featureIds) async {

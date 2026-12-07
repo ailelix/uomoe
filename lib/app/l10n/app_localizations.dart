@@ -939,6 +939,18 @@ abstract class AppLocalizations {
   /// **'System default'**
   String get settingsFontSystem;
 
+  /// No description provided for @settingsReduceMotionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get settingsReduceMotionTitle;
+
+  /// No description provided for @settingsReduceMotionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simplify page transitions and disable button shape animations'**
+  String get settingsReduceMotionSubtitle;
+
   /// No description provided for @settingsTextSizeTitle.
   ///
   /// In en, this message translates to:

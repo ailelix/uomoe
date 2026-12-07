@@ -124,14 +124,46 @@ Widget buildScaledApp(
 }
 
 /// Root application widget configuring routing, Material 3 theme, and l10n.
-class UomoeApp extends ConsumerWidget {
+class UomoeApp extends ConsumerStatefulWidget {
   const UomoeApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UomoeApp> createState() => _UomoeAppState();
+}
+
+class _UomoeAppState extends ConsumerState<UomoeApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() {
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
     final dynamicColors = ref.watch(dynamicColorSchemesProvider);
     final router = ref.watch(routerProvider);
+    final systemDisableAnimations =
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        WidgetsBinding
+            .instance
+            .platformDispatcher
+            .accessibilityFeatures
+            .disableAnimations;
+    final effectiveReduceMotion =
+        settings.reduceMotion || systemDisableAnimations;
 
     return MaterialApp.router(
       routerConfig: router,
@@ -141,11 +173,13 @@ class UomoeApp extends ConsumerWidget {
         font: settings.font,
         seedColor: settings.seedColor,
         dynamicColorScheme: dynamicColors?.light,
+        reduceMotion: effectiveReduceMotion,
       ),
       darkTheme: buildDarkTheme(
         font: settings.font,
         seedColor: settings.seedColor,
         dynamicColorScheme: dynamicColors?.dark,
+        reduceMotion: effectiveReduceMotion,
       ),
       themeMode: themeModeFor(settings.theme),
       locale: localeFor(settings.locale),

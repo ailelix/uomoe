@@ -184,6 +184,8 @@
   "settingsFontTitle": "字体",
   "settingsFontNotoSans": "Noto Sans",
   "settingsFontSystem": "系统默认",
+  "settingsReduceMotionTitle": "减少动画",
+  "settingsReduceMotionSubtitle": "简化页面过渡动画，并关闭按钮形变",
   "settingsTextSizeTitle": "字号",
   "settingsTextSizeSample": "曼彻斯特大学 Canvas 课程与待办示例文字。12345",
   "settingsUiScaleTitle": "UI 缩放",

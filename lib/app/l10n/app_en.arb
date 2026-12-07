@@ -219,6 +219,8 @@
   "settingsFontTitle": "Font",
   "settingsFontNotoSans": "Noto Sans",
   "settingsFontSystem": "System default",
+  "settingsReduceMotionTitle": "Reduce motion",
+  "settingsReduceMotionSubtitle": "Simplify page transitions and disable button shape animations",
   "settingsTextSizeTitle": "Text size",
   "settingsTextSizeSample": "The quick brown fox jumps over the lazy dog. 12345",
   "settingsUiScaleTitle": "UI scale",

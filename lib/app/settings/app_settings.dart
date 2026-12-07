@@ -121,6 +121,7 @@ class AppSettings {
   static const String keyAppearanceTextScale = 'appearance.textScale';
   static const String keyAppearanceUiScale = 'appearance.uiScale';
   static const String keyAppearanceSeedColor = 'appearance.seedColor';
+  static const String keyAppearanceReduceMotion = 'appearance.reduceMotion';
   static const String keyFeaturesEnabled = 'features.enabled';
   static const String keyTodoShowCompleted = 'todo.showCompleted';
 
@@ -236,6 +237,12 @@ class AppSettings {
 
   Future<void> setSeedColor(SeedColorPref value) async {
     await _prefs.setString(keyAppearanceSeedColor, value.name);
+  }
+
+  bool get reduceMotion => _prefs.getBool(keyAppearanceReduceMotion) ?? false;
+
+  Future<void> setReduceMotion(bool value) async {
+    await _prefs.setBool(keyAppearanceReduceMotion, value);
   }
 
   double _readScale(String key, double Function(double) clamp) {
