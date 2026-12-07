@@ -75,6 +75,8 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
 
   Future<void> _onTapItem(ModuleItem item, ModuleItemTarget target) async {
     if (_openingItemId != null) return;
+    // Web items get the module Previous / Next bar like native ones.
+    final moduleItem = (courseId: widget.courseId, moduleItemId: item.id);
 
     switch (target) {
       case ModuleNotTappable():
@@ -85,7 +87,12 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
         if (anonymous != null) {
           setState(() => _openingItemId = item.id);
           try {
-            await openLinkTarget(context, ref, anonymous);
+            await openLinkTarget(
+              context,
+              ref,
+              anonymous,
+              moduleItem: moduleItem,
+            );
           } finally {
             if (mounted) {
               setState(() => _openingItemId = null);
@@ -107,7 +114,12 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
       case ModuleCanvasWeb(:final url):
         setState(() => _openingItemId = item.id);
         try {
-          await openLinkTarget(context, ref, CanvasWeb(url));
+          await openLinkTarget(
+            context,
+            ref,
+            CanvasWeb(url),
+            moduleItem: moduleItem,
+          );
         } finally {
           if (mounted) {
             setState(() => _openingItemId = null);
@@ -118,7 +130,12 @@ class _ModulesPageState extends ConsumerState<ModulesPage> {
       case ModuleExternalBrowser(:final url):
         setState(() => _openingItemId = item.id);
         try {
-          await openLinkTarget(context, ref, InAppWeb(url));
+          await openLinkTarget(
+            context,
+            ref,
+            InAppWeb(url),
+            moduleItem: moduleItem,
+          );
         } finally {
           if (mounted) {
             setState(() => _openingItemId = null);

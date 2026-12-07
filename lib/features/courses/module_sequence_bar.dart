@@ -87,6 +87,19 @@ class ModuleSequenceBar extends ConsumerWidget {
 
   void _openItem(BuildContext context, WidgetRef ref, ModuleItem item) {
     final target = targetForModuleItem(item, courseId: courseId);
+    // Web items replace the current page and carry the bar too, like native
+    // ones: stacking them on top left Back on the previous item, whose Next
+    // led straight back to the same web page.
+    void openWeb(LinkTarget link) => unawaited(
+      openLinkTarget(
+        context,
+        ref,
+        link,
+        moduleItem: (courseId: courseId, moduleItemId: item.id),
+        replace: true,
+      ),
+    );
+
     switch (target) {
       case ModuleNotTappable():
         return;
@@ -94,7 +107,7 @@ class ModuleSequenceBar extends ConsumerWidget {
       case ModuleNativeRoute(:final location):
         final anonymous = anonymousDiscussionWebTarget(ref, location);
         if (anonymous != null) {
-          unawaited(openLinkTarget(context, ref, anonymous));
+          openWeb(anonymous);
           return;
         }
         final destination = moduleItemLocation(
@@ -113,11 +126,11 @@ class ModuleSequenceBar extends ConsumerWidget {
         return;
 
       case ModuleCanvasWeb(:final url):
-        unawaited(openLinkTarget(context, ref, CanvasWeb(url)));
+        openWeb(CanvasWeb(url));
         return;
 
       case ModuleExternalBrowser(:final url):
-        unawaited(openLinkTarget(context, ref, InAppWeb(url)));
+        openWeb(InAppWeb(url));
         return;
     }
   }

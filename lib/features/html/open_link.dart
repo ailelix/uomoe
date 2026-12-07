@@ -8,6 +8,7 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/video/video_routes.dart';
+import 'package:uomoe/features/webview/web_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Opens a resolved [LinkTarget] in the appropriate destination:
@@ -19,12 +20,28 @@ import 'package:url_launcher/url_launcher.dart';
 /// - [ExternalBrowser]: launches the system handler (`mailto:`, `tel:`, …).
 /// - [Ignored]: does nothing.
 ///
+/// [moduleItem] marks a web page opened from a course module so it shows
+/// Previous / Next; [replace] swaps it in for the current page instead of
+/// stacking it on top (module navigation does this so Back does not walk
+/// through every visited item).
+///
 /// Any failure displays a localized [SnackBar] without logging secrets.
 Future<void> openLinkTarget(
   BuildContext context,
   WidgetRef ref,
-  LinkTarget target,
-) async {
+  LinkTarget target, {
+  ({int courseId, int moduleItemId})? moduleItem,
+  bool replace = false,
+}) async {
+  void openWeb(Uri url) {
+    final request = WebPageRequest(url, moduleItem: moduleItem);
+    if (replace) {
+      context.pushReplacement('/web', extra: request);
+    } else {
+      unawaited(context.push('/web', extra: request));
+    }
+  }
+
   switch (target) {
     case Ignored():
       return;
@@ -47,7 +64,7 @@ Future<void> openLinkTarget(
             .webSession
             .authenticatedUrl(url);
         if (!context.mounted) return;
-        unawaited(context.push('/web', extra: authenticatedUrl));
+        openWeb(authenticatedUrl);
       } catch (error) {
         if (!context.mounted) return;
         _showLinkError(context, error);
@@ -55,7 +72,7 @@ Future<void> openLinkTarget(
       return;
 
     case InAppWeb(:final url):
-      unawaited(context.push('/web', extra: url));
+      openWeb(url);
       return;
 
     case ExternalBrowser(:final url):

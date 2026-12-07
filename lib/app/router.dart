@@ -6,6 +6,7 @@ import 'package:uomoe/app/motion.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/app/shell/app_shell.dart';
 import 'package:uomoe/app/startup_redirect.dart';
+import 'package:uomoe/app/web_route.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/assignments/assignment_detail_page.dart';
 import 'package:uomoe/features/assignments/assignment_list_page.dart';
@@ -42,7 +43,6 @@ import 'package:uomoe/features/settings/settings_page.dart';
 import 'package:uomoe/features/todo/todo_page.dart';
 import 'package:uomoe/features/video/video_player_page.dart';
 import 'package:uomoe/features/video/video_source.dart';
-import 'package:uomoe/features/webview/web_page.dart';
 
 /// Root navigator key shared between `UomoeCore.create` (for the login browser)
 /// and [GoRouter].
@@ -548,15 +548,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/web',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) {
-          final extra = state.extra;
-          final url = switch (extra) {
-            Uri() => extra,
-            String() => Uri.tryParse(extra),
-            _ => null,
-          };
-          return WebPage(url: url);
-        },
+        builder: (context, state) => buildWebRoutePage(state.extra),
       ),
     ],
   );

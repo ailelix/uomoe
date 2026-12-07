@@ -15,6 +15,16 @@ bool _isHttpOrHttps(Uri? uri) =>
         uri.scheme.toLowerCase() == 'https') &&
     uri.host.isNotEmpty;
 
+/// What `/web` opens: [url], and the course module item it belongs to when
+/// opened from a module, so the page can offer Previous / Next like native
+/// module items do.
+class WebPageRequest {
+  const WebPageRequest(this.url, {this.moduleItem});
+
+  final Uri url;
+  final ({int courseId, int moduleItemId})? moduleItem;
+}
+
 /// In-app web viewer registered at `/web`.
 ///
 /// - On Android, iOS, macOS, and Windows: renders a full-screen `InAppWebView`
@@ -28,10 +38,14 @@ class WebPage extends StatefulWidget {
     super.key,
     required this.url,
     this.title,
+    this.bottomBar,
   });
 
   final Uri? url;
   final String? title;
+
+  /// Shown under the web content, e.g. module Previous / Next.
+  final Widget? bottomBar;
 
   @override
   State<WebPage> createState() => _WebPageState();
@@ -207,6 +221,11 @@ class _WebPageState extends State<WebPage> {
     }
   }
 
+  Widget? get _bottomBar {
+    final bar = widget.bottomBar;
+    return bar == null ? null : SafeArea(top: false, child: bar);
+  }
+
   void _showErrorSnackBar(String message) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     messenger
@@ -268,6 +287,7 @@ class _WebPageState extends State<WebPage> {
           ),
         ],
       ),
+      bottomNavigationBar: _bottomBar,
       body: _desktopError != null
           ? ErrorState(
               error: _desktopError!,
@@ -337,6 +357,7 @@ class _WebPageState extends State<WebPage> {
           ),
         ],
       ),
+      bottomNavigationBar: _bottomBar,
       body: Column(
         children: [
           if (_progress > 0 && _progress < 1)
