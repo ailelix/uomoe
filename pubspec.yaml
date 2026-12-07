@@ -2,7 +2,7 @@ name: uomoe
 description: "An unofficial utility app for UOM"
 publish_to: 'none'
 
-version: 1.1.0+2
+version: 1.1.1+3
 
 environment:
   sdk: ^3.14.0
