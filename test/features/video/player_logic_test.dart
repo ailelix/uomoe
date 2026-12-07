@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Orientation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uomoe/features/video/player_logic.dart';
 
@@ -14,10 +15,7 @@ void main() {
         commandForKey(LogicalKeyboardKey.arrowRight),
         PlayerCommand.seekForward,
       );
-      expect(
-        commandForKey(LogicalKeyboardKey.arrowUp),
-        PlayerCommand.volumeUp,
-      );
+      expect(commandForKey(LogicalKeyboardKey.arrowUp), PlayerCommand.volumeUp);
       expect(
         commandForKey(LogicalKeyboardKey.arrowDown),
         PlayerCommand.volumeDown,
@@ -156,6 +154,145 @@ void main() {
     test('retries once when not already retried', () {
       expect(shouldReResolve(alreadyRetried: false), isTrue);
       expect(shouldReResolve(alreadyRetried: true), isFalse);
+    });
+  });
+
+  group('resolveAutoFullscreen', () {
+    test(
+      'enters fullscreen on mobile when playing in landscape and allowed',
+      () {
+        expect(
+          resolveAutoFullscreen(
+            isMobile: true,
+            orientation: Orientation.landscape,
+            isPlaying: true,
+            isFullscreen: false,
+            isAutoFullscreen: false,
+            autoFullscreenAllowed: true,
+          ),
+          AutoFullscreenAction.enter,
+        );
+      },
+    );
+
+    test('does not enter fullscreen when paused in landscape', () {
+      expect(
+        resolveAutoFullscreen(
+          isMobile: true,
+          orientation: Orientation.landscape,
+          isPlaying: false,
+          isFullscreen: false,
+          isAutoFullscreen: false,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.none,
+      );
+    });
+
+    test('does not enter fullscreen when playing in portrait', () {
+      expect(
+        resolveAutoFullscreen(
+          isMobile: true,
+          orientation: Orientation.portrait,
+          isPlaying: true,
+          isFullscreen: false,
+          isAutoFullscreen: false,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.none,
+      );
+    });
+
+    test('exits auto-entered fullscreen when returning to portrait', () {
+      expect(
+        resolveAutoFullscreen(
+          isMobile: true,
+          orientation: Orientation.portrait,
+          isPlaying: true,
+          isFullscreen: true,
+          isAutoFullscreen: true,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.exit,
+      );
+      expect(
+        resolveAutoFullscreen(
+          isMobile: true,
+          orientation: Orientation.portrait,
+          isPlaying: false,
+          isFullscreen: true,
+          isAutoFullscreen: true,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.exit,
+      );
+    });
+
+    test('keeps manual fullscreen when returning to portrait', () {
+      expect(
+        resolveAutoFullscreen(
+          isMobile: true,
+          orientation: Orientation.portrait,
+          isPlaying: true,
+          isFullscreen: true,
+          isAutoFullscreen: false,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.none,
+      );
+    });
+
+    test('stays fullscreen in landscape even if playback pauses', () {
+      expect(
+        resolveAutoFullscreen(
+          isMobile: true,
+          orientation: Orientation.landscape,
+          isPlaying: false,
+          isFullscreen: true,
+          isAutoFullscreen: true,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.none,
+      );
+    });
+
+    test('does not auto-enter once session auto-fullscreen is disabled', () {
+      expect(
+        resolveAutoFullscreen(
+          isMobile: true,
+          orientation: Orientation.landscape,
+          isPlaying: true,
+          isFullscreen: false,
+          isAutoFullscreen: false,
+          autoFullscreenAllowed: false,
+        ),
+        AutoFullscreenAction.none,
+      );
+    });
+
+    test('never auto-enters or auto-exits on desktop', () {
+      expect(
+        resolveAutoFullscreen(
+          isMobile: false,
+          orientation: Orientation.landscape,
+          isPlaying: true,
+          isFullscreen: false,
+          isAutoFullscreen: false,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.none,
+      );
+      expect(
+        resolveAutoFullscreen(
+          isMobile: false,
+          orientation: Orientation.portrait,
+          isPlaying: true,
+          isFullscreen: true,
+          isAutoFullscreen: true,
+          autoFullscreenAllowed: true,
+        ),
+        AutoFullscreenAction.none,
+      );
     });
   });
 }

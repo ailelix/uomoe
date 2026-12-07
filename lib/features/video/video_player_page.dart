@@ -10,6 +10,7 @@ import 'package:uomoe/features/html/open_link.dart';
 import 'package:uomoe/shared/local_file_actions.dart';
 
 import 'fullscreen.dart';
+import 'player_logic.dart';
 import 'video_download_action.dart';
 import 'video_downloads.dart';
 import 'video_fullscreen.dart';
@@ -51,6 +52,8 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
 
   String _title = '';
   bool _isFullscreen = false;
+  bool _isAutoFullscreen = false;
+  bool _autoFullscreenSyncScheduled = false;
 
   /// Completes once the page has finished sliding in; playback starts then
   /// so the native player's start-up stall does not hitch the transition.
@@ -76,6 +79,10 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Subscribe to orientation changes so rotation triggers auto-fullscreen.
+    MediaQuery.orientationOf(context);
+    _scheduleAutoFullscreenSync();
+
     if (_entered.isCompleted || _routeAnimation != null) return;
     final animation = ModalRoute.of(context)?.animation;
     if (animation == null || animation.isCompleted) {
@@ -111,6 +118,33 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     if (_controller.title != _title) {
       setState(() => _title = _controller.title);
     }
+    _scheduleAutoFullscreenSync();
+  }
+
+  void _scheduleAutoFullscreenSync() {
+    if (_autoFullscreenSyncScheduled) return;
+    _autoFullscreenSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _autoFullscreenSyncScheduled = false;
+      if (!mounted) return;
+      final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+      final action = resolveAutoFullscreen(
+        isMobile: isMobileVideoPlatform,
+        orientation: MediaQuery.orientationOf(context),
+        isPlaying: _controller.isPlaying,
+        isFullscreen: _isFullscreen,
+        isAutoFullscreen: _isAutoFullscreen,
+        autoFullscreenAllowed: ref.read(autoFullscreenAllowedProvider),
+      );
+      switch (action) {
+        case AutoFullscreenAction.enter:
+          if (isCurrent) unawaited(_setFullscreen(true, automatic: true));
+        case AutoFullscreenAction.exit:
+          unawaited(_setFullscreen(false));
+        case AutoFullscreenAction.none:
+          break;
+      }
+    });
   }
 
   Future<void> _handleLockedStudio(StudioSource source) async {
@@ -122,12 +156,21 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     if (mounted) context.pop();
   }
 
-  Future<void> _setFullscreen(bool on) async {
+  Future<void> _setFullscreen(bool on, {bool automatic = false}) async {
     if (_isFullscreen == on) return;
-    setState(() => _isFullscreen = on);
-    ref.read(videoFullscreenProvider.notifier).set(on);
+    setState(() {
+      _isFullscreen = on;
+      _isAutoFullscreen = on && automatic;
+    });
+    _fullscreenNotifier.set(on);
     await setAppFullscreen(on);
     _controller.showControlsAndRestartTimer();
+  }
+
+  Future<void> _exitFullscreenManually() async {
+    if (!_isFullscreen) return;
+    ref.read(autoFullscreenAllowedProvider.notifier).disable();
+    await _setFullscreen(false);
   }
 
   @override
@@ -137,22 +180,33 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     final fallbackTitle = videoKindLabel(l10n, source);
     final title = _title.isNotEmpty ? _title : fallbackTitle;
 
-    return Scaffold(
-      appBar: _isFullscreen
-          ? null
-          : AppBar(
-              title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-              actions: [
-                VideoDownloadAction(
-                  source: source,
-                  controller: _controller,
-                  onAfterAction: _focusNode.requestFocus,
+    return PopScope(
+      canPop: !_isFullscreen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        unawaited(_exitFullscreenManually());
+      },
+      child: Scaffold(
+        appBar: _isFullscreen
+            ? null
+            : AppBar(
+                title: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            ),
-      body: _isFullscreen
-          ? _buildFullscreenBody()
-          : _buildEmbeddedBody(l10n, title),
+                actions: [
+                  VideoDownloadAction(
+                    source: source,
+                    controller: _controller,
+                    onAfterAction: _focusNode.requestFocus,
+                  ),
+                ],
+              ),
+        body: _isFullscreen
+            ? _buildFullscreenBody()
+            : _buildEmbeddedBody(l10n, title),
+      ),
     );
   }
 
@@ -185,8 +239,10 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                     controller: _controller,
                     focusNode: _focusNode,
                     autofocus: true,
-                    onToggleFullscreen: () => _setFullscreen(!_isFullscreen),
-                    onExitFullscreen: () => _setFullscreen(false),
+                    onToggleFullscreen: () => _isFullscreen
+                        ? _exitFullscreenManually()
+                        : _setFullscreen(true),
+                    onExitFullscreen: _exitFullscreenManually,
                   ),
                 ),
               ),
@@ -258,8 +314,8 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
           isFullscreen: true,
           autofocus: true,
           showDownloadAction: true,
-          onToggleFullscreen: () => _setFullscreen(false),
-          onExitFullscreen: () => _setFullscreen(false),
+          onToggleFullscreen: _exitFullscreenManually,
+          onExitFullscreen: _exitFullscreenManually,
         ),
       ),
     );

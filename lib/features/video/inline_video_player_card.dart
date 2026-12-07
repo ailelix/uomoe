@@ -7,6 +7,7 @@ import 'package:uomoe/features/html/canvas_link.dart';
 import 'package:uomoe/features/html/open_link.dart';
 
 import 'fullscreen.dart';
+import 'player_logic.dart';
 import 'video_fullscreen.dart';
 import 'video_labels.dart';
 import 'video_playback_controller.dart';
@@ -41,12 +42,16 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
     with AutomaticKeepAliveClientMixin {
   VideoPlaybackController? _controller;
   OverlayEntry? _fullscreenEntry;
+  bool _isAutoFullscreen = false;
+  bool _autoFullscreenSyncScheduled = false;
   final FocusNode _inlineFocusNode = FocusNode();
   late final VideoPlaybackCoordinator _coordinator;
   late final VideoFullscreenNotifier _fullscreenNotifier;
 
   @override
   bool get wantKeepAlive => _controller != null;
+
+  bool get _isFullscreen => _fullscreenEntry != null;
 
   @override
   void initState() {
@@ -56,10 +61,19 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Subscribe to orientation changes so rotation triggers auto-fullscreen.
+    MediaQuery.orientationOf(context);
+    _scheduleAutoFullscreenSync();
+  }
+
+  @override
   void dispose() {
     _exitFullscreen(fromDispose: true);
     final controller = _controller;
     if (controller != null) {
+      controller.removeListener(_onControllerChanged);
       _coordinator.deactivate(controller);
       controller.dispose();
     }
@@ -75,9 +89,40 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
       onLockedStudio: _handleLockedStudio,
     );
     controller.onPlaybackStarted = () => _coordinator.activate(controller);
+    controller.addListener(_onControllerChanged);
     setState(() => _controller = controller);
     updateKeepAlive();
     unawaited(controller.initialize());
+  }
+
+  void _onControllerChanged() {
+    _scheduleAutoFullscreenSync();
+  }
+
+  void _scheduleAutoFullscreenSync() {
+    if (_autoFullscreenSyncScheduled) return;
+    _autoFullscreenSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _autoFullscreenSyncScheduled = false;
+      if (!mounted) return;
+      final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+      final action = resolveAutoFullscreen(
+        isMobile: isMobileVideoPlatform,
+        orientation: MediaQuery.orientationOf(context),
+        isPlaying: _controller?.isPlaying ?? false,
+        isFullscreen: _isFullscreen,
+        isAutoFullscreen: _isAutoFullscreen,
+        autoFullscreenAllowed: ref.read(autoFullscreenAllowedProvider),
+      );
+      switch (action) {
+        case AutoFullscreenAction.enter:
+          if (isCurrent) _enterFullscreen(automatic: true);
+        case AutoFullscreenAction.exit:
+          _handleAutoOverlayExit();
+        case AutoFullscreenAction.none:
+          break;
+      }
+    });
   }
 
   Future<void> _handleLockedStudio(StudioSource source) async {
@@ -93,26 +138,31 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
     _exitFullscreen();
     final controller = _controller;
     if (controller == null) return;
+    controller.removeListener(_onControllerChanged);
     _coordinator.deactivate(controller);
     setState(() => _controller = null);
     updateKeepAlive();
     controller.dispose();
   }
 
-  void _enterFullscreen() {
+  void _enterFullscreen({bool automatic = false}) {
     final controller = _controller;
     if (controller == null || _fullscreenEntry != null) return;
 
     final entry = OverlayEntry(
       builder: (context) => _InlineFullscreenOverlay(
         controller: controller,
-        onExit: _handleOverlayExit,
+        onExit: _handleManualOverlayExit,
       ),
     );
     Overlay.of(context, rootOverlay: true).insert(entry);
-    _fullscreenEntry = entry;
+    setState(() {
+      _fullscreenEntry = entry;
+      _isAutoFullscreen = automatic;
+    });
     _fullscreenNotifier.set(true);
     unawaited(setAppFullscreen(true));
+    controller.showControlsAndRestartTimer();
   }
 
   /// [fromDispose] defers the provider update: Riverpod forbids modifying
@@ -121,17 +171,26 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
     final entry = _fullscreenEntry;
     if (entry == null) return;
     _fullscreenEntry = null;
+    _isAutoFullscreen = false;
     entry.remove();
     if (fromDispose) {
       final notifier = _fullscreenNotifier;
       Future(() => notifier.set(false));
     } else {
+      if (mounted) setState(() {});
       _fullscreenNotifier.set(false);
     }
     unawaited(setAppFullscreen(false));
   }
 
-  void _handleOverlayExit() {
+  void _handleManualOverlayExit() {
+    if (!mounted) return;
+    ref.read(autoFullscreenAllowedProvider.notifier).disable();
+    _exitFullscreen();
+    _inlineFocusNode.requestFocus();
+  }
+
+  void _handleAutoOverlayExit() {
     _exitFullscreen();
     if (mounted) _inlineFocusNode.requestFocus();
   }
@@ -140,8 +199,17 @@ class _InlineVideoPlayerCardState extends ConsumerState<InlineVideoPlayerCard>
   Widget build(BuildContext context) {
     super.build(context);
     final controller = _controller;
-    if (controller != null) return _buildPlayer(controller);
-    return _buildCard(context);
+    final child = controller != null
+        ? _buildPlayer(controller)
+        : _buildCard(context);
+    return PopScope(
+      canPop: !_isFullscreen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleManualOverlayExit();
+      },
+      child: child,
+    );
   }
 
   Widget _buildPlayer(VideoPlaybackController controller) {

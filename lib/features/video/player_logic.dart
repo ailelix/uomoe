@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Orientation;
 
 /// Commands triggered by keyboard shortcuts on the lecture video player page.
 enum PlayerCommand {
@@ -72,3 +73,42 @@ bool isFinished({required Duration position, required Duration duration}) {
 
 /// Whether a playback/resolve failure should trigger one fresh URL resolve.
 bool shouldReResolve({required bool alreadyRetried}) => !alreadyRetried;
+
+/// Fullscreen transition requested by [resolveAutoFullscreen].
+enum AutoFullscreenAction {
+  /// Leave the fullscreen state unchanged.
+  none,
+
+  /// Enter fullscreen automatically for landscape playback.
+  enter,
+
+  /// Exit an automatically entered fullscreen session upon returning to portrait.
+  exit,
+}
+
+/// Decides whether a mobile player should automatically enter or exit
+/// fullscreen for the given [orientation], playback, and session state.
+AutoFullscreenAction resolveAutoFullscreen({
+  required bool isMobile,
+  required Orientation orientation,
+  required bool isPlaying,
+  required bool isFullscreen,
+  required bool isAutoFullscreen,
+  required bool autoFullscreenAllowed,
+}) {
+  if (!isMobile) return AutoFullscreenAction.none;
+
+  if (!isFullscreen) {
+    if (orientation == Orientation.landscape &&
+        isPlaying &&
+        autoFullscreenAllowed) {
+      return AutoFullscreenAction.enter;
+    }
+    return AutoFullscreenAction.none;
+  }
+
+  if (orientation == Orientation.portrait && isAutoFullscreen) {
+    return AutoFullscreenAction.exit;
+  }
+  return AutoFullscreenAction.none;
+}
