@@ -1306,4 +1306,85 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoDownloadFailed => '下载失败';
+
+  @override
+  String updateDialogTitle(String version) {
+    return '发现新版本 $version';
+  }
+
+  @override
+  String updateDialogCurrentVersion(String version) {
+    return '当前版本 $version';
+  }
+
+  @override
+  String get updateDialogNoNotes => '该版本暂未填写更新说明。';
+
+  @override
+  String get updateDialogAllReleases => '查看全部更新记录';
+
+  @override
+  String get updateSkipVersion => '此版本不再提醒';
+
+  @override
+  String get updateClose => '关闭';
+
+  @override
+  String get updateInstall => '更新';
+
+  @override
+  String get updateOpenDownloadPage => '前往下载';
+
+  @override
+  String updateDownloading(String received, String total) {
+    return '正在下载 $received / $total';
+  }
+
+  @override
+  String get updateVerifying => '正在校验文件…';
+
+  @override
+  String get updateNeedsPermission => '请在系统设置中允许安装未知应用，完成后返回本应用继续安装。';
+
+  @override
+  String get updateOpenSettings => '去设置';
+
+  @override
+  String get updateInstalling => '正在拉起安装程序…';
+
+  @override
+  String get updateCancel => '取消';
+
+  @override
+  String get updateRetry => '重试';
+
+  @override
+  String get updateFailedNoAsset => '未找到适配当前设备架构的安装包。';
+
+  @override
+  String get updateFailedNetwork => '下载失败，请检查网络连接。';
+
+  @override
+  String get updateFailedChecksum => '安装包校验失败，无法安装。';
+
+  @override
+  String get updateFailedInstall => '无法拉起系统安装界面。';
+
+  @override
+  String get updateUpToDate => '已是最新版本';
+
+  @override
+  String get updateCheckFailed => '检查更新失败';
+
+  @override
+  String get settingsAutoCheckUpdates => '自动检查更新';
+
+  @override
+  String get aboutCheckForUpdates => '检查更新';
+
+  @override
+  String get aboutReleaseNotes => '更新说明';
+
+  @override
+  String get aboutReleaseNotesUnavailable => '无法加载更新说明';
 }

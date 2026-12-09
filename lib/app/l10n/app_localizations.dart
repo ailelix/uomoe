@@ -2528,6 +2528,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download failed'**
   String get videoDownloadFailed;
+
+  /// No description provided for @updateDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New version {version} available'**
+  String updateDialogTitle(String version);
+
+  /// No description provided for @updateDialogCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version {version}'**
+  String updateDialogCurrentVersion(String version);
+
+  /// No description provided for @updateDialogNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No release notes provided for this version.'**
+  String get updateDialogNoNotes;
+
+  /// No description provided for @updateDialogAllReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'View all release notes'**
+  String get updateDialogAllReleases;
+
+  /// No description provided for @updateSkipVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this version'**
+  String get updateSkipVersion;
+
+  /// No description provided for @updateClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get updateClose;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateInstall;
+
+  /// No description provided for @updateOpenDownloadPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to download'**
+  String get updateOpenDownloadPage;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {received} / {total}'**
+  String updateDownloading(String received, String total);
+
+  /// No description provided for @updateVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying checksum…'**
+  String get updateVerifying;
+
+  /// No description provided for @updateNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow installing unknown apps in system settings to continue.'**
+  String get updateNeedsPermission;
+
+  /// No description provided for @updateOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get updateOpenSettings;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting installer…'**
+  String get updateInstalling;
+
+  /// No description provided for @updateCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get updateCancel;
+
+  /// No description provided for @updateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get updateRetry;
+
+  /// No description provided for @updateFailedNoAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'No compatible APK found for this device.'**
+  String get updateFailedNoAsset;
+
+  /// No description provided for @updateFailedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed due to a network error.'**
+  String get updateFailedNetwork;
+
+  /// No description provided for @updateFailedChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the APK checksum.'**
+  String get updateFailedChecksum;
+
+  /// No description provided for @updateFailedInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the system installer.'**
+  String get updateFailedInstall;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You are up to date'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates'**
+  String get updateCheckFailed;
+
+  /// No description provided for @settingsAutoCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get settingsAutoCheckUpdates;
+
+  /// No description provided for @aboutCheckForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get aboutCheckForUpdates;
+
+  /// No description provided for @aboutReleaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get aboutReleaseNotes;
+
+  /// No description provided for @aboutReleaseNotesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load release notes'**
+  String get aboutReleaseNotesUnavailable;
 }
 
 class _AppLocalizationsDelegate

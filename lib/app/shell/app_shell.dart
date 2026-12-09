@@ -11,6 +11,7 @@ import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
+import 'package:uomoe/features/update/update_checker.dart';
 import 'package:uomoe/features/video/video_fullscreen.dart';
 import 'package:uomoe/shared/platform_refresh.dart';
 import 'package:uomoe/shared/state_views.dart';
@@ -33,6 +34,15 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   bool _signingIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(runLaunchUpdateCheck(context, ref));
+    });
+  }
 
   Future<void> _handleSignInAgain() async {
     if (_signingIn) return;

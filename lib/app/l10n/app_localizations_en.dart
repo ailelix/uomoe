@@ -1378,4 +1378,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoDownloadFailed => 'Download failed';
+
+  @override
+  String updateDialogTitle(String version) {
+    return 'New version $version available';
+  }
+
+  @override
+  String updateDialogCurrentVersion(String version) {
+    return 'Current version $version';
+  }
+
+  @override
+  String get updateDialogNoNotes =>
+      'No release notes provided for this version.';
+
+  @override
+  String get updateDialogAllReleases => 'View all release notes';
+
+  @override
+  String get updateSkipVersion => 'Skip this version';
+
+  @override
+  String get updateClose => 'Close';
+
+  @override
+  String get updateInstall => 'Update';
+
+  @override
+  String get updateOpenDownloadPage => 'Go to download';
+
+  @override
+  String updateDownloading(String received, String total) {
+    return 'Downloading $received / $total';
+  }
+
+  @override
+  String get updateVerifying => 'Verifying checksum…';
+
+  @override
+  String get updateNeedsPermission =>
+      'Allow installing unknown apps in system settings to continue.';
+
+  @override
+  String get updateOpenSettings => 'Open settings';
+
+  @override
+  String get updateInstalling => 'Starting installer…';
+
+  @override
+  String get updateCancel => 'Cancel';
+
+  @override
+  String get updateRetry => 'Retry';
+
+  @override
+  String get updateFailedNoAsset => 'No compatible APK found for this device.';
+
+  @override
+  String get updateFailedNetwork => 'Download failed due to a network error.';
+
+  @override
+  String get updateFailedChecksum => 'Could not verify the APK checksum.';
+
+  @override
+  String get updateFailedInstall => 'Could not start the system installer.';
+
+  @override
+  String get updateUpToDate => 'You are up to date';
+
+  @override
+  String get updateCheckFailed => 'Couldn\'t check for updates';
+
+  @override
+  String get settingsAutoCheckUpdates => 'Check for updates automatically';
+
+  @override
+  String get aboutCheckForUpdates => 'Check for updates';
+
+  @override
+  String get aboutReleaseNotes => 'Release notes';
+
+  @override
+  String get aboutReleaseNotesUnavailable => 'Unable to load release notes';
 }

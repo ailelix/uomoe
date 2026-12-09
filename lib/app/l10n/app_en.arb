@@ -667,5 +667,54 @@
   "videoDownload": "Download",
   "videoCancelDownload": "Cancel download",
   "videoDownloaded": "Downloaded",
-  "videoDownloadFailed": "Download failed"
+  "videoDownloadFailed": "Download failed",
+  "updateDialogTitle": "New version {version} available",
+  "@updateDialogTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDialogCurrentVersion": "Current version {version}",
+  "@updateDialogCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDialogNoNotes": "No release notes provided for this version.",
+  "updateDialogAllReleases": "View all release notes",
+  "updateSkipVersion": "Skip this version",
+  "updateClose": "Close",
+  "updateInstall": "Update",
+  "updateOpenDownloadPage": "Go to download",
+  "updateDownloading": "Downloading {received} / {total}",
+  "@updateDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "updateVerifying": "Verifying checksum…",
+  "updateNeedsPermission": "Allow installing unknown apps in system settings to continue.",
+  "updateOpenSettings": "Open settings",
+  "updateInstalling": "Starting installer…",
+  "updateCancel": "Cancel",
+  "updateRetry": "Retry",
+  "updateFailedNoAsset": "No compatible APK found for this device.",
+  "updateFailedNetwork": "Download failed due to a network error.",
+  "updateFailedChecksum": "Could not verify the APK checksum.",
+  "updateFailedInstall": "Could not start the system installer.",
+  "updateUpToDate": "You are up to date",
+  "updateCheckFailed": "Couldn't check for updates",
+  "settingsAutoCheckUpdates": "Check for updates automatically",
+  "aboutCheckForUpdates": "Check for updates",
+  "aboutReleaseNotes": "Release notes",
+  "aboutReleaseNotesUnavailable": "Unable to load release notes"
 }
