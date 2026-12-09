@@ -31,6 +31,9 @@ class AppSettingsState {
     required this.reduceMotion,
     required this.enabledFeatures,
     required this.showCompletedTodos,
+    required this.updateAutoCheck,
+    required this.updateSkippedVersion,
+    required this.updateDismissedDate,
   });
 
   factory AppSettingsState.fromSettings(AppSettings settings) {
@@ -49,6 +52,9 @@ class AppSettingsState {
       reduceMotion: settings.reduceMotion,
       enabledFeatures: settings.enabledFeatures,
       showCompletedTodos: settings.showCompletedTodos,
+      updateAutoCheck: settings.updateAutoCheck,
+      updateSkippedVersion: settings.updateSkippedVersion,
+      updateDismissedDate: settings.updateDismissedDate,
     );
   }
 
@@ -66,6 +72,9 @@ class AppSettingsState {
   final bool reduceMotion;
   final List<String> enabledFeatures;
   final bool showCompletedTodos;
+  final bool updateAutoCheck;
+  final String? updateSkippedVersion;
+  final String? updateDismissedDate;
 
   AppSettingsState copyWith({
     int? Function()? acceptedDisclaimerVersion,
@@ -82,6 +91,9 @@ class AppSettingsState {
     bool? reduceMotion,
     List<String>? enabledFeatures,
     bool? showCompletedTodos,
+    bool? updateAutoCheck,
+    String? Function()? updateSkippedVersion,
+    String? Function()? updateDismissedDate,
   }) {
     return AppSettingsState(
       acceptedDisclaimerVersion: acceptedDisclaimerVersion != null
@@ -100,6 +112,13 @@ class AppSettingsState {
       reduceMotion: reduceMotion ?? this.reduceMotion,
       enabledFeatures: enabledFeatures ?? this.enabledFeatures,
       showCompletedTodos: showCompletedTodos ?? this.showCompletedTodos,
+      updateAutoCheck: updateAutoCheck ?? this.updateAutoCheck,
+      updateSkippedVersion: updateSkippedVersion != null
+          ? updateSkippedVersion()
+          : this.updateSkippedVersion,
+      updateDismissedDate: updateDismissedDate != null
+          ? updateDismissedDate()
+          : this.updateDismissedDate,
     );
   }
 
@@ -120,7 +139,10 @@ class AppSettingsState {
           seedColor == other.seedColor &&
           reduceMotion == other.reduceMotion &&
           listEquals(enabledFeatures, other.enabledFeatures) &&
-          showCompletedTodos == other.showCompletedTodos;
+          showCompletedTodos == other.showCompletedTodos &&
+          updateAutoCheck == other.updateAutoCheck &&
+          updateSkippedVersion == other.updateSkippedVersion &&
+          updateDismissedDate == other.updateDismissedDate;
 
   @override
   int get hashCode => Object.hash(
@@ -138,6 +160,9 @@ class AppSettingsState {
     reduceMotion,
     Object.hashAll(enabledFeatures),
     showCompletedTodos,
+    updateAutoCheck,
+    updateSkippedVersion,
+    updateDismissedDate,
   );
 }
 
@@ -227,6 +252,21 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   Future<void> setShowCompletedTodos(bool value) async {
     await _settings.setShowCompletedTodos(value);
     state = state.copyWith(showCompletedTodos: value);
+  }
+
+  Future<void> setUpdateAutoCheck(bool value) async {
+    await _settings.setUpdateAutoCheck(value);
+    state = state.copyWith(updateAutoCheck: value);
+  }
+
+  Future<void> setUpdateSkippedVersion(String? version) async {
+    await _settings.setUpdateSkippedVersion(version);
+    state = state.copyWith(updateSkippedVersion: () => version);
+  }
+
+  Future<void> setUpdateDismissedDate(String? date) async {
+    await _settings.setUpdateDismissedDate(date);
+    state = state.copyWith(updateDismissedDate: () => date);
   }
 }
 

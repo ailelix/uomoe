@@ -124,6 +124,9 @@ class AppSettings {
   static const String keyAppearanceReduceMotion = 'appearance.reduceMotion';
   static const String keyFeaturesEnabled = 'features.enabled';
   static const String keyTodoShowCompleted = 'todo.showCompleted';
+  static const String keyUpdateAutoCheck = 'update.autoCheck';
+  static const String keyUpdateSkippedVersion = 'update.skippedVersion';
+  static const String keyUpdateDismissedDate = 'update.dismissedDate';
 
   final SharedPreferences _prefs;
 
@@ -268,6 +271,31 @@ class AppSettings {
 
   Future<void> setShowCompletedTodos(bool value) async {
     await _prefs.setBool(keyTodoShowCompleted, value);
+  }
+
+  bool get updateAutoCheck => _prefs.getBool(keyUpdateAutoCheck) ?? true;
+
+  Future<void> setUpdateAutoCheck(bool value) async {
+    await _prefs.setBool(keyUpdateAutoCheck, value);
+  }
+
+  String? get updateSkippedVersion =>
+      _prefs.getString(keyUpdateSkippedVersion);
+
+  Future<void> setUpdateSkippedVersion(String? version) =>
+      _setNullableString(keyUpdateSkippedVersion, version);
+
+  String? get updateDismissedDate => _prefs.getString(keyUpdateDismissedDate);
+
+  Future<void> setUpdateDismissedDate(String? date) =>
+      _setNullableString(keyUpdateDismissedDate, date);
+
+  Future<void> _setNullableString(String key, String? value) async {
+    if (value == null) {
+      await _prefs.remove(key);
+    } else {
+      await _prefs.setString(key, value);
+    }
   }
 
   static T _enumByName<T extends Enum>(

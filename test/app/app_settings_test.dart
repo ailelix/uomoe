@@ -23,6 +23,9 @@ void main() {
       expect(settings.reduceMotion, isFalse);
       expect(settings.enabledFeatures, isEmpty);
       expect(settings.showCompletedTodos, isFalse);
+      expect(settings.updateAutoCheck, isTrue);
+      expect(settings.updateSkippedVersion, isNull);
+      expect(settings.updateDismissedDate, isNull);
     });
 
     test('round-trips every settings key', () async {
@@ -47,6 +50,9 @@ void main() {
       await settings.setReduceMotion(true);
       await settings.setEnabledFeatures(const ['resource_booker']);
       await settings.setShowCompletedTodos(true);
+      await settings.setUpdateAutoCheck(false);
+      await settings.setUpdateSkippedVersion('1.2.0');
+      await settings.setUpdateDismissedDate('2026-12-09');
 
       // Re-read via a fresh AppSettings instance over the same prefs.
       final reloaded = AppSettings(prefs);
@@ -67,6 +73,9 @@ void main() {
       expect(reloaded.reduceMotion, isTrue);
       expect(reloaded.enabledFeatures, const ['resource_booker']);
       expect(reloaded.showCompletedTodos, isTrue);
+      expect(reloaded.updateAutoCheck, isFalse);
+      expect(reloaded.updateSkippedVersion, '1.2.0');
+      expect(reloaded.updateDismissedDate, '2026-12-09');
 
       // Verify exact spec §8 SharedPreferences key names.
       expect(prefs.getInt('disclaimer.acceptedVersion'), 1);
@@ -83,6 +92,9 @@ void main() {
       expect(prefs.getBool('appearance.reduceMotion'), isTrue);
       expect(prefs.getStringList('features.enabled'), const ['resource_booker']);
       expect(prefs.getBool('todo.showCompleted'), isTrue);
+      expect(prefs.getBool('update.autoCheck'), isFalse);
+      expect(prefs.getString('update.skippedVersion'), '1.2.0');
+      expect(prefs.getString('update.dismissedDate'), '2026-12-09');
     });
 
     test('falls back safely on invalid stored enum or overrides JSON', () async {
@@ -116,6 +128,23 @@ void main() {
 
       await settings.setAcceptedDisclaimerVersion(null);
       expect(settings.acceptedDisclaimerVersion, isNull);
+    });
+
+    test('setting update strings to null removes them', () async {
+      SharedPreferences.setMockInitialValues({
+        'update.skippedVersion': '1.2.0',
+        'update.dismissedDate': '2026-12-09',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final settings = AppSettings(prefs);
+
+      await settings.setUpdateSkippedVersion(null);
+      await settings.setUpdateDismissedDate(null);
+
+      expect(settings.updateSkippedVersion, isNull);
+      expect(settings.updateDismissedDate, isNull);
+      expect(prefs.containsKey('update.skippedVersion'), isFalse);
+      expect(prefs.containsKey('update.dismissedDate'), isFalse);
     });
   });
 }
