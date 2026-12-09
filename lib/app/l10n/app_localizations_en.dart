@@ -1427,6 +1427,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateInstalling => 'Starting installer…';
 
   @override
+  String get updateInstallerLaunched =>
+      'System installer opened. If you cancelled it, you can open it again.';
+
+  @override
+  String get updateReinstall => 'Install again';
+
+  @override
   String get updateCancel => 'Cancel';
 
   @override

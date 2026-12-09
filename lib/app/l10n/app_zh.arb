@@ -462,6 +462,8 @@
   "updateNeedsPermission": "请在系统设置中允许安装未知应用，完成后返回本应用继续安装。",
   "updateOpenSettings": "去设置",
   "updateInstalling": "正在拉起安装程序…",
+  "updateInstallerLaunched": "已打开系统安装界面。如果取消了安装，可以重新打开。",
+  "updateReinstall": "重新安装",
   "updateCancel": "取消",
   "updateRetry": "重试",
   "updateFailedNoAsset": "未找到适配当前设备架构的安装包。",

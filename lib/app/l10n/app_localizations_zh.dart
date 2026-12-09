@@ -1353,6 +1353,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateInstalling => '正在拉起安装程序…';
 
   @override
+  String get updateInstallerLaunched => '已打开系统安装界面。如果取消了安装，可以重新打开。';
+
+  @override
+  String get updateReinstall => '重新安装';
+
+  @override
   String get updateCancel => '取消';
 
   @override

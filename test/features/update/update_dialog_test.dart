@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +19,11 @@ import 'package:uomoe/features/update/apk_update_controller.dart';
 import 'package:uomoe/features/update/update_dialog.dart';
 import 'package:uomoe/features/update/update_providers.dart';
 
+import '../../support/fake_http_adapter.dart';
+
 class _FakeApkInstaller implements ApkInstaller {
+  int installCount = 0;
+
   @override
   Future<List<String>> supportedAbis() async => const ['arm64-v8a'];
 
@@ -28,7 +34,9 @@ class _FakeApkInstaller implements ApkInstaller {
   Future<void> openInstallSettings() async {}
 
   @override
-  Future<void> install(String path) async {}
+  Future<void> install(String path) async {
+    installCount++;
+  }
 }
 
 class _HangingDownloadAdapter implements HttpClientAdapter {
@@ -242,6 +250,86 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.text('更新'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'installerLaunched state offers reinstall and close to dismiss dialog',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      final tempDir = Directory.systemTemp.createTempSync('uomoe_launched_');
+      addTearDown(() {
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      });
+
+      final apkBytes = utf8.encode('fake-apk-bytes');
+      final apkSha = sha256.convert(apkBytes).toString();
+      final adapter = FakeHttpAdapter()
+        ..enqueue(FakeResponse.bytes(200, apkBytes));
+      final downloadDio = Dio()..httpClientAdapter = adapter;
+      final fakeInstaller = _FakeApkInstaller();
+      final release = _sampleRelease(
+        assets: [
+          ReleaseAsset(
+            name: 'uomoe-1.2.0-android-arm64-v8a.apk',
+            downloadUrl: Uri.parse(
+              'https://example.com/uomoe-1.2.0-android-arm64-v8a.apk',
+            ),
+            size: apkBytes.length,
+            sha256: apkSha,
+          ),
+        ],
+      );
+
+      final container = await _pumpDialog(
+        tester,
+        release: release,
+        extraOverrides: [
+          apkInstallerProvider.overrideWithValue(fakeInstaller),
+          updateDownloadDioProvider.overrideWithValue(downloadDio),
+          updateUpdatesDirProvider.overrideWithValue(
+            () async => Directory('${tempDir.path}/updates'),
+          ),
+        ],
+      );
+
+      await tester.tap(find.text('更新'));
+      for (var i = 0; i < 20 && fakeInstaller.installCount == 0; i++) {
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        });
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await tester.pumpAndSettle();
+
+      expect(fakeInstaller.installCount, 1);
+      expect(
+        container.read(apkUpdateControllerProvider).value,
+        isA<ApkUpdateInstallerLaunched>(),
+      );
+      expect(
+        find.text('已打开系统安装界面。如果取消了安装，可以重新打开。'),
+        findsOneWidget,
+      );
+      expect(find.text('重新安装'), findsOneWidget);
+      expect(find.text('关闭'), findsOneWidget);
+
+      await tester.tap(find.text('重新安装'));
+      await tester.pumpAndSettle();
+      expect(fakeInstaller.installCount, 2);
+
+      await tester.tap(find.text('关闭'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        container.read(appSettingsProvider).updateDismissedDate,
+        localDateKey(DateTime.now()),
+      );
     },
   );
 }

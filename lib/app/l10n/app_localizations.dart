@@ -2607,6 +2607,18 @@ abstract class AppLocalizations {
   /// **'Starting installer…'**
   String get updateInstalling;
 
+  /// No description provided for @updateInstallerLaunched.
+  ///
+  /// In en, this message translates to:
+  /// **'System installer opened. If you cancelled it, you can open it again.'**
+  String get updateInstallerLaunched;
+
+  /// No description provided for @updateReinstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install again'**
+  String get updateReinstall;
+
   /// No description provided for @updateCancel.
   ///
   /// In en, this message translates to:

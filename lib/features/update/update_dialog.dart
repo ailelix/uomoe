@@ -215,6 +215,11 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
             Text(l10n.updateInstalling, style: theme.textTheme.bodyMedium),
           ],
         );
+      case ApkUpdateInstallerLaunched():
+        return Text(
+          l10n.updateInstallerLaunched,
+          style: theme.textTheme.bodyMedium,
+        );
       case ApkUpdateFailed(:final reason):
         return Text(
           _failureMessage(l10n, reason),
@@ -271,6 +276,18 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
       case ApkUpdateVerifying():
       case ApkUpdateInstalling():
         return const [];
+      case ApkUpdateInstallerLaunched():
+        return [
+          TextButton(
+            onPressed: () =>
+                Navigator.of(context).pop(_UpdateDialogDismissAction.dismiss),
+            child: Text(l10n.updateClose),
+          ),
+          FilledButton(
+            onPressed: () => unawaited(_ensureController().reinstall()),
+            child: Text(l10n.updateReinstall),
+          ),
+        ];
       case ApkUpdateNeedsPermission():
         return [
           TextButton(

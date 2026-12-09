@@ -46,6 +46,10 @@ final class ApkUpdateInstalling extends ApkUpdateState {
   const ApkUpdateInstalling();
 }
 
+final class ApkUpdateInstallerLaunched extends ApkUpdateState {
+  const ApkUpdateInstallerLaunched();
+}
+
 final class ApkUpdateFailed extends ApkUpdateState {
   const ApkUpdateFailed(this.reason);
 
@@ -246,6 +250,30 @@ class ApkUpdateController extends ValueNotifier<ApkUpdateState> {
     await _performInstall(path, runId);
   }
 
+  /// Relaunches the system package installer for the already-verified APK.
+  Future<void> reinstall() async {
+    final path = _verifiedApkPath;
+    if (path == null || !File(path).existsSync()) {
+      value = const ApkUpdateFailed(ApkUpdateFailure.installFailed);
+      return;
+    }
+    final runId = _runId;
+    final bool allowed;
+    try {
+      allowed = await _installer.canInstall();
+    } catch (_) {
+      if (_isStale(runId)) return;
+      value = const ApkUpdateFailed(ApkUpdateFailure.installFailed);
+      return;
+    }
+    if (_isStale(runId)) return;
+    if (!allowed) {
+      value = const ApkUpdateNeedsPermission();
+      return;
+    }
+    await _performInstall(path, runId);
+  }
+
   Future<String?> _resolveExpectedSha256(
     ReleaseInfo release,
     ReleaseAsset asset,
@@ -291,6 +319,8 @@ class ApkUpdateController extends ValueNotifier<ApkUpdateState> {
     value = const ApkUpdateInstalling();
     try {
       await _installer.install(path);
+      if (_isStale(runId)) return;
+      value = const ApkUpdateInstallerLaunched();
     } catch (_) {
       if (_isStale(runId)) return;
       value = const ApkUpdateFailed(ApkUpdateFailure.installFailed);

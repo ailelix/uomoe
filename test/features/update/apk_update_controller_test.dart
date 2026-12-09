@@ -133,7 +133,8 @@ void main() {
 
     expect(states.any((s) => s is ApkUpdateDownloading), isTrue);
     expect(states.any((s) => s is ApkUpdateVerifying), isTrue);
-    expect(states.last, isA<ApkUpdateInstalling>());
+    expect(states.any((s) => s is ApkUpdateInstalling), isTrue);
+    expect(states.last, isA<ApkUpdateInstallerLaunched>());
     expect(installer.installedPaths, hasLength(1));
     expect(
       installer.installedPaths.single,
@@ -166,7 +167,7 @@ void main() {
 
     await controller.start(release);
 
-    expect(controller.value, isA<ApkUpdateInstalling>());
+    expect(controller.value, isA<ApkUpdateInstallerLaunched>());
     expect(installer.installedPaths, hasLength(1));
   });
 
@@ -267,7 +268,7 @@ void main() {
     installer.allowInstall = true;
     await controller.onResumed();
 
-    expect(controller.value, isA<ApkUpdateInstalling>());
+    expect(controller.value, isA<ApkUpdateInstallerLaunched>());
     expect(installer.installedPaths, hasLength(1));
   });
 
@@ -311,9 +312,52 @@ void main() {
     adapter.enqueue(FakeResponse.bytes(200, apkBytes));
     await controller.start(makeRelease());
 
-    expect(controller.value, isA<ApkUpdateInstalling>());
+    expect(controller.value, isA<ApkUpdateInstallerLaunched>());
     final files = Directory('${tempDir.path}/updates').listSync();
     expect(files, hasLength(1));
     expect(installer.installedPaths, hasLength(1));
+  });
+
+  test('install success moves to installerLaunched', () async {
+    adapter.enqueue(FakeResponse.bytes(200, apkBytes));
+
+    await controller.start(makeRelease());
+
+    expect(controller.value, isA<ApkUpdateInstallerLaunched>());
+  });
+
+  test('reinstall relaunches installer without redownloading', () async {
+    adapter.enqueue(FakeResponse.bytes(200, apkBytes));
+
+    await controller.start(makeRelease());
+    expect(controller.value, isA<ApkUpdateInstallerLaunched>());
+    expect(adapter.requests, hasLength(1));
+    expect(installer.installedPaths, hasLength(1));
+
+    await controller.reinstall();
+
+    expect(controller.value, isA<ApkUpdateInstallerLaunched>());
+    expect(adapter.requests, hasLength(1));
+    expect(installer.installedPaths, hasLength(2));
+    expect(installer.installedPaths[1], installer.installedPaths[0]);
+  });
+
+  test('reinstall fails when verified apk file is missing', () async {
+    adapter.enqueue(FakeResponse.bytes(200, apkBytes));
+
+    await controller.start(makeRelease());
+    expect(controller.value, isA<ApkUpdateInstallerLaunched>());
+
+    File(installer.installedPaths.single).deleteSync();
+    await controller.reinstall();
+
+    expect(
+      controller.value,
+      isA<ApkUpdateFailed>().having(
+        (f) => f.reason,
+        'reason',
+        ApkUpdateFailure.installFailed,
+      ),
+    );
   });
 }

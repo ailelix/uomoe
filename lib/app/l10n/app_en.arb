@@ -705,6 +705,8 @@
   "updateNeedsPermission": "Allow installing unknown apps in system settings to continue.",
   "updateOpenSettings": "Open settings",
   "updateInstalling": "Starting installer…",
+  "updateInstallerLaunched": "System installer opened. If you cancelled it, you can open it again.",
+  "updateReinstall": "Install again",
   "updateCancel": "Cancel",
   "updateRetry": "Retry",
   "updateFailedNoAsset": "No compatible APK found for this device.",
