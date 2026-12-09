@@ -34,32 +34,42 @@ final currentReleaseNotesProvider = FutureProvider<ReleaseInfo?>((ref) {
       .fetchByTag('v$currentAppSemver');
 });
 
-/// Provides the Android in-app APK update controller for an open update dialog.
-final apkUpdateControllerProvider = Provider.autoDispose<ApkUpdateController>((
-  ref,
-) {
+/// Provides the [Dio] instance used for downloading APK update payloads.
+final updateDownloadDioProvider = Provider.autoDispose<Dio>((ref) {
   final dio = Dio(
     BaseOptions(
       connectTimeout: const Duration(seconds: 15),
       headers: const {'User-Agent': 'uomoe/$appVersion'},
     ),
   );
+  ref.onDispose(() => dio.close(force: true));
+  return dio;
+});
+
+/// Resolves the directory where APK updates are staged.
+final updateUpdatesDirProvider = Provider<Future<Directory> Function()>((ref) {
+  return () async {
+    final cacheDir = await getApplicationCacheDirectory();
+    final sep = cacheDir.path.endsWith(Platform.pathSeparator)
+        ? ''
+        : Platform.pathSeparator;
+    return Directory('${cacheDir.path}${sep}updates');
+  };
+});
+
+/// Provides the Android in-app APK update controller for an open update dialog.
+final apkUpdateControllerProvider = Provider.autoDispose<ApkUpdateController>((
+  ref,
+) {
   final controller = ApkUpdateController(
-    dio: dio,
+    dio: ref.watch(updateDownloadDioProvider),
     client: ref.watch(githubReleaseClientProvider),
     installer: ref.watch(apkInstallerProvider),
-    updatesDir: () async {
-      final cacheDir = await getApplicationCacheDirectory();
-      final sep = cacheDir.path.endsWith(Platform.pathSeparator)
-          ? ''
-          : Platform.pathSeparator;
-      return Directory('${cacheDir.path}${sep}updates');
-    },
+    updatesDir: ref.watch(updateUpdatesDirProvider),
   );
   ref.onDispose(() {
     controller.cancel();
     controller.dispose();
-    dio.close(force: true);
   });
   return controller;
 });

@@ -51,6 +51,7 @@ class _UpdateDialog extends ConsumerStatefulWidget {
 class _UpdateDialogState extends ConsumerState<_UpdateDialog>
     with WidgetsBindingObserver {
   ApkUpdateController? _controller;
+  ProviderSubscription<ApkUpdateController>? _controllerSub;
   ApkUpdateState _state = const ApkUpdateIdle();
 
   @override
@@ -62,6 +63,8 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
   @override
   void dispose() {
     _controller?.removeListener(_onControllerChanged);
+    _controllerSub?.close();
+    _controllerSub = null;
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -78,7 +81,9 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
   ApkUpdateController _ensureController() {
     final existing = _controller;
     if (existing != null) return existing;
-    final created = ref.read(apkUpdateControllerProvider);
+    final sub = ref.listenManual(apkUpdateControllerProvider, (_, _) {});
+    _controllerSub = sub;
+    final created = sub.read();
     created.addListener(_onControllerChanged);
     _controller = created;
     _state = created.value;
