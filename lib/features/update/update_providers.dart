@@ -1,10 +1,15 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../app/app_info.dart';
 import '../../core/update/app_semver.dart';
 import '../../core/update/github_release_client.dart';
 import '../../core/update/release_info.dart';
+import 'apk_installer.dart';
+import 'apk_update_controller.dart';
 
 /// Semantic version of the currently running app build.
 final AppSemver currentAppSemver = AppSemver.tryParse(appVersion)!;
@@ -27,4 +32,34 @@ final currentReleaseNotesProvider = FutureProvider<ReleaseInfo?>((ref) {
   return ref
       .watch(githubReleaseClientProvider)
       .fetchByTag('v$currentAppSemver');
+});
+
+/// Provides the Android in-app APK update controller for an open update dialog.
+final apkUpdateControllerProvider = Provider.autoDispose<ApkUpdateController>((
+  ref,
+) {
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      headers: const {'User-Agent': 'uomoe/$appVersion'},
+    ),
+  );
+  final controller = ApkUpdateController(
+    dio: dio,
+    client: ref.watch(githubReleaseClientProvider),
+    installer: ref.watch(apkInstallerProvider),
+    updatesDir: () async {
+      final cacheDir = await getApplicationCacheDirectory();
+      final sep = cacheDir.path.endsWith(Platform.pathSeparator)
+          ? ''
+          : Platform.pathSeparator;
+      return Directory('${cacheDir.path}${sep}updates');
+    },
+  );
+  ref.onDispose(() {
+    controller.cancel();
+    controller.dispose();
+    dio.close(force: true);
+  });
+  return controller;
 });
