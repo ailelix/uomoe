@@ -2,10 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
-import 'package:html/dom.dart' as dom;
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/app_info.dart';
 import '../../app/l10n/app_localizations.dart';
@@ -13,6 +10,7 @@ import '../../app/settings/settings_providers.dart';
 import '../../core/update/release_info.dart';
 import '../../core/update/update_policy.dart';
 import 'apk_update_controller.dart';
+import 'release_notes_html.dart';
 import 'update_providers.dart';
 
 enum _UpdateDialogDismissAction { skip, dismiss, openedDownload }
@@ -93,30 +91,6 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
     setState(() => _state = controller.value);
   }
 
-  Future<void> _openExternalUri(Uri uri) async {
-    if (uri.scheme != 'http' && uri.scheme != 'https') return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      // Best-effort external browser launch.
-    }
-  }
-
-  Future<bool> _openExternalUrlString(String rawUrl) async {
-    final uri = Uri.tryParse(rawUrl);
-    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
-      return false;
-    }
-    await _openExternalUri(uri);
-    return true;
-  }
-
-  Map<String, String>? _linkStyle(dom.Element element, Color primary) {
-    if (element.localName != 'a') return null;
-    final hex = primary.toARGB32().toRadixString(16).padLeft(8, '0');
-    return {'color': '#${hex.substring(2)}', 'text-decoration': 'underline'};
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -174,15 +148,7 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (hasNotes)
-                  SelectionArea(
-                    child: HtmlWidget(
-                      widget.release.bodyHtml,
-                      textStyle: theme.textTheme.bodyMedium,
-                      customStylesBuilder: (element) =>
-                          _linkStyle(element, theme.colorScheme.primary),
-                      onTapUrl: _openExternalUrlString,
-                    ),
-                  )
+                  ReleaseNotesHtml(html: widget.release.bodyHtml)
                 else
                   Text(
                     l10n.updateDialogNoNotes,
@@ -192,7 +158,8 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
                   ),
                 const SizedBox(height: 12),
                 TextButton.icon(
-                  onPressed: () => unawaited(_openExternalUri(allReleasesUri)),
+                  onPressed: () =>
+                      unawaited(openExternalHttpUrl(allReleasesUri)),
                   icon: const Icon(Icons.open_in_new, size: 16),
                   label: Text(l10n.updateDialogAllReleases),
                   style: TextButton.styleFrom(
@@ -278,7 +245,7 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
                 final controller = _ensureController();
                 unawaited(controller.start(widget.release));
               } else {
-                unawaited(_openExternalUri(widget.release.htmlUrl));
+                unawaited(openExternalHttpUrl(widget.release.htmlUrl));
                 Navigator.of(
                   context,
                 ).pop(_UpdateDialogDismissAction.openedDownload);
@@ -319,7 +286,8 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
             child: Text(l10n.updateClose),
           ),
           TextButton(
-            onPressed: () => unawaited(_openExternalUri(widget.release.htmlUrl)),
+            onPressed: () =>
+                unawaited(openExternalHttpUrl(widget.release.htmlUrl)),
             child: Text(l10n.updateOpenDownloadPage),
           ),
           FilledButton(

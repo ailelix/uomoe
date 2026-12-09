@@ -479,6 +479,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ),
                     ),
                   ),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.system_update_outlined),
+                    title: Text(l10n.settingsAutoCheckUpdates),
+                    value: settings.updateAutoCheck,
+                    onChanged: (value) => ref
+                        .read(appSettingsProvider.notifier)
+                        .setUpdateAutoCheck(value),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.info_outline),
                     title: Text(l10n.settingsVersion),
