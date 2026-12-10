@@ -15,6 +15,10 @@ class FakeLocalNotifier implements LocalNotifier {
   int initCount = 0;
   bool permissionResult = true;
   String? launch;
+
+  /// Reminder ids whose scheduling throws, like a platform error.
+  final Set<int> failScheduleIds = {};
+  bool failShow = false;
   final StreamController<String> tapController =
       StreamController<String>.broadcast();
 
@@ -30,6 +34,7 @@ class FakeLocalNotifier implements LocalNotifier {
     NotificationText text,
     AppLocalizations l10n,
   ) async {
+    if (failShow) throw StateError('show failed');
     shown.add(n);
     shownTexts.add(text);
   }
@@ -39,7 +44,10 @@ class FakeLocalNotifier implements LocalNotifier {
     DueReminder r,
     NotificationText text,
     AppLocalizations l10n,
-  ) async => scheduled.add(r);
+  ) async {
+    if (failScheduleIds.contains(r.id)) throw ArgumentError('past date');
+    scheduled.add(r);
+  }
 
   @override
   Future<void> cancel(Iterable<int> ids) async => cancelled.addAll(ids);

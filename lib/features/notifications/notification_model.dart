@@ -88,7 +88,7 @@ class NotificationState {
     required this.baselined,
     required this.conversationSeenAt,
     required this.announcedAt,
-    required this.scheduledDueIds,
+    required this.scheduledDue,
     required this.expiredNotified,
   });
 
@@ -96,7 +96,7 @@ class NotificationState {
     : baselined = false,
       conversationSeenAt = const {},
       announcedAt = const {},
-      scheduledDueIds = const [],
+      scheduledDue = const {},
       expiredNotified = false;
 
   /// Whether the first sync for this account has recorded existing messages.
@@ -108,8 +108,9 @@ class NotificationState {
   /// Announcement id → when it was posted (for pruning).
   final Map<int, DateTime> announcedAt;
 
-  /// Due reminder ids currently scheduled with the OS.
-  final List<int> scheduledDueIds;
+  /// Due reminders handed to the OS: id → when it fires. Ones whose time
+  /// has passed may be showing in the notification shade.
+  final Map<int, DateTime> scheduledDue;
 
   /// Whether the "sign-in expired" notification was already shown.
   final bool expiredNotified;
@@ -118,14 +119,14 @@ class NotificationState {
     bool? baselined,
     Map<int, DateTime>? conversationSeenAt,
     Map<int, DateTime>? announcedAt,
-    List<int>? scheduledDueIds,
+    Map<int, DateTime>? scheduledDue,
     bool? expiredNotified,
   }) {
     return NotificationState(
       baselined: baselined ?? this.baselined,
       conversationSeenAt: conversationSeenAt ?? this.conversationSeenAt,
       announcedAt: announcedAt ?? this.announcedAt,
-      scheduledDueIds: scheduledDueIds ?? this.scheduledDueIds,
+      scheduledDue: scheduledDue ?? this.scheduledDue,
       expiredNotified: expiredNotified ?? this.expiredNotified,
     );
   }
@@ -134,7 +135,7 @@ class NotificationState {
     'baselined': baselined,
     'conversationSeenAt': _encodeTimes(conversationSeenAt),
     'announcedAt': _encodeTimes(announcedAt),
-    'scheduledDueIds': scheduledDueIds,
+    'scheduledDue': _encodeTimes(scheduledDue),
     'expiredNotified': expiredNotified,
   };
 
@@ -143,10 +144,7 @@ class NotificationState {
       baselined: json['baselined'] == true,
       conversationSeenAt: _decodeTimes(json['conversationSeenAt']),
       announcedAt: _decodeTimes(json['announcedAt']),
-      scheduledDueIds: [
-        for (final id in (json['scheduledDueIds'] as List?) ?? const [])
-          if (id is num) id.toInt(),
-      ],
+      scheduledDue: _decodeTimes(json['scheduledDue']),
       expiredNotified: json['expiredNotified'] == true,
     );
   }
@@ -174,7 +172,7 @@ class NotificationState {
           baselined == other.baselined &&
           mapEquals(conversationSeenAt, other.conversationSeenAt) &&
           mapEquals(announcedAt, other.announcedAt) &&
-          listEquals(scheduledDueIds, other.scheduledDueIds) &&
+          mapEquals(scheduledDue, other.scheduledDue) &&
           expiredNotified == other.expiredNotified;
 
   @override
@@ -184,7 +182,7 @@ class NotificationState {
       conversationSeenAt.entries.map((e) => (e.key, e.value)),
     ),
     Object.hashAllUnordered(announcedAt.entries.map((e) => (e.key, e.value))),
-    Object.hashAll(scheduledDueIds),
+    Object.hashAllUnordered(scheduledDue.entries.map((e) => (e.key, e.value))),
     expiredNotified,
   );
 }

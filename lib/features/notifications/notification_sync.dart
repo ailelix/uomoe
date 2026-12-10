@@ -151,7 +151,7 @@ SyncResult computeSync({
       baselined: true,
       conversationSeenAt: seenAt,
       announcedAt: announcedAt,
-      scheduledDueIds: [for (final r in reminders) r.id],
+      scheduledDue: {for (final r in reminders) r.id: r.fireAt},
       expiredNotified: false,
     ),
   );

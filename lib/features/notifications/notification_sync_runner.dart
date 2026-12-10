@@ -61,6 +61,14 @@ class NotificationSyncRunner implements SyncRunner {
 
   @override
   Future<void> run() async {
+    try {
+      await _run();
+    } catch (_) {
+      // Retried on the next run; never surfaces as an unhandled error.
+    }
+  }
+
+  Future<void> _run() async {
     // Another isolate (background task or UI) may have written since this
     // instance's cache was filled.
     await _prefs.reload();
@@ -71,41 +79,68 @@ class NotificationSyncRunner implements SyncRunner {
     final session = _sessionState();
     if (uid == null || session == SessionState.signedOut) return;
 
-    final previous = _load(uid);
     final l10n = notificationL10n(settings.locale, _systemLocale());
     if (session == SessionState.needsInteractiveLogin) {
-      await _notifyExpired(uid, previous, l10n);
+      await _notifyExpired(uid, _load(uid), l10n);
       return;
     }
 
-    final now = _clock();
     final SyncInput input;
     try {
-      input = await _fetch(settings, now);
+      input = await _fetch(settings, _clock());
     } on NeedsLoginException {
-      await _notifyExpired(uid, previous, l10n);
+      // A sign-out mid-fetch also clears the token; that is not an expiry.
+      if (await _stillCurrent(uid)) {
+        await _notifyExpired(uid, _load(uid), l10n);
+      }
       return;
     } catch (_) {
       return;
     }
 
+    // The switch, account or other isolate's state may have changed while
+    // fetching; re-read everything before any side effect.
+    if (!await _stillCurrent(uid)) return;
+    final fresh = AppSettings(_prefs);
+    final previous = _load(uid);
+    final now = _clock();
     final result = computeSync(
       previous: previous,
       input: input,
       prefs: NotificationPrefs(
-        notifyDue: settings.notifyDue,
-        notifyInbox: settings.notifyInbox,
-        notifyAnnouncements: settings.notifyAnnouncements,
-        dueLeads: settings.dueLeads,
+        notifyDue: fresh.notifyDue,
+        notifyInbox: fresh.notifyInbox,
+        notifyAnnouncements: fresh.notifyAnnouncements,
+        dueLeads: fresh.dueLeads,
       ),
       now: now,
     );
 
     for (final n in result.toShow) {
-      await _notifier.show(n, notificationText(l10n, n.kind, n.content), l10n);
+      try {
+        await _notifier.show(
+          n,
+          notificationText(l10n, n.kind, n.content),
+          l10n,
+        );
+      } catch (_) {
+        // One failed notification must not lose the rest of the sync.
+      }
     }
-    await _replaceReminders(previous.scheduledDueIds, result.reminders, l10n);
-    await _save(uid, result.next);
+    final scheduled = await _replaceReminders(
+      previous.scheduledDue,
+      result.reminders,
+      l10n,
+      now,
+    );
+    await _save(uid, result.next.copyWith(scheduledDue: scheduled));
+  }
+
+  Future<bool> _stillCurrent(int uid) async {
+    await _prefs.reload();
+    return AppSettings(_prefs).notificationsEnabled &&
+        _userId() == uid &&
+        _sessionState() != SessionState.signedOut;
   }
 
   Future<SyncInput> _fetch(AppSettings settings, DateTime now) async {
@@ -132,10 +167,18 @@ class NotificationSyncRunner implements SyncRunner {
     );
   }
 
-  Future<void> _replaceReminders(
-    List<int> previousIds,
+  /// Hands [reminders] to the OS (or the desktop timers) and returns the ones
+  /// actually scheduled.
+  ///
+  /// Only previous reminders that have not fired yet are cancelled: the
+  /// plugin's cancel also removes a delivered notification from the shade,
+  /// and a reminder that just fired must stay there until the user sees it.
+  /// Rescheduling an id replaces it, so unchanged reminders need no cancel.
+  Future<Map<int, DateTime>> _replaceReminders(
+    Map<int, DateTime> previous,
     List<DueReminder> reminders,
     AppLocalizations l10n,
+    DateTime now,
   ) async {
     final desktop = _desktop;
     if (desktop != null) {
@@ -143,16 +186,36 @@ class NotificationSyncRunner implements SyncRunner {
         for (final r in reminders)
           (r, notificationText(l10n, NotificationKind.due, r.content)),
       ], l10n);
-      return;
+      return {for (final r in reminders) r.id: r.fireAt};
     }
-    await _notifier.cancel(previousIds);
+
+    final keep = {for (final r in reminders) r.id};
+    final stale = [
+      for (final e in previous.entries)
+        if (e.value.isAfter(now) && !keep.contains(e.key)) e.key,
+    ];
+    try {
+      await _notifier.cancel(stale);
+    } catch (_) {
+      // Left to fire; the next run retries the cancel.
+    }
+
+    final scheduled = <int, DateTime>{};
     for (final r in reminders) {
-      await _notifier.scheduleDue(
-        r,
-        notificationText(l10n, NotificationKind.due, r.content),
-        l10n,
-      );
+      // The plugin rejects past dates; time moves on during a run.
+      if (!r.fireAt.isAfter(_clock())) continue;
+      try {
+        await _notifier.scheduleDue(
+          r,
+          notificationText(l10n, NotificationKind.due, r.content),
+          l10n,
+        );
+        scheduled[r.id] = r.fireAt;
+      } catch (_) {
+        // Skip this one; the rest still get scheduled.
+      }
     }
+    return scheduled;
   }
 
   Future<void> _notifyExpired(
@@ -162,16 +225,20 @@ class NotificationSyncRunner implements SyncRunner {
   ) async {
     if (state.expiredNotified) return;
     const content = NotificationContent(title: '');
-    await _notifier.show(
-      AppNotification(
-        id: notificationId(NotificationKind.sessionExpired, 0),
-        kind: NotificationKind.sessionExpired,
-        route: '/todo',
-        content: content,
-      ),
-      notificationText(l10n, NotificationKind.sessionExpired, content),
-      l10n,
-    );
+    try {
+      await _notifier.show(
+        AppNotification(
+          id: notificationId(NotificationKind.sessionExpired, 0),
+          kind: NotificationKind.sessionExpired,
+          route: '/todo',
+          content: content,
+        ),
+        notificationText(l10n, NotificationKind.sessionExpired, content),
+        l10n,
+      );
+    } catch (_) {
+      return; // Try again next run.
+    }
     await _save(uid, state.copyWith(expiredNotified: true));
   }
 
@@ -196,11 +263,12 @@ class NotificationSyncRunner implements SyncRunner {
     final uid = _userId();
     if (uid == null) return;
     final state = _load(uid);
-    await _notifier.cancel(state.scheduledDueIds);
-    await _save(
-      uid,
-      state.copyWith(baselined: false, scheduledDueIds: const []),
-    );
+    final now = _clock();
+    await _notifier.cancel([
+      for (final e in state.scheduledDue.entries)
+        if (e.value.isAfter(now)) e.key,
+    ]);
+    await _save(uid, state.copyWith(baselined: false, scheduledDue: const {}));
   }
 
   NotificationState _load(int uid) {

@@ -100,7 +100,7 @@ void main() {
       baselined: true,
       conversationSeenAt: {1: now},
       announcedAt: {9: now.subtract(const Duration(days: 2))},
-      scheduledDueIds: const [3, 4],
+      scheduledDue: {3: now, 4: now.add(const Duration(hours: 1))},
       expiredNotified: true,
     );
     expect(NotificationState.fromJson(state.toJson()), state);
@@ -270,7 +270,7 @@ void main() {
     expect(r.content.lead, DueLead.oneHour);
     expect(r.content.courseName, 'COMP101');
     expect(r.route, '/courses/5/assignments/1');
-    expect(result.next.scheduledDueIds, [r.id]);
+    expect(result.next.scheduledDue, {r.id: r.fireAt});
   });
 
   test('reminders capped at 60 nearest', () {
@@ -310,7 +310,7 @@ void main() {
       now: now,
     );
     expect(second.reminders, isEmpty);
-    expect(second.next.scheduledDueIds, isEmpty);
+    expect(second.next.scheduledDue, isEmpty);
   });
 
   test('disabled kinds produce nothing but still advance state', () {

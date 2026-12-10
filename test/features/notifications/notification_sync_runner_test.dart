@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
@@ -21,7 +22,8 @@ final now = DateTime.utc(2026, 12, 10, 12);
 
 void main() {
   late Directory tempDir;
-  late FakeHttpAdapter adapter;
+  late _HookAdapter adapter;
+  late DateTime Function() clock;
   late NotificationFeedApi feed;
   late FakeLocalNotifier notifier;
   late SharedPreferences prefs;
@@ -30,7 +32,8 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('runner_test_');
-    adapter = FakeHttpAdapter();
+    adapter = _HookAdapter();
+    clock = () => now;
     final dio =
         Dio(BaseOptions(baseUrl: 'https://canvas.manchester.ac.uk/api/v1/'))
           ..httpClientAdapter = adapter
@@ -59,7 +62,7 @@ void main() {
         feed: feed,
         notifier: notifier,
         desktopScheduler: desktop,
-        clock: () => now,
+        clock: () => clock(),
         systemLocale: () => const Locale('en'),
       );
 
@@ -227,9 +230,142 @@ void main() {
             as Map<String, Object?>,
       );
       expect(state.baselined, isFalse);
-      expect(state.scheduledDueIds, isEmpty);
+      expect(state.scheduledDue, isEmpty);
     },
   );
+
+  test('fired reminders are not cancelled', () async {
+    // Due in 90 min with a 1 h lead: fires 30 min from now.
+    final due = now.add(const Duration(minutes: 90));
+    await prefs.setStringList(AppSettings.keyNotificationsDueLeads, [
+      'oneHour',
+    ]);
+    enqueueFeed(planner: [assignment(1, due)]);
+    await runner().run();
+    final firedId = notifier.scheduled.single.id;
+
+    // 45 min later it has fired and sits in the notification shade.
+    clock = () => now.add(const Duration(minutes: 45));
+    enqueueFeed(planner: [assignment(1, due)]);
+    await runner().run();
+
+    expect(notifier.cancelled, isNot(contains(firedId)));
+  });
+
+  test('reminder whose time passes during the run is not scheduled', () async {
+    var calls = 0;
+    // First reading drives computeSync; later readings are 10 min on.
+    clock = () => calls++ == 0 ? now : now.add(const Duration(minutes: 10));
+    final due = now.add(const Duration(minutes: 65)); // 1 h lead fires at +5
+    enqueueFeed(planner: [assignment(1, due)]);
+
+    await runner().run();
+
+    final fireTimes = notifier.scheduled.map((r) => r.fireAt);
+    expect(fireTimes, isNot(contains(now.add(const Duration(minutes: 5)))));
+  });
+
+  test('platform errors do not abort the run', () async {
+    enqueueFeed(conversations: [conversation(1, now)]);
+    await runner().run();
+
+    final due = now.add(const Duration(days: 3));
+    final failing = notificationId(
+      NotificationKind.due,
+      1,
+      0 * 4 + DueLead.oneDay.index,
+    );
+    notifier.failScheduleIds.add(failing);
+    enqueueFeed(
+      planner: [assignment(1, due)],
+      conversations: [conversation(1, now), conversation(2, now)],
+    );
+    await runner().run();
+
+    expect(notifier.scheduled.map((r) => r.id), isNot(contains(failing)));
+    expect(notifier.scheduled, hasLength(1));
+    final state = NotificationState.fromJson(
+      jsonDecode(prefs.getString('notifications.state.42')!)
+          as Map<String, Object?>,
+    );
+    expect(state.scheduledDue.keys, [notifier.scheduled.single.id]);
+    expect(state.conversationSeenAt.keys, containsAll([1, 2]));
+  });
+
+  test('a failing show does not lose state', () async {
+    enqueueFeed(conversations: [conversation(1, now)]);
+    await runner().run();
+    notifier.failShow = true;
+    enqueueFeed(conversations: [conversation(1, now), conversation(2, now)]);
+
+    await runner().run();
+
+    final state = NotificationState.fromJson(
+      jsonDecode(prefs.getString('notifications.state.42')!)
+          as Map<String, Object?>,
+    );
+    expect(state.conversationSeenAt.keys, containsAll([1, 2]));
+  });
+
+  test(
+    'turning notifications off during the fetch has no side effects',
+    () async {
+      enqueueFeed(conversations: [conversation(1, now)]);
+      await runner().run();
+      final saved = prefs.getString('notifications.state.42');
+
+      adapter.onFetch = (i) {
+        if (i == 7) prefs.setBool(AppSettings.keyNotificationsEnabled, false);
+      };
+      enqueueFeed(
+        planner: [assignment(1, now.add(const Duration(days: 3)))],
+        conversations: [conversation(1, now), conversation(2, now)],
+      );
+      await runner().run();
+
+      expect(notifier.shown, isEmpty);
+      expect(notifier.scheduled, isEmpty);
+      expect(prefs.getString('notifications.state.42'), saved);
+    },
+  );
+
+  test(
+    'signing out during the fetch does not report an expired session',
+    () async {
+      adapter.onFetch = (i) {
+        if (i == 1) {
+          session = SessionState.signedOut;
+          userId = null;
+        }
+      };
+      adapter
+        ..enqueue(const FakeResponse(200, body: '[{"id":5,"name":"COMP101"}]'))
+        ..enqueueError(
+          DioExceptionType.badResponse,
+          error: const NeedsLoginException(Service.canvas),
+        );
+
+      await runner().run();
+
+      expect(notifier.shown, isEmpty);
+      expect(prefs.getString('notifications.state.42'), isNull);
+    },
+  );
+}
+
+class _HookAdapter extends FakeHttpAdapter {
+  /// Called before each request with the number of earlier requests.
+  void Function(int index)? onFetch;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) {
+    onFetch?.call(requests.length);
+    return super.fetch(options, requestStream, cancelFuture);
+  }
 }
 
 class _RecordingScheduler extends DesktopReminderScheduler {
