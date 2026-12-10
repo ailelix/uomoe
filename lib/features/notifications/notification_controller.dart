@@ -69,6 +69,9 @@ class NotificationController {
     } else {
       _timer?.cancel();
       _timer = null;
+      // A run that started before the switch flipped would otherwise
+      // reschedule what is about to be cancelled.
+      await _settled();
       await _runner.cancelAllDue();
     }
   }
@@ -78,13 +81,28 @@ class NotificationController {
     if (state == SessionState.signedOut) {
       final previous = _userId;
       _userId = null;
-      if (previous != null) await _runner.clearForSignOut(previous);
+      if (previous != null) {
+        await _settled();
+        await _runner.clearForSignOut(previous);
+      }
       return;
     }
     if (state == SessionState.signedIn && userId != null && userId != _userId) {
+      // Re-login after an expiry can be a different account.
+      final previous = _userId;
       _userId = userId;
+      if (previous != null) {
+        await _settled();
+        await _runner.clearForSignOut(previous);
+      }
       if (_enabled) await sync();
     }
+  }
+
+  /// A per-kind switch or the reminder lead times changed: reschedule now
+  /// instead of at the next periodic check.
+  Future<void> onPrefsChanged() async {
+    if (_started && _enabled) await sync();
   }
 
   Future<void> onResumed() async {
@@ -94,6 +112,12 @@ class NotificationController {
   /// Runs one check; concurrent callers share the in-flight run.
   Future<void> sync() {
     return _inFlight ??= _runner.run().whenComplete(() => _inFlight = null);
+  }
+
+  /// Waits for the in-flight run, if any, to finish.
+  Future<void> _settled() async {
+    final pending = _inFlight;
+    if (pending != null) await pending;
   }
 
   void _startTimer() {
@@ -149,6 +173,18 @@ final notificationControllerProvider = Provider<NotificationController>((ref) {
   ref.listen(
     appSettingsProvider.select((s) => s.notificationsEnabled),
     (_, enabled) => unawaited(controller.setEnabled(enabled)),
+  );
+  ref.listen(
+    appSettingsProvider.select(
+      (s) => (
+        s.notifyDue,
+        s.notifyInbox,
+        s.notifyAnnouncements,
+        // Sorted so equal sets compare equal.
+        (s.dueLeads.map((l) => l.index).toList()..sort()).join(','),
+      ),
+    ),
+    (_, _) => unawaited(controller.onPrefsChanged()),
   );
   ref.listen(canvasSessionProvider, (_, next) {
     final state = next.value;

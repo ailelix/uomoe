@@ -9,6 +9,7 @@ import 'package:uomoe/features/notifications/notification_sync_runner.dart';
 import 'fake_local_notifier.dart';
 
 class FakeSyncRunner implements SyncRunner {
+  final List<String> events = [];
   int runs = 0;
   int cancelDue = 0;
   final List<int> cleared = [];
@@ -17,14 +18,22 @@ class FakeSyncRunner implements SyncRunner {
   @override
   Future<void> run() async {
     runs++;
+    events.add('run-start');
     await gate?.future;
+    events.add('run-end');
   }
 
   @override
-  Future<void> clearForSignOut(int userId) async => cleared.add(userId);
+  Future<void> clearForSignOut(int userId) async {
+    events.add('clear-$userId');
+    cleared.add(userId);
+  }
 
   @override
-  Future<void> cancelAllDue() async => cancelDue++;
+  Future<void> cancelAllDue() async {
+    events.add('cancel-due');
+    cancelDue++;
+  }
 }
 
 void main() {
@@ -164,5 +173,56 @@ void main() {
 
     expect(notifier.initCount, 1);
     expect(runner.runs, 1);
+  });
+  test('turning off waits for an in-flight run before cancelling', () async {
+    final c = controller();
+    await c.start(enabled: true, userId: 1);
+    runner.events.clear();
+    runner.gate = Completer<void>();
+
+    final pending = c.sync();
+    final off = c.setEnabled(false);
+    await Future<void>.delayed(Duration.zero);
+    runner.gate!.complete();
+    await Future.wait([pending, off]);
+
+    expect(runner.events, ['run-start', 'run-end', 'cancel-due']);
+  });
+
+  test('sign out waits for an in-flight run before clearing', () async {
+    final c = controller();
+    await c.start(enabled: true, userId: 1);
+    runner.events.clear();
+    runner.gate = Completer<void>();
+
+    final pending = c.sync();
+    final out = c.onSessionChanged(SessionState.signedOut, null);
+    await Future<void>.delayed(Duration.zero);
+    runner.gate!.complete();
+    await Future.wait([pending, out]);
+
+    expect(runner.events, ['run-start', 'run-end', 'clear-1']);
+  });
+
+  test('preference changes resync only when enabled', () async {
+    final c = controller();
+    await c.start(enabled: false, userId: 1);
+    await c.onPrefsChanged();
+    expect(runner.runs, 0);
+
+    await c.setEnabled(true);
+    await c.onPrefsChanged();
+    expect(runner.runs, 2);
+  });
+
+  test('signing in as another user clears the previous one', () async {
+    final c = controller();
+    await c.start(enabled: true, userId: 1);
+
+    await c.onSessionChanged(SessionState.needsInteractiveLogin, 1);
+    await c.onSessionChanged(SessionState.signedIn, 2);
+
+    expect(runner.cleared, [1]);
+    expect(runner.events.last, 'run-end');
   });
 }
