@@ -759,5 +759,16 @@
   "dueLeadOneHour": "1 hour",
   "dueLeadThreeHours": "3 hours",
   "dueLeadOneDay": "1 day",
-  "dueLeadTwoDays": "2 days"
+  "dueLeadTwoDays": "2 days",
+  "settingsSectionNotifications": "Notifications",
+  "settingsNotificationsTitle": "Notifications",
+  "settingsNotifyDueTitle": "Due date reminders",
+  "settingsDueLeadsTitle": "Remind me before",
+  "settingsDueLeadsOff": "Off",
+  "settingsDueLeadsSeparator": ", ",
+  "settingsDueLeadsSave": "Save",
+  "settingsNotifyInboxTitle": "New messages",
+  "settingsNotifyAnnouncementsTitle": "New announcements",
+  "settingsNotificationsDesktopHint": "Notifications only arrive while uomoe is running",
+  "settingsNotificationsPermissionDenied": "Notification permission denied. Enable it in system settings."
 }

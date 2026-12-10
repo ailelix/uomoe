@@ -2774,6 +2774,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2 days'**
   String get dueLeadTwoDays;
+
+  /// No description provided for @settingsSectionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsSectionNotifications;
+
+  /// No description provided for @settingsNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotificationsTitle;
+
+  /// No description provided for @settingsNotifyDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date reminders'**
+  String get settingsNotifyDueTitle;
+
+  /// No description provided for @settingsDueLeadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before'**
+  String get settingsDueLeadsTitle;
+
+  /// No description provided for @settingsDueLeadsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsDueLeadsOff;
+
+  /// No description provided for @settingsDueLeadsSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get settingsDueLeadsSeparator;
+
+  /// No description provided for @settingsDueLeadsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get settingsDueLeadsSave;
+
+  /// No description provided for @settingsNotifyInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages'**
+  String get settingsNotifyInboxTitle;
+
+  /// No description provided for @settingsNotifyAnnouncementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New announcements'**
+  String get settingsNotifyAnnouncementsTitle;
+
+  /// No description provided for @settingsNotificationsDesktopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications only arrive while uomoe is running'**
+  String get settingsNotificationsDesktopHint;
+
+  /// No description provided for @settingsNotificationsPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission denied. Enable it in system settings.'**
+  String get settingsNotificationsPermissionDenied;
 }
 
 class _AppLocalizationsDelegate

@@ -1441,4 +1441,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dueLeadTwoDays => '2 天';
+
+  @override
+  String get settingsSectionNotifications => '通知';
+
+  @override
+  String get settingsNotificationsTitle => '通知';
+
+  @override
+  String get settingsNotifyDueTitle => '作业截止提醒';
+
+  @override
+  String get settingsDueLeadsTitle => '提前提醒';
+
+  @override
+  String get settingsDueLeadsOff => '不提醒';
+
+  @override
+  String get settingsDueLeadsSeparator => '、';
+
+  @override
+  String get settingsDueLeadsSave => '保存';
+
+  @override
+  String get settingsNotifyInboxTitle => '新私信';
+
+  @override
+  String get settingsNotifyAnnouncementsTitle => '新公告';
+
+  @override
+  String get settingsNotificationsDesktopHint => '仅在 uomoe 运行时通知';
+
+  @override
+  String get settingsNotificationsPermissionDenied => '通知权限被拒绝，请在系统设置中开启';
 }

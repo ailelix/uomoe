@@ -11,6 +11,7 @@ import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/onboarding/feature_toggle.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/shared/app_logo.dart';
+import 'package:uomoe/features/settings/notification_settings.dart';
 
 /// Top-level Settings page matching spec §6.8.
 class SettingsPage extends ConsumerStatefulWidget {
@@ -305,6 +306,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         .read(appSettingsProvider.notifier)
                         .setMessagesTimeline(value),
                   ),
+                  const Divider(),
+                  _SectionHeader(l10n.settingsSectionNotifications),
+                  const NotificationSettingsSection(),
                   const Divider(),
                   _SectionHeader(l10n.settingsSectionAppearance),
                   ListTile(

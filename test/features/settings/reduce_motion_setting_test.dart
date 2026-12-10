@@ -56,6 +56,8 @@ void main() {
     expect(tester.widget<SwitchListTile>(tileFinder).value, isFalse);
     expect(container.read(appSettingsProvider).reduceMotion, isFalse);
 
+    await tester.ensureVisible(tileFinder);
+    await tester.pumpAndSettle();
     await tester.tap(tileFinder);
     await tester.pumpAndSettle();
 

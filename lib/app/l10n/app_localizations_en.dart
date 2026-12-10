@@ -1516,4 +1516,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dueLeadTwoDays => '2 days';
+
+  @override
+  String get settingsSectionNotifications => 'Notifications';
+
+  @override
+  String get settingsNotificationsTitle => 'Notifications';
+
+  @override
+  String get settingsNotifyDueTitle => 'Due date reminders';
+
+  @override
+  String get settingsDueLeadsTitle => 'Remind me before';
+
+  @override
+  String get settingsDueLeadsOff => 'Off';
+
+  @override
+  String get settingsDueLeadsSeparator => ', ';
+
+  @override
+  String get settingsDueLeadsSave => 'Save';
+
+  @override
+  String get settingsNotifyInboxTitle => 'New messages';
+
+  @override
+  String get settingsNotifyAnnouncementsTitle => 'New announcements';
+
+  @override
+  String get settingsNotificationsDesktopHint =>
+      'Notifications only arrive while uomoe is running';
+
+  @override
+  String get settingsNotificationsPermissionDenied =>
+      'Notification permission denied. Enable it in system settings.';
 }

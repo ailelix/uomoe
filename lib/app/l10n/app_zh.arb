@@ -489,5 +489,16 @@
   "dueLeadOneHour": "1 小时",
   "dueLeadThreeHours": "3 小时",
   "dueLeadOneDay": "1 天",
-  "dueLeadTwoDays": "2 天"
+  "dueLeadTwoDays": "2 天",
+  "settingsSectionNotifications": "通知",
+  "settingsNotificationsTitle": "通知",
+  "settingsNotifyDueTitle": "作业截止提醒",
+  "settingsDueLeadsTitle": "提前提醒",
+  "settingsDueLeadsOff": "不提醒",
+  "settingsDueLeadsSeparator": "、",
+  "settingsDueLeadsSave": "保存",
+  "settingsNotifyInboxTitle": "新私信",
+  "settingsNotifyAnnouncementsTitle": "新公告",
+  "settingsNotificationsDesktopHint": "仅在 uomoe 运行时通知",
+  "settingsNotificationsPermissionDenied": "通知权限被拒绝，请在系统设置中开启"
 }
