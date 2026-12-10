@@ -10,6 +10,7 @@ import 'package:uomoe/app/l10n/app_localizations.dart';
 import 'package:uomoe/app/settings/settings_providers.dart';
 import 'package:uomoe/core/uomoe_core.dart';
 import 'package:uomoe/features/messages/messages_providers.dart';
+import 'package:uomoe/features/notifications/notification_controller.dart';
 import 'package:uomoe/features/onboarding/optional_features.dart';
 import 'package:uomoe/features/update/update_checker.dart';
 import 'package:uomoe/features/video/video_fullscreen.dart';
@@ -41,7 +42,19 @@ class _AppShellState extends ConsumerState<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(runLaunchUpdateCheck(context, ref));
+      _startNotificationsIfEnabled();
     });
+  }
+
+  /// The controller is only created once notifications are on, so builds
+  /// without Canvas wiring (and users who never enable them) pay nothing.
+  void _startNotificationsIfEnabled() {
+    if (!ref.read(appSettingsProvider).notificationsEnabled) return;
+    unawaited(
+      ref
+          .read(notificationControllerProvider)
+          .start(enabled: true, userId: ref.read(notificationUserIdProvider)()),
+    );
   }
 
   Future<void> _handleSignInAgain() async {
@@ -92,6 +105,12 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      appSettingsProvider.select((s) => s.notificationsEnabled),
+      (_, enabled) {
+        if (enabled) _startNotificationsIfEnabled();
+      },
+    );
     final l10n = AppLocalizations.of(context)!;
     final windowClass = windowClassFor(MediaQuery.sizeOf(context).width);
     final badgeCount = ref.watch(messagesBadgeCountProvider);
