@@ -92,7 +92,7 @@ class NotificationState {
     required this.expiredNotified,
   });
 
-  NotificationState.empty()
+  const NotificationState.empty()
     : baselined = false,
       conversationSeenAt = const {},
       announcedAt = const {},
