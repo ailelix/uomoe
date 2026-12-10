@@ -18,11 +18,10 @@ void main() {
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('notification_feed_test_');
     adapter = FakeHttpAdapter();
-    final dio = Dio(
-      BaseOptions(baseUrl: 'https://canvas.manchester.ac.uk/api/v1/'),
-    )
-      ..httpClientAdapter = adapter
-      ..interceptors.add(ErrorMappingInterceptor(Service.canvas));
+    final dio =
+        Dio(BaseOptions(baseUrl: 'https://canvas.manchester.ac.uk/api/v1/'))
+          ..httpClientAdapter = adapter
+          ..interceptors.add(ErrorMappingInterceptor(Service.canvas));
     final http = CanvasHttp(
       dio: dio,
       cache: CanvasCache(tempDir),
@@ -35,30 +34,32 @@ void main() {
     if (await tempDir.exists()) await tempDir.delete(recursive: true);
   });
 
-  test('inboxConversations parses last_authored_message_at and hits scope=inbox',
-      () async {
-    adapter.enqueue(
-      const FakeResponse(
-        200,
-        body:
-            '[{"id":7,"subject":"Hi","workflow_state":"unread",'
-            '"last_message":"hello","last_message_at":"2026-12-10T10:00:00Z",'
-            '"last_authored_message_at":"2026-12-09T08:00:00Z",'
-            '"context_name":"COMP101","participants":[]}]',
-      ),
-    );
+  test(
+    'inboxConversations parses last_authored_message_at and hits scope=inbox',
+    () async {
+      adapter.enqueue(
+        const FakeResponse(
+          200,
+          body:
+              '[{"id":7,"subject":"Hi","workflow_state":"unread",'
+              '"last_message":"hello","last_message_at":"2026-12-10T10:00:00Z",'
+              '"last_authored_message_at":"2026-12-09T08:00:00Z",'
+              '"context_name":"COMP101","participants":[]}]',
+        ),
+      );
 
-    final conversations = await feed.inboxConversations();
+      final conversations = await feed.inboxConversations();
 
-    final uri = adapter.requests.single.uri;
-    expect(uri.path, endsWith('/conversations'));
-    expect(uri.queryParameters['scope'], 'inbox');
-    expect(conversations.single.id, 7);
-    expect(
-      conversations.single.lastAuthoredMessageAt,
-      DateTime.utc(2026, 12, 9, 8),
-    );
-  });
+      final uri = adapter.requests.single.uri;
+      expect(uri.path, endsWith('/conversations'));
+      expect(uri.queryParameters['scope'], 'inbox');
+      expect(conversations.single.id, 7);
+      expect(
+        conversations.single.lastAuthoredMessageAt,
+        DateTime.utc(2026, 12, 9, 8),
+      );
+    },
+  );
 
   test('announcements sends one context code per course', () async {
     adapter.enqueue(const FakeResponse(200, body: '[]'));
@@ -97,9 +98,7 @@ void main() {
       ..enqueue(const FakeResponse(200, body: '[]'))
       ..enqueue(const FakeResponse(200, body: '[]'))
       ..enqueue(const FakeResponse(200, body: '[{"id":3}]'))
-      ..enqueue(
-        const FakeResponse(200, body: '[{"id":3,"name":"COMP101"}]'),
-      );
+      ..enqueue(const FakeResponse(200, body: '[{"id":3,"name":"COMP101"}]'));
 
     await feed.plannerItems(
       start: DateTime.utc(2026, 12, 10),
