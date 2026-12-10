@@ -30,6 +30,7 @@ class Conversation {
     this.workflowState,
     this.lastMessage,
     this.lastMessageAt,
+    this.lastAuthoredMessageAt,
     this.messageCount = 0,
     this.contextName,
     this.participants = const [],
@@ -40,6 +41,9 @@ class Conversation {
   final String? workflowState;
   final String? lastMessage;
   final DateTime? lastMessageAt;
+
+  /// When the signed-in user last wrote in this conversation.
+  final DateTime? lastAuthoredMessageAt;
   final int messageCount;
   final String? contextName;
   final List<ConversationParticipant> participants;
@@ -53,6 +57,7 @@ class Conversation {
       workflowState: json['workflow_state'] as String?,
       lastMessage: json['last_message'] as String?,
       lastMessageAt: parseDate(json['last_message_at']),
+      lastAuthoredMessageAt: parseDate(json['last_authored_message_at']),
       messageCount: parseInt(json['message_count']) ?? 0,
       contextName: json['context_name'] as String?,
       participants: parseObjectList(

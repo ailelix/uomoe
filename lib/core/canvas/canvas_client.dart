@@ -12,6 +12,7 @@ import 'external_tools_api.dart';
 import 'file_upload.dart';
 import 'files_api.dart';
 import 'inbox_api.dart';
+import 'notification_feed_api.dart';
 import 'web_session_api.dart';
 
 /// Facade grouping all Canvas API clients.
@@ -43,6 +44,7 @@ class CanvasClient {
       dashboard: DashboardApi(http, courses, assignments, clock: clock),
       externalTools: ExternalToolsApi(http),
       webSession: WebSessionApi(http),
+      notificationFeed: NotificationFeedApi(http),
     );
   }
 
@@ -56,6 +58,7 @@ class CanvasClient {
     required this.dashboard,
     required this.externalTools,
     required this.webSession,
+    required this.notificationFeed,
   });
 
   final CoursesApi courses;
@@ -67,4 +70,5 @@ class CanvasClient {
   final DashboardApi dashboard;
   final ExternalToolsApi externalTools;
   final WebSessionApi webSession;
+  final NotificationFeedApi notificationFeed;
 }

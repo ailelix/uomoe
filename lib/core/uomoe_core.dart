@@ -37,6 +37,7 @@ export 'canvas/file_upload.dart' show UploadSource;
 export 'canvas/files_api.dart' show CanvasFileVideo, FilesApi;
 export 'canvas/media_attachment.dart' show canvasMediaFileIdOf;
 export 'canvas/inbox_api.dart' show InboxApi;
+export 'canvas/notification_feed_api.dart' show NotificationFeedApi;
 export 'canvas/web_session_api.dart' show WebSessionApi;
 export 'canvas/models/announcement.dart';
 export 'canvas/models/assignment.dart';
