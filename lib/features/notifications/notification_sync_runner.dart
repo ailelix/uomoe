@@ -35,20 +35,15 @@ abstract interface class SyncRunner {
 /// notification surface around [computeSync].
 class NotificationSyncRunner implements SyncRunner {
   NotificationSyncRunner({
-    required SharedPreferences prefs,
-    required SessionState Function() sessionState,
-    required int? Function() userId,
-    required NotificationFeedApi feed,
-    required LocalNotifier notifier,
+    required this._prefs,
+    required this._sessionState,
+    required this._userId,
+    required this._feed,
+    required this._notifier,
     DesktopReminderScheduler? desktopScheduler,
     DateTime Function()? clock,
     Locale Function()? systemLocale,
-  }) : _prefs = prefs,
-       _sessionState = sessionState,
-       _userId = userId,
-       _feed = feed,
-       _notifier = notifier,
-       _desktop = desktopScheduler,
+  }) : _desktop = desktopScheduler,
        _clock = clock ?? DateTime.now,
        _systemLocale =
            systemLocale ?? (() => PlatformDispatcher.instance.locale);
