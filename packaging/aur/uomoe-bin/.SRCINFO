@@ -1,0 +1,26 @@
+pkgbase = uomoe-bin
+	pkgdesc = Unofficial utility app for The University of Manchester (Canvas and Resource Booker)
+	pkgver = 1.1.3
+	pkgrel = 1
+	url = https://github.com/ailelix/uomoe
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	makedepends = patchelf
+	depends = gtk3
+	depends = webkit2gtk-4.1
+	depends = libsecret
+	depends = libxi
+	depends = hicolor-icon-theme
+	depends = alsa-lib
+	depends = libpulse
+	options = !strip
+	options = !debug
+	source = https://github.com/ailelix/uomoe/raw/v1.1.3/LICENSE
+	sha256sums = 0764d79de6cef42b6cc706749640c56f9e27b2721f153de88cd841e4bf07e5b7
+	source_x86_64 = uomoe-1.1.3-linux-x64.tar.gz::https://github.com/ailelix/uomoe/releases/download/v1.1.3/uomoe-1.1.3-linux-x64.tar.gz
+	sha256sums_x86_64 = 307b354d58271462768fe63fee71ae3b65e828d27f14490e7ded3262edeb2136
+	source_aarch64 = uomoe-1.1.3-linux-arm64.tar.gz::https://github.com/ailelix/uomoe/releases/download/v1.1.3/uomoe-1.1.3-linux-arm64.tar.gz
+	sha256sums_aarch64 = 26582f700acdebe75180ac86a94a23f5d2d113b059bfff7b6a52506c6c29d6e6
+
+pkgname = uomoe-bin

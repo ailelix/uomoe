@@ -15,6 +15,20 @@ Use it at your own risk and check important academic information through officia
 ## Quick Start
 Go to release page, download the app for your platform and you are good to go
 
+### Arch Linux
+
+```sh
+cd packaging/aur/uomoe-bin && makepkg -si
+```
+
+### Nix
+
+```sh
+nix run github:ailelix/uomoe
+```
+
+Both repackage the prebuilt Linux release, so the version follows the latest release they were bumped to.
+
 ## Development
 Install [Flutter 3.50.1+](https://docs.flutter.dev/install/manual)
 

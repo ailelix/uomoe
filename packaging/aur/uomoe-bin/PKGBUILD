@@ -1,0 +1,48 @@
+# Maintainer: ailelix <ailelix@proton.me>
+
+pkgname=uomoe-bin
+pkgver=1.1.3
+pkgrel=1
+pkgdesc='Unofficial utility app for The University of Manchester (Canvas and Resource Booker)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/ailelix/uomoe'
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'libsecret' 'libxi' 'hicolor-icon-theme' 'alsa-lib' 'libpulse')
+makedepends=('patchelf')
+options=('!strip' '!debug')
+source=("$url/raw/v$pkgver/LICENSE")
+sha256sums=('0764d79de6cef42b6cc706749640c56f9e27b2721f153de88cd841e4bf07e5b7')
+source_x86_64=("uomoe-$pkgver-linux-x64.tar.gz::$url/releases/download/v$pkgver/uomoe-$pkgver-linux-x64.tar.gz")
+sha256sums_x86_64=('307b354d58271462768fe63fee71ae3b65e828d27f14490e7ded3262edeb2136')
+source_aarch64=("uomoe-$pkgver-linux-arm64.tar.gz::$url/releases/download/v$pkgver/uomoe-$pkgver-linux-arm64.tar.gz")
+sha256sums_aarch64=('26582f700acdebe75180ac86a94a23f5d2d113b059bfff7b6a52506c6c29d6e6')
+
+_arch=$([ "$CARCH" = 'aarch64' ] && echo 'arm64' || echo 'x64')
+_bundle="uomoe-$pkgver-linux-$_arch"
+
+prepare() {
+  cd "$_bundle"
+
+  # The release bundles embed the CI build tree in DT_RUNPATH; everything they
+  # need sits next to them in lib/, which is what $ORIGIN resolves to.
+  local so
+  for so in lib/*.so*; do
+    patchelf --print-rpath "$so" | grep -q '/home/runner/' || continue
+    patchelf --set-rpath '$ORIGIN' "$so"
+  done
+}
+
+package() {
+  cd "$_bundle"
+
+  install -d "$pkgdir/usr/lib/uomoe" "$pkgdir/usr/bin"
+  cp -a uomoe data lib "$pkgdir/usr/lib/uomoe/"
+  ln -s ../lib/uomoe/uomoe "$pkgdir/usr/bin/uomoe"
+
+  install -Dm644 uk.felixchen.uomoe.desktop \
+    "$pkgdir/usr/share/applications/uk.felixchen.uomoe.desktop"
+  install -Dm644 uk.felixchen.uomoe.png \
+    "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/uk.felixchen.uomoe.png"
+
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
