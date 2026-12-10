@@ -1393,4 +1393,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutReleaseNotesUnavailable => '无法加载更新说明';
+
+  @override
+  String notificationDueBody(String course, String duration) {
+    return '$course · $duration后截止';
+  }
+
+  @override
+  String notificationDueBodyNoCourse(String duration) {
+    return '$duration后截止';
+  }
+
+  @override
+  String notificationInboxBody(String course, String preview) {
+    return '$course：$preview';
+  }
+
+  @override
+  String get notificationNewMessage => '新私信';
+
+  @override
+  String get notificationSessionExpiredTitle => 'Canvas 登录已过期';
+
+  @override
+  String get notificationSessionExpiredBody => '打开 uomoe 重新登录';
+
+  @override
+  String get notificationChannelDue => '截止提醒';
+
+  @override
+  String get notificationChannelInbox => '私信';
+
+  @override
+  String get notificationChannelAnnouncements => '公告';
+
+  @override
+  String get notificationChannelAccount => '账号';
+
+  @override
+  String get dueLeadOneHour => '1 小时';
+
+  @override
+  String get dueLeadThreeHours => '3 小时';
+
+  @override
+  String get dueLeadOneDay => '1 天';
+
+  @override
+  String get dueLeadTwoDays => '2 天';
 }

@@ -475,5 +475,19 @@
   "settingsAutoCheckUpdates": "自动检查更新",
   "aboutCheckForUpdates": "检查更新",
   "aboutReleaseNotes": "更新说明",
-  "aboutReleaseNotesUnavailable": "无法加载更新说明"
+  "aboutReleaseNotesUnavailable": "无法加载更新说明",
+  "notificationDueBody": "{course} · {duration}后截止",
+  "notificationDueBodyNoCourse": "{duration}后截止",
+  "notificationInboxBody": "{course}：{preview}",
+  "notificationNewMessage": "新私信",
+  "notificationSessionExpiredTitle": "Canvas 登录已过期",
+  "notificationSessionExpiredBody": "打开 uomoe 重新登录",
+  "notificationChannelDue": "截止提醒",
+  "notificationChannelInbox": "私信",
+  "notificationChannelAnnouncements": "公告",
+  "notificationChannelAccount": "账号",
+  "dueLeadOneHour": "1 小时",
+  "dueLeadThreeHours": "3 小时",
+  "dueLeadOneDay": "1 天",
+  "dueLeadTwoDays": "2 天"
 }

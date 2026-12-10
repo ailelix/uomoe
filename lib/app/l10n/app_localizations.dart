@@ -2690,6 +2690,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to load release notes'**
   String get aboutReleaseNotesUnavailable;
+
+  /// No description provided for @notificationDueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{course} · due in {duration}'**
+  String notificationDueBody(String course, String duration);
+
+  /// No description provided for @notificationDueBodyNoCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {duration}'**
+  String notificationDueBodyNoCourse(String duration);
+
+  /// No description provided for @notificationInboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{course}: {preview}'**
+  String notificationInboxBody(String course, String preview);
+
+  /// No description provided for @notificationNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get notificationNewMessage;
+
+  /// No description provided for @notificationSessionExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas sign-in expired'**
+  String get notificationSessionExpiredTitle;
+
+  /// No description provided for @notificationSessionExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open uomoe to sign in again'**
+  String get notificationSessionExpiredBody;
+
+  /// No description provided for @notificationChannelDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due reminders'**
+  String get notificationChannelDue;
+
+  /// No description provided for @notificationChannelInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get notificationChannelInbox;
+
+  /// No description provided for @notificationChannelAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get notificationChannelAnnouncements;
+
+  /// No description provided for @notificationChannelAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get notificationChannelAccount;
+
+  /// No description provided for @dueLeadOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get dueLeadOneHour;
+
+  /// No description provided for @dueLeadThreeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'3 hours'**
+  String get dueLeadThreeHours;
+
+  /// No description provided for @dueLeadOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get dueLeadOneDay;
+
+  /// No description provided for @dueLeadTwoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'2 days'**
+  String get dueLeadTwoDays;
 }
 
 class _AppLocalizationsDelegate

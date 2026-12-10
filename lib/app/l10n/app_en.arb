@@ -718,5 +718,46 @@
   "settingsAutoCheckUpdates": "Check for updates automatically",
   "aboutCheckForUpdates": "Check for updates",
   "aboutReleaseNotes": "Release notes",
-  "aboutReleaseNotesUnavailable": "Unable to load release notes"
+  "aboutReleaseNotesUnavailable": "Unable to load release notes",
+  "notificationDueBody": "{course} · due in {duration}",
+  "@notificationDueBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationDueBodyNoCourse": "Due in {duration}",
+  "@notificationDueBodyNoCourse": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationInboxBody": "{course}: {preview}",
+  "@notificationInboxBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      },
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationNewMessage": "New message",
+  "notificationSessionExpiredTitle": "Canvas sign-in expired",
+  "notificationSessionExpiredBody": "Open uomoe to sign in again",
+  "notificationChannelDue": "Due reminders",
+  "notificationChannelInbox": "Inbox",
+  "notificationChannelAnnouncements": "Announcements",
+  "notificationChannelAccount": "Account",
+  "dueLeadOneHour": "1 hour",
+  "dueLeadThreeHours": "3 hours",
+  "dueLeadOneDay": "1 day",
+  "dueLeadTwoDays": "2 days"
 }

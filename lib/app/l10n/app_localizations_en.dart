@@ -1468,4 +1468,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutReleaseNotesUnavailable => 'Unable to load release notes';
+
+  @override
+  String notificationDueBody(String course, String duration) {
+    return '$course · due in $duration';
+  }
+
+  @override
+  String notificationDueBodyNoCourse(String duration) {
+    return 'Due in $duration';
+  }
+
+  @override
+  String notificationInboxBody(String course, String preview) {
+    return '$course: $preview';
+  }
+
+  @override
+  String get notificationNewMessage => 'New message';
+
+  @override
+  String get notificationSessionExpiredTitle => 'Canvas sign-in expired';
+
+  @override
+  String get notificationSessionExpiredBody => 'Open uomoe to sign in again';
+
+  @override
+  String get notificationChannelDue => 'Due reminders';
+
+  @override
+  String get notificationChannelInbox => 'Inbox';
+
+  @override
+  String get notificationChannelAnnouncements => 'Announcements';
+
+  @override
+  String get notificationChannelAccount => 'Account';
+
+  @override
+  String get dueLeadOneHour => '1 hour';
+
+  @override
+  String get dueLeadThreeHours => '3 hours';
+
+  @override
+  String get dueLeadOneDay => '1 day';
+
+  @override
+  String get dueLeadTwoDays => '2 days';
 }
