@@ -1,9 +1,60 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uomoe/app/settings/app_settings.dart';
+import 'package:uomoe/features/notifications/notification_model.dart';
 
 void main() {
   group('AppSettings', () {
+    test('notification settings default and round-trip', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final settings = AppSettings(prefs);
+
+      expect(settings.notificationsEnabled, isFalse);
+      expect(
+        [settings.notifyDue, settings.notifyInbox, settings.notifyAnnouncements],
+        [true, true, true],
+      );
+      expect(settings.dueLeads, {DueLead.oneDay, DueLead.oneHour});
+
+      await settings.setNotificationsEnabled(true);
+      await settings.setNotifyDue(false);
+      await settings.setNotifyInbox(false);
+      await settings.setNotifyAnnouncements(false);
+      await settings.setDueLeads({DueLead.threeHours});
+
+      final reloaded = AppSettings(prefs);
+      expect(reloaded.notificationsEnabled, isTrue);
+      expect(
+        [reloaded.notifyDue, reloaded.notifyInbox, reloaded.notifyAnnouncements],
+        [false, false, false],
+      );
+      expect(reloaded.dueLeads, {DueLead.threeHours});
+    });
+
+    test('unknown lead names are ignored', () async {
+      SharedPreferences.setMockInitialValues({
+        AppSettings.keyNotificationsDueLeads: ['oneDay', 'bogus'],
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(AppSettings(prefs).dueLeads, {DueLead.oneDay});
+    });
+
+    test('empty lead list means no reminders', () async {
+      SharedPreferences.setMockInitialValues({
+        AppSettings.keyNotificationsDueLeads: <String>[],
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(AppSettings(prefs).dueLeads, isEmpty);
+    });
+
+    test('due lead durations', () {
+      expect(DueLead.oneHour.duration, const Duration(hours: 1));
+      expect(DueLead.threeHours.duration, const Duration(hours: 3));
+      expect(DueLead.oneDay.duration, const Duration(days: 1));
+      expect(DueLead.twoDays.duration, const Duration(days: 2));
+    });
+
     test('returns expected defaults when preferences are empty', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

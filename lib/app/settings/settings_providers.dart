@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:uomoe/features/notifications/notification_model.dart';
+
 import 'app_settings.dart';
 
 /// Provides the pre-loaded [SharedPreferences] instance.
@@ -34,6 +36,11 @@ class AppSettingsState {
     required this.updateAutoCheck,
     required this.updateSkippedVersion,
     required this.updateDismissedDate,
+    this.notificationsEnabled = false,
+    this.notifyDue = true,
+    this.notifyInbox = true,
+    this.notifyAnnouncements = true,
+    this.dueLeads = AppSettings.defaultDueLeads,
   });
 
   factory AppSettingsState.fromSettings(AppSettings settings) {
@@ -55,6 +62,11 @@ class AppSettingsState {
       updateAutoCheck: settings.updateAutoCheck,
       updateSkippedVersion: settings.updateSkippedVersion,
       updateDismissedDate: settings.updateDismissedDate,
+      notificationsEnabled: settings.notificationsEnabled,
+      notifyDue: settings.notifyDue,
+      notifyInbox: settings.notifyInbox,
+      notifyAnnouncements: settings.notifyAnnouncements,
+      dueLeads: Set.unmodifiable(settings.dueLeads),
     );
   }
 
@@ -75,6 +87,11 @@ class AppSettingsState {
   final bool updateAutoCheck;
   final String? updateSkippedVersion;
   final String? updateDismissedDate;
+  final bool notificationsEnabled;
+  final bool notifyDue;
+  final bool notifyInbox;
+  final bool notifyAnnouncements;
+  final Set<DueLead> dueLeads;
 
   AppSettingsState copyWith({
     int? Function()? acceptedDisclaimerVersion,
@@ -94,6 +111,11 @@ class AppSettingsState {
     bool? updateAutoCheck,
     String? Function()? updateSkippedVersion,
     String? Function()? updateDismissedDate,
+    bool? notificationsEnabled,
+    bool? notifyDue,
+    bool? notifyInbox,
+    bool? notifyAnnouncements,
+    Set<DueLead>? dueLeads,
   }) {
     return AppSettingsState(
       acceptedDisclaimerVersion: acceptedDisclaimerVersion != null
@@ -119,6 +141,11 @@ class AppSettingsState {
       updateDismissedDate: updateDismissedDate != null
           ? updateDismissedDate()
           : this.updateDismissedDate,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      notifyDue: notifyDue ?? this.notifyDue,
+      notifyInbox: notifyInbox ?? this.notifyInbox,
+      notifyAnnouncements: notifyAnnouncements ?? this.notifyAnnouncements,
+      dueLeads: dueLeads ?? this.dueLeads,
     );
   }
 
@@ -142,10 +169,15 @@ class AppSettingsState {
           showCompletedTodos == other.showCompletedTodos &&
           updateAutoCheck == other.updateAutoCheck &&
           updateSkippedVersion == other.updateSkippedVersion &&
-          updateDismissedDate == other.updateDismissedDate;
+          updateDismissedDate == other.updateDismissedDate &&
+          notificationsEnabled == other.notificationsEnabled &&
+          notifyDue == other.notifyDue &&
+          notifyInbox == other.notifyInbox &&
+          notifyAnnouncements == other.notifyAnnouncements &&
+          setEquals(dueLeads, other.dueLeads);
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     acceptedDisclaimerVersion,
     onboardingCompleted,
     courseLayout,
@@ -163,7 +195,12 @@ class AppSettingsState {
     updateAutoCheck,
     updateSkippedVersion,
     updateDismissedDate,
-  );
+    notificationsEnabled,
+    notifyDue,
+    notifyInbox,
+    notifyAnnouncements,
+    Object.hashAllUnordered(dueLeads),
+  ]);
 }
 
 /// Reactive Riverpod notifier backed by [AppSettings].
@@ -267,6 +304,32 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   Future<void> setUpdateDismissedDate(String? date) async {
     await _settings.setUpdateDismissedDate(date);
     state = state.copyWith(updateDismissedDate: () => date);
+  }
+
+  Future<void> setNotificationsEnabled(bool value) async {
+    await _settings.setNotificationsEnabled(value);
+    state = state.copyWith(notificationsEnabled: value);
+  }
+
+  Future<void> setNotifyDue(bool value) async {
+    await _settings.setNotifyDue(value);
+    state = state.copyWith(notifyDue: value);
+  }
+
+  Future<void> setNotifyInbox(bool value) async {
+    await _settings.setNotifyInbox(value);
+    state = state.copyWith(notifyInbox: value);
+  }
+
+  Future<void> setNotifyAnnouncements(bool value) async {
+    await _settings.setNotifyAnnouncements(value);
+    state = state.copyWith(notifyAnnouncements: value);
+  }
+
+  Future<void> setDueLeads(Set<DueLead> leads) async {
+    final copy = Set<DueLead>.unmodifiable(leads);
+    await _settings.setDueLeads(copy);
+    state = state.copyWith(dueLeads: copy);
   }
 }
 

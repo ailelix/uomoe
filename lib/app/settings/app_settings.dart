@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uomoe/features/notifications/notification_model.dart';
 
 /// User-selected app theme preference (`appearance.theme`).
 enum ThemePref { system, light, dark }
@@ -127,6 +128,14 @@ class AppSettings {
   static const String keyUpdateAutoCheck = 'update.autoCheck';
   static const String keyUpdateSkippedVersion = 'update.skippedVersion';
   static const String keyUpdateDismissedDate = 'update.dismissedDate';
+  static const String keyNotificationsEnabled = 'notifications.enabled';
+  static const String keyNotificationsDue = 'notifications.due';
+  static const String keyNotificationsInbox = 'notifications.inbox';
+  static const String keyNotificationsAnnouncements =
+      'notifications.announcements';
+  static const String keyNotificationsDueLeads = 'notifications.dueLeads';
+
+  static const Set<DueLead> defaultDueLeads = {DueLead.oneDay, DueLead.oneHour};
 
   final SharedPreferences _prefs;
 
@@ -289,6 +298,44 @@ class AppSettings {
 
   Future<void> setUpdateDismissedDate(String? date) =>
       _setNullableString(keyUpdateDismissedDate, date);
+
+  bool get notificationsEnabled =>
+      _prefs.getBool(keyNotificationsEnabled) ?? false;
+
+  Future<void> setNotificationsEnabled(bool value) =>
+      _prefs.setBool(keyNotificationsEnabled, value);
+
+  bool get notifyDue => _prefs.getBool(keyNotificationsDue) ?? true;
+
+  Future<void> setNotifyDue(bool value) =>
+      _prefs.setBool(keyNotificationsDue, value);
+
+  bool get notifyInbox => _prefs.getBool(keyNotificationsInbox) ?? true;
+
+  Future<void> setNotifyInbox(bool value) =>
+      _prefs.setBool(keyNotificationsInbox, value);
+
+  bool get notifyAnnouncements =>
+      _prefs.getBool(keyNotificationsAnnouncements) ?? true;
+
+  Future<void> setNotifyAnnouncements(bool value) =>
+      _prefs.setBool(keyNotificationsAnnouncements, value);
+
+  /// Selected reminder lead times. An explicitly empty list means the user
+  /// turned every lead off, so it does not fall back to [defaultDueLeads].
+  Set<DueLead> get dueLeads {
+    final names = _prefs.getStringList(keyNotificationsDueLeads);
+    if (names == null) return defaultDueLeads;
+    return {
+      for (final lead in DueLead.values)
+        if (names.contains(lead.name)) lead,
+    };
+  }
+
+  Future<void> setDueLeads(Set<DueLead> leads) => _prefs.setStringList(
+    keyNotificationsDueLeads,
+    [for (final lead in leads) lead.name],
+  );
 
   Future<void> _setNullableString(String key, String? value) async {
     if (value == null) {
