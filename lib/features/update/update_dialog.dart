@@ -13,7 +13,7 @@ import 'apk_update_controller.dart';
 import 'release_notes_html.dart';
 import 'update_providers.dart';
 
-enum _UpdateDialogDismissAction { skip, dismiss, openedDownload }
+enum _UpdateDialogDismissAction { skip, dismiss }
 
 /// Shows the update release-notes dialog and handles skip/dismiss/download
 /// actions.
@@ -256,9 +256,9 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog>
                 unawaited(controller.start(widget.release));
               } else {
                 unawaited(openExternalHttpUrl(widget.release.htmlUrl));
-                Navigator.of(
-                  context,
-                ).pop(_UpdateDialogDismissAction.openedDownload);
+                // Opening the download page counts as "Close": no prompt
+                // again until tomorrow.
+                Navigator.of(context).pop(_UpdateDialogDismissAction.dismiss);
               }
             },
             child: Text(

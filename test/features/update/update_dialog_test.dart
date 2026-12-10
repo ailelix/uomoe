@@ -182,6 +182,24 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('Go to download also records today as updateDismissedDate', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final container = await _pumpDialog(tester);
+
+    await tester.tap(find.text('前往下载'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('前往下载'), findsNothing);
+    expect(
+      container.read(appSettingsProvider).updateDismissedDate,
+      localDateKey(DateTime.now()),
+    );
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('dialog shows placeholder when notes empty', (tester) async {
     await _pumpDialog(tester, release: _sampleRelease(bodyHtml: ''));
     expect(find.text('该版本暂未填写更新说明。'), findsOneWidget);
