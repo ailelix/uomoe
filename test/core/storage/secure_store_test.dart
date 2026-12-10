@@ -59,4 +59,35 @@ void main() {
     final options = FlutterSecureStore.appleOptions;
     expect(options.accessibility, KeychainAccessibility.first_unlock);
   });
+  test(
+    'failed rewrite restores the legacy item and migration continues',
+    () async {
+      when(() => storage.read(key: appleAccessibilityMarker))
+          .thenAnswer((_) async => null);
+      when(() => legacy.readAll())
+          .thenAnswer((_) async => {'a': '1', 'b': '2'});
+      when(() => storage.write(key: 'a', value: '1'))
+          .thenThrow(Exception('keychain error'));
+      when(
+        () => legacy.write(
+          key: any(named: 'key'),
+          value: any(named: 'value'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await store.migrateAppleAccessibility();
+
+      verify(() => legacy.write(key: 'a', value: '1')).called(1);
+      verify(() => storage.write(key: 'b', value: '2')).called(1);
+      verify(() => storage.write(key: appleAccessibilityMarker, value: '1'))
+          .called(1);
+    },
+  );
+
+  test('migration never throws', () async {
+    when(() => storage.read(key: appleAccessibilityMarker))
+        .thenThrow(Exception('keychain locked'));
+
+    await expectLater(store.migrateAppleAccessibility(), completes);
+  });
 }

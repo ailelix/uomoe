@@ -54,15 +54,33 @@ class FlutterSecureStore implements SecureStore {
   ///
   /// Each old item is deleted before its replacement is written: iOS keys
   /// generic passwords by service and account, so the new write would collide
-  /// with the old item. A crash in between costs one sign-in, never a token
-  /// readable by the wrong accessibility class.
+  /// with the old item. If the new write fails the old item is put back.
+  ///
+  /// Runs on the startup path, so it never throws: the worst outcome is an
+  /// item left with the old accessibility (unreadable only while locked).
   Future<void> migrateAppleAccessibility() async {
-    if (await _storage.read(key: appleAccessibilityMarker) != null) return;
-    final old = await _legacy.readAll();
-    for (final e in old.entries) {
-      await _legacy.delete(key: e.key);
-      await _storage.write(key: e.key, value: e.value);
+    try {
+      if (await _storage.read(key: appleAccessibilityMarker) != null) return;
+      final old = await _legacy.readAll();
+      for (final e in old.entries) {
+        await _migrateItem(e.key, e.value);
+      }
+      await _storage.write(key: appleAccessibilityMarker, value: '1');
+    } catch (_) {
+      // Retried on next launch.
     }
-    await _storage.write(key: appleAccessibilityMarker, value: '1');
+  }
+
+  Future<void> _migrateItem(String key, String value) async {
+    try {
+      await _legacy.delete(key: key);
+      await _storage.write(key: key, value: value);
+    } catch (_) {
+      try {
+        await _legacy.write(key: key, value: value);
+      } catch (_) {
+        // Lost: the user signs in again.
+      }
+    }
   }
 }
