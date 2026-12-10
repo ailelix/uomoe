@@ -41,8 +41,14 @@ class CoreStorage {
     final support = await getApplicationSupportDirectory();
     final sep = Platform.pathSeparator;
     final coreRoot = '${support.path}${sep}core';
+    var store = secureStore;
+    if (store == null) {
+      final flutterStore = FlutterSecureStore();
+      if (Platform.isIOS) await flutterStore.migrateAppleAccessibility();
+      store = flutterStore;
+    }
     return CoreStorage._(
-      sessions: SessionStore(secureStore ?? FlutterSecureStore()),
+      sessions: SessionStore(store),
       canvasCache: CanvasCache(Directory('$coreRoot${sep}cache')),
       downloads: DownloadStore(Directory('$coreRoot${sep}downloads')),
       videoDownloads: VideoDownloadStore(

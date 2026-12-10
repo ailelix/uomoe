@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'auth/canvas/canvas_auth.dart';
 import 'auth/canvas/canvas_constants.dart';
 import 'auth/canvas/canvas_oauth.dart';
+import 'auth/login_browser/headless_login_browser.dart';
+import 'auth/login_browser/login_browser.dart';
 import 'auth/login_browser/platform_login_browser.dart';
 import 'auth/resource_booker/rb_auth.dart';
 import 'auth/resource_booker/rb_config.dart';
@@ -107,9 +109,18 @@ class UomoeCore {
 
   static Future<UomoeCore> create({
     required GlobalKey<NavigatorState> navigatorKey,
-  }) async {
+  }) {
+    return _create(createPlatformLoginBrowser(navigatorKey: navigatorKey));
+  }
+
+  /// Like [create] for background isolates: no UI, so interactive login
+  /// fails with [NeedsLoginException] instead of opening a window.
+  static Future<UomoeCore> createHeadless() {
+    return _create(const HeadlessLoginBrowser(Service.canvas));
+  }
+
+  static Future<UomoeCore> _create(LoginBrowser browser) async {
     final storage = await CoreStorage.open();
-    final browser = createPlatformLoginBrowser(navigatorKey: navigatorKey);
 
     late final CanvasStudioApi studio;
 
