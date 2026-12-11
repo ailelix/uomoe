@@ -28,10 +28,10 @@
 }:
 
 let
-  version = "1.1.3";
+  version = "1.1.4";
   hashes = {
-    x86_64-linux = "sha256-MHs1TVgnFGJ2j+Y/7nGuO2XoKNJ/FEkOfe0yYu3rITY=";
-    aarch64-linux = "sha256-JlgvcArN6+dRgKyGqUoj9dLRE7BZv/97alJQbGwp1uY=";
+    x86_64-linux = "sha256-Vze9ffSCvYhEqtDJPMRctojdqFNzTn/15YZqaiykPOA=";
+    aarch64-linux = "sha256-F4xO7mf4koSS4pM1k6c1Jf9Y5gfGQZQmTNEftFY5quc=";
   };
   arch =
     {
