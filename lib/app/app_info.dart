@@ -1,5 +1,5 @@
 /// Application version string matching `version` in `pubspec.yaml`.
-const String appVersion = '1.1.3+5';
+const String appVersion = '1.1.4+6';
 
 /// Public source repository shown on the About page.
 final Uri appRepositoryUrl = Uri.parse('https://github.com/ailelix/uomoe');
